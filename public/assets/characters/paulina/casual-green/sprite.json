@@ -1,0 +1,58 @@
+{
+  "characterId": "paulina",
+  "outfitId": "casual-green",
+  "version": "2.0.0",
+  "texture": "walk.webp",
+  "frameWidth": 64,
+  "frameHeight": 64,
+  "sheetWidth": 192,
+  "sheetHeight": 256,
+  "columns": 3,
+  "rows": 4,
+  "totalFrames": 12,
+  "frameRate": 8,
+  "animations": {
+    "walk-down": {
+      "frames": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "repeat": -1
+    },
+    "walk-left": {
+      "frames": [
+        3,
+        4,
+        5,
+        4
+      ],
+      "repeat": -1
+    },
+    "walk-right": {
+      "frames": [
+        6,
+        7,
+        8,
+        7
+      ],
+      "repeat": -1
+    },
+    "walk-up": {
+      "frames": [
+        9,
+        10,
+        11,
+        10
+      ],
+      "repeat": -1
+    }
+  },
+  "idleFrames": {
+    "down": 1,
+    "left": 4,
+    "right": 7,
+    "up": 10
+  }
+}
