@@ -35,3 +35,7 @@ art-source/temp/
 private/
 art-source/references/
 docs/private/
+
+# Windows download metadata
+*:Zone.Identifier
+*.Zone.Identifier
