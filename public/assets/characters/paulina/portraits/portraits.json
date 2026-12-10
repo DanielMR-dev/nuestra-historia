@@ -1,0 +1,15 @@
+{
+  "characterId": "paulina",
+  "version": "1.0.0",
+  "outfitId": "casual-green",
+  "width": 96,
+  "height": 96,
+  "defaultExpression": "neutral",
+  "expressions": {
+    "neutral": "portrait-neutral.webp",
+    "happy": "portrait-happy.webp",
+    "curious": "portrait-curious.webp",
+    "thoughtful": "portrait-thoughtful.webp",
+    "surprised": "portrait-surprised.webp"
+  }
+}
