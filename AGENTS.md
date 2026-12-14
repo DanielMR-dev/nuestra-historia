@@ -7,12 +7,13 @@
 - Consultar docs/design/sprite-specification.md y los manifiestos de cada vestuario. Estos son contratos propios del proyecto, no formatos interpretados automáticamente por Phaser.
 
 ## Arte y animaciones
-- Usar sprites aprobados sin regenerarlos, recolorearlos o deformarlos sin autorización. Para nuevos turnarounds y walk cycles, tomar Sport Walk Cycle como referencia de identidad visual; preservar los atuendos aprobados. Para retratos, tomar Casual Green Portrait Set como referencia de estilo pixel art.
+- Usar sprites aprobados sin regenerarlos, recolorearlos o deformarlos sin autorización. Para nuevos turnarounds y walk cycles, tomar Casual Green Character Turnaround v2.0 (art-source/characters/paulina/turnaround/casual-green-approved.webp) y Sport Walk Cycle como referencias de identidad visual, proporciones y movimiento; preservar los atuendos aprobados. Para retratos, tomar Casual Green Portrait Set como referencia de estilo pixel art.
 - Conservar las cuatro direcciones, 12 fotogramas, orden de filas y secuencias de animación definidos en sprite.json. Comprobar la alternancia real de brazos y piernas y el anclaje de los pies.
 - Leer frameWidth, frameHeight, renderScale y origin del manifiesto, con los valores por defecto definidos en la especificación. No asumir que todas las texturas tienen 64 píxeles físicos por fotograma. Separar resolución física de tamaño lógico.
 - Cargar retratos desde public/assets/characters/<characterId>/portraits/<outfitId>/ según portraits.json; usar las dimensiones lógicas para el diseño de interfaz.
 - Conservar maestros y fidelidad visual; convertir realmente a WebP sin pérdida cuando se prepare arte de producción. Verificar formato, dimensiones, alfa y rutas; no basta renombrar extensiones.
-- No sustituir la versión de casual-green vigente ni cambiar sus manifiestos hasta aprobar y empaquetar los nuevos recursos.
+- Conservar el turnaround v2.0 y el spritesheet técnico v3.0.0 de casual-green; no sustituir recursos ni cambiar sus manifiestos sin autorización.
+- Conservar los retratos y portraits.json aprobados de casual-green y sport sin modificaciones. No exigir igual resolución física: casual-green usa 96 × 96 px y sport 1254 × 1254 px en producción; ambos usan 96 × 96 px lógicos. Leer cada manifiesto y no reescalar ni regenerar archivos aprobados automáticamente.
 - Evaluar consumo de memoria, escala, filtrado y colisiones en dispositivos reales. Evitar cargar todos los vestuarios y retratos de alta resolución si no son necesarios.
 
 ## Desarrollo y seguridad

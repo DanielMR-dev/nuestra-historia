@@ -15,23 +15,22 @@ Phaser 3, TypeScript y Vite; publicación como sitio estático en Render. Partid
 ## Estado de recursos de Paulina
 | Vestuario | Concepto | Turnaround | Walk cycle técnico | Retratos |
 |---|---|---|---|---|
-| casual-green | Aprobado | Aprobado; actualización pendiente | v2.0.0, en revisión visual | v1.0.0 |
+| casual-green | Aprobado | v2.0 aprobado | v3.0.0 | v1.0.0 (conservar) |
 | sport | Aprobado | Aprobado | v1.1.0 | v1.1.0 |
 | casual-brown | Aprobado | Pendiente | Pendiente | Pendiente |
 | home-denim | Aprobado | Pendiente | Pendiente | Pendiente |
 | travel | Aprobado | Pendiente | Pendiente | Pendiente |
 | garden | Aprobado | Pendiente | Pendiente | Pendiente |
 
-Los recursos de producción de casual-green y sport ya están incorporados. Los seis conceptos están presentes. La conversión real a WebP de seis fuentes con extensión incorrecta está pendiente de incorporación. No confundir aprobación artística con validación en el motor.
+Los recursos de producción de casual-green y sport ya están incorporados. Los seis conceptos están presentes. Las seis fuentes con extensión incorrecta y el nuevo turnaround de casual-green ya se convirtieron a WebP. Los retratos aprobados se conservan sin cambios: casual-green usa 96 × 96 px en producción y sport 1254 × 1254 px; ambos tienen tamaño lógico de 96 × 96 px. No confundir aprobación artística con validación en el motor.
 
 ## Contrato de recursos
 Consultar [la especificación gráfica](docs/design/sprite-specification.md). Los sprites de cada vestuario se cargan según su propio sprite.json; no se debe asumir una resolución física fija. Los retratos están agrupados por vestuario en public/assets/characters/paulina/portraits/.
 
 ## Próximos hitos
-1. Unificar turnaround y walk cycle de casual-green con el estilo de sport, conservando la ropa y los retratos maestros aprobados.
-2. Normalizar recursos y manifiestos tras la aprobación visual.
-3. Completar los cuatro vestuarios restantes, Daniel y los escenarios.
-4. Construir un prototipo jugable y validar escalas, animaciones, colisiones, teclado y controles táctiles antes del despliegue.
+1. Construir un prototipo técnico con Phaser, TypeScript y Vite para validar escalas, animaciones, cambio de vestuario, retratos, diálogos, colisiones, teclado y controles táctiles.
+2. Completar los cuatro vestuarios restantes de Paulina, empezando por casual-brown, y producir los recursos de Daniel y los escenarios.
+3. Implementar el sistema narrativo, completar las pruebas y preparar el despliegue estático en Render.
 
 ## Privacidad
 No incluir fotografías personales originales ni documentos privados. El sitio estático no proporciona control de acceso a sus recursos. Revisar la visibilidad pública del repositorio antes de añadir contenido personal.

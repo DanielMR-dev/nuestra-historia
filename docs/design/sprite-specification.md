@@ -1,7 +1,7 @@
 # Contrato de recursos gráficos
 
 ## Estado y referencias artísticas
-Los recursos de casual-green y sport están incorporados. Casual Green requiere una actualización visual autorizada, aún pendiente: tomar [Sport Walk Cycle](../../art-source/characters/paulina/spritesheets/sport/walk-master.webp) como referencia para rostro, proporciones y movimiento; mantener el top verde, pantalón beige y calzado blanco aprobados. Para retratos, tomar el [set maestro Casual Green](../../art-source/characters/paulina/portraits/casual-green) como referencia del estilo pixel art. No cambiar los recursos vigentes hasta aprobar sus sustitutos.
+Los recursos de casual-green y sport están incorporados y aprobados artísticamente. Casual Green dispone de su [Character Turnaround v2.0](../../art-source/characters/paulina/turnaround/casual-green-approved.webp), Walk Cycle v2.0 y spritesheet técnico v3.0.0. Utilizar el nuevo turnaround y el [Sport Walk Cycle](../../art-source/characters/paulina/spritesheets/sport/walk-master.webp) como referencias de identidad visual, proporciones y movimiento; conservar el vestuario aprobado. Para retratos, tomar el [set maestro Casual Green](../../art-source/characters/paulina/portraits/casual-green) como referencia del estilo pixel art. Los retratos actuales y sus manifiestos se conservan sin cambios por decisión del proyecto. La validación en el motor sigue pendiente.
 
 ## Rutas y fuentes de verdad
 Para cada personaje y vestuario:
@@ -17,15 +17,15 @@ Los JSON son contratos propios del proyecto. Los valores actuales prevalecen sob
 ## Spritesheets vigentes
 | Propiedad | Casual Green | Sport |
 |---|---|---|
-| Versión | 2.0.0 | 1.1.0 |
-| Hoja física | 192 × 256 | 1152 × 1536 |
-| Celda física | 64 × 64 | 384 × 384 |
-| Celda lógica | 64 × 64 (valor por defecto) | 64 × 64 |
-| Escala de render | 1 (valor por defecto) | 1/6 |
+| Versión | 3.0.0 | 1.1.0 |
+| Hoja física | 1152 × 1536 | 1152 × 1536 |
+| Celda física | 384 × 384 | 384 × 384 |
+| Celda lógica | 64 × 64 | 64 × 64 |
+| Escala de render | 1/6 | 1/6 |
 | Cuadrícula | 3 × 4 | 3 × 4 |
 | Fotogramas | 12 | 12 |
 | FPS | 8 | 8 |
-| Origen normalizado propuesto | (0.5, 0.9375), no declarado aún | (0.5, 0.9375), declarado |
+| Origen normalizado | (0.5, 0.9375), declarado | (0.5, 0.9375), declarado |
 | Textura | walk.webp | walk.webp |
 
 Manifiestos: [casual-green](../../public/assets/characters/paulina/casual-green/sprite.json) y [sport](../../public/assets/characters/paulina/sport/sprite.json).
@@ -49,11 +49,12 @@ Repetición -1, margen y separación 0. El reposo es el fotograma central de cad
 
 Expresiones: neutral, happy, curious, thoughtful, surprised. Los nombres y tamaños se leen de [portraits.json de casual-green](../../public/assets/characters/paulina/portraits/casual-green/portraits.json) y [portraits.json de sport](../../public/assets/characters/paulina/portraits/sport/portraits.json). Los cinco retratos maestros de cada vestuario se conservan en art-source; no deben regenerarse ni reducirse innecesariamente.
 
-## Estándar objetivo para próximos recursos
-- Preferir celdas físicas de 384 × 384 (hoja 1152 × 1536) y tamaño lógico 64 × 64; conservar detalle nativo sin deformación. Este estándar es objetivo, no reemplaza automáticamente el manifiesto de casual-green.
-- Conservar retratos maestros a 1254 × 1254 y usar 96 × 96 como tamaño lógico inicial; validar encuadre y legibilidad en la interfaz. La actualización de los retratos de producción de casual-green está pendiente.
-- Usar WebP real, preferiblemente sin pérdida, con transparencia alfa; conservar originales. No renombrar PNG como WebP. La corrección de cinco conceptos y el turnaround sport se entregará separadamente y debe incorporarse antes de darla por completada.
-- Las versiones de 32 y 64 píxeles de art-source son alternativas, no texturas de producción de sport.
+## Estándar para próximos recursos
+- Preferir celdas físicas de 384 × 384 (hoja 1152 × 1536) y tamaño lógico 64 × 64; conservar detalle nativo sin deformación. Ambos spritesheets vigentes cumplen este contrato. Leer siempre el manifiesto correspondiente.
+- Conservar los retratos maestros y de producción aprobados, sin regeneración, ampliación ni reducción automática. Las resoluciones físicas vigentes de casual-green (96 × 96) y sport (1254 × 1254) son válidas; comparten tamaño lógico de 96 × 96. Para futuros vestuarios, definir resolución física según el arte aprobado, legibilidad y rendimiento; no exigir uniformidad física.
+- Usar WebP real, preferiblemente sin pérdida, con transparencia alfa; conservar originales. No renombrar PNG como WebP. La corrección de las seis fuentes y del nuevo turnaround de casual-green ya está incorporada.
+- Las versiones walk-32.webp y walk-64.webp de art-source son alternativas de ambos vestuarios, no sus texturas de producción.
+- Validar en el prototipo la alternancia de brazos y piernas, en especial las poses laterales, y la altura visual entre vestuarios antes de ampliar la producción.
 
 ## Integración en Phaser (pendiente)
 1. Leer sprite.json; cargar la textura con frameWidth y frameHeight físicos, margin=0 y spacing=0. Validar sheetWidth=columns*frameWidth y sheetHeight=rows*frameHeight.
