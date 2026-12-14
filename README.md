@@ -1,8 +1,8 @@
 # Nuestra Historia
 
-Proyecto de videojuego narrativo 2D de estética pixel art para navegadores de escritorio y móviles.
+Videojuego narrativo 2D de estética pixel art para navegadores de escritorio y móviles.
 
-**Estado:** preproducción artística. Todavía no hay aplicación ejecutable ni despliegue.
+**Estado:** preproducción artística. Todavía no existe una aplicación ejecutable ni un despliegue verificado.
 
 ## Arquitectura prevista
 Phaser 3, TypeScript y Vite; publicación como sitio estático en Render. Partida exclusivamente en memoria, sin registro, servidor de juego ni base de datos.
@@ -12,10 +12,26 @@ Phaser 3, TypeScript y Vite; publicación como sitio estático en Render. Partid
 - `docs/design/`: especificaciones de recursos.
 - `src/` y `tests/`: se incorporarán al desarrollar el prototipo.
 
-Consulta [el contrato de sprites](docs/design/sprite-specification.md) y [los metadatos](public/assets/characters/paulina/casual-green/sprite.json). Los archivos WebP todavía deben incorporarse en las rutas documentadas. No se incluyen sustitutos ficticios.
+## Estado de recursos de Paulina
+| Vestuario | Concepto | Turnaround | Walk cycle técnico | Retratos |
+|---|---|---|---|---|
+| casual-green | Aprobado | Aprobado; actualización pendiente | v2.0.0, en revisión visual | v1.0.0 |
+| sport | Aprobado | Aprobado | v1.1.0 | v1.1.0 |
+| casual-brown | Aprobado | Pendiente | Pendiente | Pendiente |
+| home-denim | Aprobado | Pendiente | Pendiente | Pendiente |
+| travel | Aprobado | Pendiente | Pendiente | Pendiente |
+| garden | Aprobado | Pendiente | Pendiente | Pendiente |
+
+Los recursos de producción de casual-green y sport ya están incorporados. Los seis conceptos están presentes. La conversión real a WebP de seis fuentes con extensión incorrecta está pendiente de incorporación. No confundir aprobación artística con validación en el motor.
+
+## Contrato de recursos
+Consultar [la especificación gráfica](docs/design/sprite-specification.md). Los sprites de cada vestuario se cargan según su propio sprite.json; no se debe asumir una resolución física fija. Los retratos están agrupados por vestuario en public/assets/characters/paulina/portraits/.
 
 ## Próximos hitos
-Completar la incorporación del arte, preparar retratos y personajes restantes, construir un prototipo jugable y verificar controles y compatibilidad móvil.
+1. Unificar turnaround y walk cycle de casual-green con el estilo de sport, conservando la ropa y los retratos maestros aprobados.
+2. Normalizar recursos y manifiestos tras la aprobación visual.
+3. Completar los cuatro vestuarios restantes, Daniel y los escenarios.
+4. Construir un prototipo jugable y validar escalas, animaciones, colisiones, teclado y controles táctiles antes del despliegue.
 
 ## Privacidad
-No incluir fotografías personales originales ni documentos privados. El sitio estático no proporciona control de acceso a sus recursos.
+No incluir fotografías personales originales ni documentos privados. El sitio estático no proporciona control de acceso a sus recursos. Revisar la visibilidad pública del repositorio antes de añadir contenido personal.
