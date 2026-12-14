@@ -39,3 +39,6 @@ docs/private/
 # Windows download metadata
 *:Zone.Identifier
 *.Zone.Identifier
+
+# Antigravity system skills
+skills/system/
