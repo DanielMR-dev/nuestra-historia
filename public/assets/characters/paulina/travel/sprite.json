@@ -1,0 +1,65 @@
+{
+  "characterId": "paulina",
+  "outfitId": "travel",
+  "version": "1.0.0",
+  "texture": "walk.webp",
+  "frameWidth": 384,
+  "frameHeight": 384,
+  "sheetWidth": 1152,
+  "sheetHeight": 1536,
+  "columns": 3,
+  "rows": 4,
+  "totalFrames": 12,
+  "frameRate": 8,
+  "animations": {
+    "walk-down": {
+      "frames": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "repeat": -1
+    },
+    "walk-left": {
+      "frames": [
+        3,
+        4,
+        5,
+        4
+      ],
+      "repeat": -1
+    },
+    "walk-right": {
+      "frames": [
+        6,
+        7,
+        8,
+        7
+      ],
+      "repeat": -1
+    },
+    "walk-up": {
+      "frames": [
+        9,
+        10,
+        11,
+        10
+      ],
+      "repeat": -1
+    }
+  },
+  "idleFrames": {
+    "down": 1,
+    "left": 4,
+    "right": 7,
+    "up": 10
+  },
+  "logicalFrameWidth": 64,
+  "logicalFrameHeight": 64,
+  "renderScale": 0.16666666666666666,
+  "origin": {
+    "x": 0.5,
+    "y": 0.9375
+  }
+}
