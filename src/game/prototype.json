@@ -1,0 +1,325 @@
+{
+  "initialChapterId": "prototype",
+  "chapters": [
+    {
+      "id": "prototype",
+      "title": "Capítulo de prueba",
+      "order": 0,
+      "sceneId": "prototype-world",
+      "outfitId": "casual-green",
+      "initialCheckpointId": "prototype-start",
+      "objectives": ["collect-test-fragment"],
+      "dialogues": [
+        "guide-first",
+        "guide-choice",
+        "guide-finish",
+        "guide-again"
+      ],
+      "fragments": ["test-fragment"],
+      "events": ["guide-met", "fragment-found", "annex-entered"]
+    }
+  ],
+  "scenes": [
+    {
+      "id": "prototype-world",
+      "title": "Patio de prueba",
+      "width": 640,
+      "height": 360,
+      "solids": [
+        {
+          "x": 0,
+          "y": 0,
+          "width": 640,
+          "height": 16
+        },
+        {
+          "x": 250,
+          "y": 44,
+          "width": 55,
+          "height": 141
+        },
+        {
+          "x": 125,
+          "y": 222,
+          "width": 104,
+          "height": 38
+        },
+        {
+          "x": 144,
+          "y": 109,
+          "width": 24,
+          "height": 21,
+          "style": "npc"
+        },
+        {
+          "x": 457,
+          "y": 194,
+          "width": 65,
+          "height": 35
+        }
+      ],
+      "interactions": [
+        {
+          "id": "guide",
+          "kind": "npc",
+          "label": "Guía provisional",
+          "x": 156,
+          "y": 132,
+          "radius": 36,
+          "action": {
+            "kind": "dialogue",
+            "id": "guide-first",
+            "repeatId": "guide-again"
+          }
+        },
+        {
+          "id": "test-item",
+          "kind": "item",
+          "label": "Objeto de prueba",
+          "x": 213,
+          "y": 158,
+          "radius": 24,
+          "action": {
+            "kind": "item",
+            "id": "test-item"
+          }
+        },
+        {
+          "id": "test-fragment",
+          "kind": "fragment",
+          "label": "Fragmento de prueba",
+          "x": 388,
+          "y": 132,
+          "radius": 30,
+          "action": {
+            "kind": "fragment",
+            "id": "test-fragment"
+          }
+        },
+        {
+          "id": "annex-door",
+          "kind": "door",
+          "label": "Entrada al anexo",
+          "x": 590,
+          "y": 132,
+          "radius": 36,
+          "conditions": [
+            {
+              "kind": "fragment",
+              "id": "test-fragment"
+            }
+          ],
+          "action": {
+            "kind": "transition",
+            "id": "prototype-annex"
+          }
+        }
+      ]
+    },
+    {
+      "id": "prototype-annex",
+      "title": "Anexo de prueba",
+      "width": 544,
+      "height": 320,
+      "solids": [
+        {
+          "x": 0,
+          "y": 0,
+          "width": 544,
+          "height": 16
+        },
+        {
+          "x": 246,
+          "y": 160,
+          "width": 82,
+          "height": 65
+        }
+      ],
+      "interactions": [
+        {
+          "id": "annex-marker",
+          "kind": "checkpoint",
+          "label": "Punto de guardado",
+          "x": 194,
+          "y": 102,
+          "radius": 32,
+          "action": {
+            "kind": "checkpoint",
+            "id": "prototype-annex"
+          }
+        },
+        {
+          "id": "return-door",
+          "kind": "door",
+          "label": "Volver al patio",
+          "x": 50,
+          "y": 116,
+          "radius": 32,
+          "action": {
+            "kind": "transition",
+            "id": "prototype-fragment"
+          }
+        },
+        {
+          "id": "annex-memory",
+          "kind": "memory",
+          "label": "Recuerdo de prueba",
+          "x": 370,
+          "y": 116,
+          "radius": 30,
+          "action": {
+            "kind": "cinematic",
+            "id": "test-annex-arrival"
+          }
+        }
+      ]
+    }
+  ],
+  "checkpoints": [
+    {
+      "id": "prototype-start",
+      "chapterId": "prototype",
+      "sceneId": "prototype-world",
+      "spawn": {
+        "x": 74,
+        "y": 132,
+        "direction": "down"
+      }
+    },
+    {
+      "id": "prototype-fragment",
+      "chapterId": "prototype",
+      "sceneId": "prototype-world",
+      "spawn": {
+        "x": 388,
+        "y": 132,
+        "direction": "right"
+      },
+      "conditions": [
+        {
+          "kind": "fragment",
+          "id": "test-fragment"
+        }
+      ]
+    },
+    {
+      "id": "prototype-annex",
+      "chapterId": "prototype",
+      "sceneId": "prototype-annex",
+      "spawn": {
+        "x": 118,
+        "y": 116,
+        "direction": "right"
+      },
+      "conditions": [
+        {
+          "kind": "fragment",
+          "id": "test-fragment"
+        }
+      ],
+      "entryActions": [
+        {
+          "kind": "event",
+          "id": "annex-entered"
+        }
+      ]
+    }
+  ],
+  "fragments": [
+    {
+      "id": "test-fragment",
+      "name": "Fragmento de prueba",
+      "description": "Recuerdo provisional para comprobar la exploración.",
+      "chapterId": "prototype",
+      "actions": [
+        {
+          "kind": "event",
+          "id": "fragment-found"
+        },
+        {
+          "kind": "objective",
+          "id": "collect-test-fragment"
+        },
+        {
+          "kind": "checkpoint",
+          "id": "prototype-fragment"
+        }
+      ]
+    }
+  ],
+  "dialogues": [
+    {
+      "id": "guide-first",
+      "speaker": "paulina",
+      "name": "Paulina",
+      "text": "Texto de prueba. Voy a explorar el patio y buscar el fragmento.",
+      "expression": "curious",
+      "speed": 24,
+      "nextId": "guide-choice",
+      "conditions": [
+        {
+          "kind": "event",
+          "id": "guide-met",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "id": "guide-choice",
+      "speaker": "placeholder",
+      "name": "Guía provisional",
+      "text": "Texto de prueba. ¿Por dónde quieres empezar?",
+      "speed": 24,
+      "choices": [
+        {
+          "id": "explore",
+          "label": "Explorar el patio",
+          "nextId": "guide-finish"
+        },
+        {
+          "id": "fragment",
+          "label": "Buscar el fragmento",
+          "nextId": "guide-finish"
+        }
+      ]
+    },
+    {
+      "id": "guide-finish",
+      "speaker": "paulina",
+      "name": "Paulina",
+      "text": "Texto de prueba. El anexo está al otro lado del patio.",
+      "expression": "happy",
+      "speed": 24,
+      "actions": [
+        {
+          "kind": "event",
+          "id": "guide-met"
+        }
+      ]
+    },
+    {
+      "id": "guide-again",
+      "speaker": "paulina",
+      "name": "Paulina",
+      "text": "Texto de prueba. El camino sigue hacia el este.",
+      "expression": "thoughtful",
+      "speed": 24
+    }
+  ],
+  "cinematics": [
+    {
+      "id": "test-annex-arrival",
+      "dialogueId": "guide-again",
+      "actions": [
+        {
+          "kind": "complete-chapter",
+          "id": "prototype"
+        },
+        {
+          "kind": "checkpoint",
+          "id": "prototype-annex"
+        }
+      ]
+    }
+  ]
+}

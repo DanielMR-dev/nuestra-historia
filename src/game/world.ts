@@ -1,0 +1,237 @@
+import Phaser from "phaser";
+import type { WalkAssets } from "./assets.ts";
+import type { Input } from "./input.ts";
+import { Player } from "./player.ts";
+import { available, nearestInteraction } from "./progress.ts";
+import type { Progress } from "./progress.ts";
+import type { Checkpoint, Interaction, SceneDefinition } from "./story.ts";
+
+export type WorldOptions = {
+  scene: SceneDefinition;
+  checkpoint: Checkpoint;
+  progress: () => Progress;
+  walk: WalkAssets;
+  input: Input;
+  canMove: () => boolean;
+  describe: (entry?: Interaction) => void;
+  trigger: (entry: Interaction) => void;
+  debug: () => boolean;
+  inspect: (player: Player, fps: number) => void;
+  ready: (player: Player) => void;
+  zoom?: number;
+  fadeIn?: boolean;
+};
+
+export class PrototypeScene extends Phaser.Scene {
+  player?: Player;
+  private options?: WorldOptions;
+  private markers = new Map<
+    string,
+    {
+      icon?: Phaser.GameObjects.Rectangle;
+      label: Phaser.GameObjects.Text;
+    }
+  >();
+  private outline?: Phaser.GameObjects.Graphics;
+  private currentTrigger?: string;
+  private reportAt = 0;
+
+  constructor() {
+    super("prototype");
+  }
+
+  create(options: WorldOptions) {
+    this.options = options;
+    this.currentTrigger = undefined;
+    this.reportAt = 0;
+    const { scene, checkpoint, walk } = options;
+    const annex = scene.id === "prototype-annex";
+    const ground = this.add.graphics();
+    ground
+      .fillStyle(annex ? 0xe7d9cb : 0xdde4cd)
+      .fillRect(0, 0, scene.width, scene.height);
+    for (let y = 24; y < scene.height; y += 16) {
+      for (let x = 8; x < scene.width; x += 16) {
+        if ((x + y) % 48 === 0)
+          ground.fillStyle(annex ? 0xd6c3b5 : 0xc6d3ae).fillRect(x, y, 2, 2);
+      }
+    }
+    ground
+      .fillStyle(annex ? 0xeedfd0 : 0xeee3cb)
+      .fillRect(24, 118, scene.width - 48, 29);
+    this.physics.world.setBounds(0, 0, scene.width, scene.height);
+    this.player = new Player(
+      this,
+      checkpoint.spawn,
+      options.progress().player.direction,
+      walk,
+    );
+    for (const solid of scene.solids) {
+      const npc = solid.style === "npc";
+      const shape = this.add
+        .rectangle(
+          solid.x,
+          solid.y,
+          solid.width,
+          solid.height,
+          npc ? 0xbe8c91 : 0x7f9477,
+        )
+        .setOrigin(0)
+        .setDepth(solid.y + solid.height);
+      shape.setStrokeStyle(1, npc ? 0x704e52 : 0x566f58);
+      this.physics.add.existing(shape, true);
+      this.physics.add.collider(this.player.hitbox, shape);
+    }
+    for (const entry of scene.interactions) this.addMarker(entry);
+    this.outline = this.add.graphics().setDepth(scene.height + 2);
+    this.refresh();
+    const camera = this.cameras.main;
+    camera
+      .setBounds(0, 0, scene.width, scene.height)
+      .setZoom(options.zoom ?? 1);
+    camera.centerOn(this.player.x, this.player.y);
+    camera.startFollow(this.player.hitbox, true, 1, 1);
+    this.events.on(Phaser.Scenes.Events.POST_UPDATE, this.syncPlayer, this);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.events.off(Phaser.Scenes.Events.POST_UPDATE, this.syncPlayer, this);
+      this.options = undefined;
+      this.player = undefined;
+      this.outline = undefined;
+      this.markers.clear();
+    });
+    const player = this.player;
+    if (options.fadeIn) {
+      camera.once(Phaser.Cameras.Scene2D.Events.FADE_IN_COMPLETE, () =>
+        options.ready(player),
+      );
+      camera.fadeIn(180, 61, 50, 43);
+    } else options.ready(player);
+  }
+
+  private syncPlayer(time: number) {
+    const player = this.player;
+    const options = this.options;
+    if (!player || !options) return;
+    player.sync();
+    if (!options.debug() || time < this.reportAt) return;
+    const { x, y, width, height } = player.body;
+    this.outline
+      ?.clear()
+      .lineStyle(1, 0xb04765)
+      .strokeRect(x, y, width, height);
+    this.outline?.lineStyle(1, 0x8d5260);
+    for (const entry of options.scene.interactions)
+      this.outline?.strokeCircle(entry.x, entry.y, entry.radius);
+    options.inspect(player, this.game.loop.actualFps);
+    this.reportAt = time + 75;
+  }
+
+  private addMarker(entry: Interaction) {
+    if (entry.kind === "trigger") return;
+    const colors = {
+      npc: 0x915b64,
+      item: 0xa27645,
+      fragment: 0xb26679,
+      door: 0x5a7360,
+      checkpoint: 0x6a815d,
+      memory: 0xb26679,
+    };
+    const color = colors[entry.kind];
+    const icon =
+      entry.kind === "npc"
+        ? undefined
+        : this.add
+            .rectangle(entry.x, entry.y, 12, 12, color)
+            .setAngle(entry.kind === "fragment" ? 45 : 0)
+            .setDepth(entry.y - 1);
+    const label = this.add
+      .text(entry.x, entry.y - 11, entry.label, {
+        fontFamily: "monospace",
+        fontSize: "9px",
+        color: "#40342e",
+        backgroundColor: "#f8efe2",
+        padding: { x: 2, y: 1 },
+      })
+      .setOrigin(0.5, 1)
+      .setDepth((this.options?.scene.height ?? 0) + 1);
+    this.markers.set(entry.id, { icon, label });
+  }
+
+  refresh() {
+    const options = this.options;
+    if (!options) return;
+    for (const entry of options.scene.interactions) {
+      const marker = this.markers.get(entry.id);
+      if (!marker) continue;
+      const usable = available(entry, options.progress());
+      const visible = usable || entry.kind === "door";
+      const alpha = usable ? 1 : 0.45;
+      marker.icon?.setVisible(visible).setAlpha(alpha);
+      marker.label.setVisible(visible).setAlpha(alpha);
+    }
+  }
+
+  debugVisibility(visible: boolean) {
+    this.outline?.setVisible(visible);
+  }
+
+  target(triggers = false) {
+    const options = this.options;
+    const player = this.player;
+    if (!options?.canMove() || !player) return;
+    return nearestInteraction(
+      options.scene.interactions,
+      options.progress(),
+      player,
+      player.direction,
+      triggers,
+    );
+  }
+
+  update() {
+    const options = this.options;
+    const player = this.player;
+    if (!player || !options) return;
+    const axes = options.canMove() ? options.input.axes() : { x: 0, y: 0 };
+    player.move(axes.x, axes.y);
+    options.describe(this.target());
+    const trigger = this.target(true);
+    if (options.canMove() && this.currentTrigger !== trigger?.id) {
+      this.currentTrigger = trigger?.id;
+      if (trigger) options.trigger(trigger);
+    }
+  }
+}
+
+export class BootScene extends Phaser.Scene {
+  constructor(private readonly ready: () => void) {
+    super("boot");
+  }
+  create() {
+    this.scene.start("main-menu");
+    this.ready();
+  }
+}
+
+export class MainMenuScene extends Phaser.Scene {
+  constructor() {
+    super("main-menu");
+  }
+}
+
+export class PreloadScene extends Phaser.Scene {
+  constructor() {
+    super("preload");
+  }
+  create({
+    load,
+    complete,
+    fail,
+  }: {
+    load: () => Promise<WalkAssets>;
+    complete: (assets: WalkAssets) => void;
+    fail: (error: unknown) => void;
+  }) {
+    void load().then(complete, fail);
+  }
+}

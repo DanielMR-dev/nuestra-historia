@@ -1,0 +1,265 @@
+:root {
+  color-scheme: light;
+  font-family: system-ui, sans-serif;
+  background: #f6eddf;
+  color: #3c302b;
+  --paper: #fff8eb;
+  --line: #caad99;
+  --ink: #3c302b;
+  --green: #50674f;
+  --rose: #914f60;
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  margin: 0;
+}
+button,
+select,
+input {
+  font: inherit;
+}
+button,
+select {
+  min-height: 44px;
+}
+button {
+  border: 1px solid #344a35;
+  border-radius: 5px;
+  padding: 0.5rem 0.9rem;
+  background: var(--green);
+  color: white;
+  cursor: pointer;
+}
+button:hover {
+  filter: brightness(1.12);
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+:focus-visible {
+  outline: 3px solid var(--rose);
+  outline-offset: 3px;
+}
+button.secondary {
+  background: var(--paper);
+  color: var(--ink);
+  border-color: var(--line);
+}
+.shell {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 1rem;
+}
+.menu {
+  max-width: 30rem;
+  margin: clamp(2rem, 13vh, 9rem) auto 0;
+  text-align: center;
+  padding: 2rem 1rem;
+}
+h1,
+h2 {
+  font-family: Georgia, serif;
+  line-height: 1.08;
+}
+h1 {
+  margin: 0.3rem 0;
+  font-size: clamp(2.35rem, 8vw, 4rem);
+}
+h2 {
+  margin: 0 0 0.8rem;
+}
+.subtitle {
+  color: #674b44;
+}
+.leaf-decoration {
+  color: var(--rose);
+  font-size: 1.7rem;
+}
+.menu-buttons {
+  display: grid;
+  gap: 0.6rem;
+  width: min(17rem, 100%);
+  margin: 1.5rem auto;
+}
+#save-note {
+  min-height: 3em;
+  font-size: 0.95rem;
+}
+.hud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.8rem;
+  margin-bottom: 0.55rem;
+}
+#area {
+  font-weight: 650;
+  font-family: Georgia, serif;
+  font-size: 1.15rem;
+}
+#fragments {
+  margin-right: auto;
+}
+.viewport {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 2px solid #8c7966;
+  background: #dce2c9;
+}
+#canvas {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+#canvas canvas {
+  image-rendering: pixelated;
+  display: block;
+}
+#loading {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  background: #fff8ebe8;
+  display: grid;
+  place-items: center;
+}
+.prompt {
+  min-height: 1.45rem;
+  margin: 0.65rem 0;
+}
+.touch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.35rem 0;
+}
+.dpad {
+  display: grid;
+  gap: 3px;
+  grid-template: repeat(2, 46px) / repeat(3, 46px);
+  user-select: none;
+}
+.dpad button {
+  touch-action: none;
+  padding: 0;
+}
+.up {
+  grid-column: 2;
+}
+.left {
+  grid-row: 2;
+  grid-column: 1;
+}
+.down {
+  grid-row: 2;
+  grid-column: 2;
+}
+.right {
+  grid-row: 2;
+  grid-column: 3;
+}
+#notice {
+  position: fixed;
+  z-index: 2;
+  right: 1rem;
+  bottom: 1rem;
+  max-width: min(24rem, calc(100% - 2rem));
+  padding: 0.7rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--paper);
+  box-shadow: 0 2px 10px #493a3026;
+  pointer-events: none;
+}
+dialog {
+  color: var(--ink);
+  background: var(--paper);
+  border: 2px solid #9a806c;
+  border-radius: 7px;
+  padding: 1rem;
+  max-width: min(38rem, calc(100% - 1.5rem));
+  max-height: calc(100% - 1.5rem);
+  overflow: auto;
+}
+dialog::backdrop {
+  background: #3f342d66;
+}
+#settings label {
+  display: flex;
+  gap: 0.7rem;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0.5rem 0;
+}
+#settings input {
+  accent-color: var(--green);
+}
+#pause button {
+  display: block;
+  width: 100%;
+  margin-top: 0.4rem;
+}
+.dialogue {
+  width: 38rem;
+  margin: auto auto min(5vh, 2rem);
+}
+.dialogue-layout {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  min-height: 6rem;
+}
+.dialogue-layout h2 {
+  font-size: 1.25rem;
+}
+#line {
+  margin: 0;
+  line-height: 1.45;
+}
+.dialogue-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+#advance,
+#choices:not(:empty) {
+  margin-top: 0.65rem;
+}
+#portrait:empty {
+  display: none;
+}
+#portrait img,
+#debug-portrait img {
+  max-width: 24vw;
+  height: auto;
+  image-rendering: pixelated;
+  display: block;
+}
+#debug {
+  border: 1px solid var(--line);
+  margin-top: 1rem;
+  padding: 0.75rem;
+  background: var(--paper);
+}
+.debug-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+#debug-portrait {
+  min-height: 6rem;
+  margin-top: 0.5rem;
+}
+#debug pre {
+  overflow: auto;
+  white-space: pre-wrap;
+}

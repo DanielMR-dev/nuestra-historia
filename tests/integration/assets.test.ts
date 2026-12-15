@@ -1,0 +1,88 @@
+import { readFile } from "node:fs/promises";
+import { describe, expect, it } from "vitest";
+import { outfits } from "../../src/game/catalog.ts";
+import {
+  characterPath,
+  parsePortraits,
+  parseSprite,
+  portraitEntry,
+} from "../../src/game/manifests.ts";
+import { verifyAssets } from "../../scripts/validate-assets.ts";
+
+async function manifest(filename: string) {
+  const value: unknown = JSON.parse(await readFile(filename, "utf8"));
+  return value;
+}
+
+describe("contratos de arte", () => {
+  it("decodifica todos los recursos declarados y recorre los frames de producción", async () => {
+    expect(await verifyAssets(process.cwd())).toEqual({
+      sheets: 6,
+      frames: 72,
+      portraits: 30,
+    });
+  });
+
+  it.each(outfits)(
+    "resuelve el retrato apropiado de %s a su tamaño lógico",
+    async (outfit) => {
+      const location = characterPath("public", "paulina", outfit, true);
+      const portraits = parsePortraits(
+        await manifest(`${location}portraits.json`),
+        "paulina",
+        outfit,
+      );
+      expect(portraits.width).toBe(
+        outfit === "sport" ? 1254 : outfit === "casual-green" ? 96 : 512,
+      );
+      expect(portraitEntry(portraits, "thoughtful")).toEqual({
+        filename: "portrait-thoughtful.webp",
+        width: 96,
+        height: 96,
+      });
+      expect(portraitEntry(portraits, undefined).filename).toBe(
+        "portrait-neutral.webp",
+      );
+    },
+  );
+
+  it("aplica valores predeterminados y rechaza grid, escala, rutas e índices incoherentes", async () => {
+    const location = characterPath("public/", "paulina", "casual-green");
+    const source = parseSprite(
+      await manifest(`${location}sprite.json`),
+      "paulina",
+      "casual-green",
+    );
+    const defaults = {
+      ...source,
+      renderScale: undefined,
+      logicalFrameWidth: undefined,
+      logicalFrameHeight: undefined,
+      origin: undefined,
+    };
+    expect(parseSprite(defaults, "paulina", "casual-green")).toMatchObject({
+      renderScale: 1,
+      logicalFrameWidth: 384,
+      origin: { x: 0.5, y: 0.9375 },
+    });
+    for (const override of [
+      { columns: 4 },
+      { renderScale: 1 },
+      { texture: "../../walk.webp" },
+      { idleFrames: { ...source.idleFrames, up: 12 } },
+      {
+        animations: {
+          ...source.animations,
+          "walk-up": { frames: [-1], repeat: -1 },
+        },
+      },
+    ])
+      expect(() =>
+        parseSprite({ ...source, ...override }, "paulina", "casual-green"),
+      ).toThrow();
+    expect(characterPath("/prototipo/", "paulina", "sport", true)).toBe(
+      "/prototipo/assets/characters/paulina/portraits/sport/",
+    );
+    expect(() => characterPath("./", "..", "sport")).toThrow();
+  });
+});
