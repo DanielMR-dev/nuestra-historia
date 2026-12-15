@@ -1,12 +1,14 @@
 # Instrucciones para desarrollo
 
 ## Arquitectura y convenciones
-- Stack objetivo: Phaser 3, TypeScript y Vite. No añadir backend, cuentas ni persistencia de la partida.
+
+- Stack objetivo: Phaser 3, TypeScript y Vite. Guardar el progreso mediante checkpoints en LocalStorage. No añadir backend, cuentas ni almacenamiento remoto.
 - Mantener código y nombres de archivos en inglés; textos de juego en español. Usar kebab-case en nuevas rutas de recursos. No renombrar recursos existentes sin actualizar referencias.
 - Separar fuentes artísticas en art-source de recursos de ejecución en public/assets.
 - Consultar docs/design/sprite-specification.md y los manifiestos de cada vestuario. Estos son contratos propios del proyecto, no formatos interpretados automáticamente por Phaser.
 
 ## Arte y animaciones
+
 - Usar sprites aprobados sin regenerarlos, recolorearlos o deformarlos sin autorización. Para nuevos turnarounds y walk cycles, tomar Casual Green Character Turnaround v2.0 (art-source/characters/paulina/turnaround/casual-green-approved.webp) y Sport Walk Cycle como referencias de identidad visual, proporciones y movimiento; preservar los atuendos aprobados. Para retratos, tomar Casual Green Portrait Set como referencia de estilo pixel art.
 - Conservar las cuatro direcciones, 12 fotogramas, orden de filas y secuencias de animación definidos en sprite.json. Comprobar la alternancia real de brazos y piernas y el anclaje de los pies.
 - Leer frameWidth, frameHeight, renderScale y origin del manifiesto, con los valores por defecto definidos en la especificación. No asumir que todas las texturas tienen 64 píxeles físicos por fotograma. Separar resolución física de tamaño lógico.
@@ -17,7 +19,8 @@
 - Evaluar consumo de memoria, escala, filtrado y colisiones en dispositivos reales. Evitar cargar todos los vestuarios y retratos de alta resolución si no son necesarios.
 
 ## Desarrollo y seguridad
-- Probar teclado y controles táctiles, limpieza de entradas al perder foco y reinicio al recargar.
+
+- Probar teclado y controles táctiles, limpieza de entradas al perder foco y recuperación del último checkpoint al recargar.
 - No incorporar fotografías originales, secretos ni documentos personales. No incluir contenido privado en logs, documentación pública o fixtures.
 - No afirmar que existe una compilación, prueba o despliegue sin comprobarlo.
 - Introducir el código en un prototipo pequeño antes de ampliar escenarios. Validar los seis vestuarios con un único sistema de carga y animación, las cinco expresiones, cambio de textura manteniendo dirección y posición, colisiones y controles. Usar rutas de ejecución relativas a la base de Vite, sin cargar art-source. Registrar discrepancias de accesorios, encuadre o pasos y pedir autorización antes de cambiar arte aprobado.
