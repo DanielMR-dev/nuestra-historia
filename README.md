@@ -1,6 +1,6 @@
 # Nuestra Historia
 
-Videojuego narrativo 2D. La versión 0.2.0 abre el **Capítulo I — Dos países, una conexión** en la habitación de Paulina en Brasil, durante la noche.
+Videojuego narrativo 2D. **Immersive Viewport Update v0.2.1** amplía la presentación del **Capítulo I — Dos países, una conexión** en la habitación de Paulina en Brasil, durante la noche.
 
 ## Ejecutar en WSL
 
@@ -12,6 +12,12 @@ npm run dev -- --host 0.0.0.0
 ```
 
 Abre en el navegador la URL que imprime Vite. Usa WASD o flechas para moverte, E para interactuar, Enter o Espacio para continuar un diálogo y Escape para pausar. En móviles aparece una cruceta con botón de interacción. Los ajustes permiten mostrarla también con ratón. Pulsa F2 o el botón **Depuración** en desarrollo para inspeccionar los sólidos e interactuables, cambiar entre los seis vestuarios y previsualizar los 30 retratos.
+
+## Presentación y pantalla completa
+
+El escenario conserva su proporción y aprovecha el espacio que dejan el HUD y los mandos. La habitación usa un lienzo de 640 × 384 unidades lógicas. El navegador amplía o reduce su presentación con filtrado para pixel art. Los mandos táctiles aparecen debajo del escenario en vertical y al lado en pantallas horizontales con suficiente ancho.
+
+**Pantalla completa** amplía el contenedor del juego junto con el HUD, los mandos y los diálogos. El botón aparece si el navegador admite la Fullscreen API para elementos. **F11** activa el modo de pantalla completa del navegador en escritorios compatibles. La sugerencia inicial se puede cerrar o esperar a que desaparezca. El juego recuerda que ya se mostró mediante una preferencia de interfaz independiente de la partida. En móvil la sugerencia menciona la orientación horizontal y el juego admite ambas orientaciones. La disponibilidad de la API depende del navegador y del dispositivo.
 
 Elige **Nueva partida** para entrar en la habitación. Acércate al celular, interactúa y elige **Abrir mensaje**. Termina la conversación provisional para obtener el fragmento **Conexión**. Al recargar, **Continuar** recupera el último checkpoint, el vestuario y los hitos guardados.
 

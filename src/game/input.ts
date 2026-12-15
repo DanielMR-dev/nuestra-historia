@@ -19,6 +19,7 @@ const keys: Readonly<Record<string, InputAction>> = {
 
 export class Input {
   private held = new Map<string, InputAction>();
+  private pointers = new Map<number, HTMLButtonElement>();
   private events = new AbortController();
   private directional = new Set<InputAction>(["up", "down", "left", "right"]);
 
@@ -79,13 +80,12 @@ export class Input {
         )
           return;
         const key = (id: number) => `pointer:${id}`;
-        let skipPointerClick = false;
         button.addEventListener(
           "pointerdown",
           (event) => {
             if (event.button !== 0 || !enabled()) return;
-            skipPointerClick = true;
             button.setPointerCapture(event.pointerId);
+            this.pointers.set(event.pointerId, button);
             this.held.set(key(event.pointerId), action);
             event.preventDefault();
           },
@@ -99,8 +99,10 @@ export class Input {
           button.addEventListener(
             type,
             (event) => {
-              if (event instanceof PointerEvent)
+              if (event instanceof PointerEvent) {
+                this.pointers.delete(event.pointerId);
                 this.held.delete(key(event.pointerId));
+              }
             },
             { signal },
           );
@@ -109,10 +111,11 @@ export class Input {
         button.addEventListener(
           "click",
           (event) => {
-            if (event.detail || skipPointerClick) {
-              skipPointerClick = false;
+            if (
+              event.detail ||
+              (event instanceof PointerEvent && event.pointerType)
+            )
               return;
-            }
             if (!enabled()) return;
             this.held.set(action, action);
             window.setTimeout(() => this.held.delete(action), 130);
@@ -137,7 +140,16 @@ export class Input {
   }
 
   clear() {
+    this.clearPointers();
     this.held.clear();
+  }
+
+  clearPointers() {
+    for (const [id, button] of this.pointers) {
+      this.held.delete(`pointer:${id}`);
+      if (button.hasPointerCapture(id)) button.releasePointerCapture(id);
+    }
+    this.pointers.clear();
   }
   destroy() {
     this.events.abort();

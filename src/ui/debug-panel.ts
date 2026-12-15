@@ -26,6 +26,7 @@ export class DebugPanel {
   private readonly expression: HTMLSelectElement;
   private readonly portrait: HTMLElement;
   private readonly report: HTMLElement;
+  private readonly viewportReport: HTMLElement;
   private readonly state: HTMLElement;
   private token = 0;
 
@@ -40,6 +41,7 @@ export class DebugPanel {
     this.expression = element(root, "#expression");
     this.portrait = element(root, "#debug-portrait");
     this.report = element(root, "#inspect");
+    this.viewportReport = element(root, "#viewport-inspect");
     this.state = element(root, "#state");
     this.button.onclick = () => this.toggle();
     this.outfit.onchange = () => {
@@ -93,6 +95,10 @@ export class DebugPanel {
         null,
         2,
       );
+  }
+
+  updateViewport(report: string) {
+    this.viewportReport.textContent = report;
   }
 
   update(player: Player, fps: number) {

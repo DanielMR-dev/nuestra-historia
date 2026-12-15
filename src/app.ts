@@ -32,6 +32,7 @@ import { PrototypeAudio } from "./ui/audio.ts";
 import { DialogueView } from "./ui/dialogue.ts";
 import { element, mount } from "./ui/interface.ts";
 import { DebugPanel } from "./ui/debug-panel.ts";
+import { FullscreenControls } from "./ui/fullscreen.ts";
 import { SettingsPanel } from "./ui/settings-panel.ts";
 
 const writeMessages: Record<WriteResult, string> = {
@@ -67,7 +68,10 @@ export class GameApp {
   private readonly assets: AssetManager;
   private readonly world = new WorldScene();
   private readonly input: Input;
+  private readonly fullscreen: FullscreenControls;
+  private readonly events = new AbortController();
   private readonly dialogue: DialogueView;
+  private readonly shell: HTMLElement;
   private readonly menu: HTMLElement;
   private readonly play: HTMLElement;
   private readonly viewport: HTMLElement;
@@ -89,11 +93,13 @@ export class GameApp {
   private outfitBusy = false;
   private failStorage = false;
   private noticeTimer?: number;
+  private viewportFrame?: number;
   private targetLabel = "";
   private settingsFromPause = false;
 
   constructor(private readonly root: HTMLElement) {
     mount(root);
+    this.shell = this.get(".shell");
     this.menu = this.get("#menu");
     this.play = this.get("#play");
     this.loading = this.get("#loading");
@@ -125,12 +131,18 @@ export class GameApp {
       type: Phaser.AUTO,
       width: 480,
       height: 270,
-      parent: "canvas",
+      parent: this.get("#canvas"),
       backgroundColor: "#dde4cd",
       pixelArt: true,
+      antialias: false,
       roundPixels: true,
       banner: false,
-      scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
+      scale: {
+        mode: Phaser.Scale.FIT,
+        autoCenter: Phaser.Scale.CENTER_BOTH,
+        expandParent: false,
+        fullscreenTarget: this.shell,
+      },
       physics: { default: "arcade", arcade: { gravity: { x: 0, y: 0 } } },
       scene: [
         new BootScene(() => {
@@ -147,6 +159,15 @@ export class GameApp {
       root,
       () => this.running,
       (action) => this.onInput(action),
+    );
+    this.fullscreen = new FullscreenControls(
+      this.shell,
+      this.storage,
+      (message) => this.notify(message),
+      () => {
+        this.input.clearPointers();
+        this.scheduleViewport();
+      },
     );
     this.dialogue = new DialogueView(
       root,
@@ -168,7 +189,10 @@ export class GameApp {
         progress: () => this.progress,
         status: () => this.saveStatus,
         changeOutfit: (outfit) => this.changeOutfit(outfit),
-        visibility: (open) => this.world.debugVisibility(open),
+        visibility: (open) => {
+          this.world.debugVisibility(open);
+          if (open) this.scheduleViewport();
+        },
         dialogue: () => {
           if (this.mode === "prototype" && this.canMove() && !this.outfitBusy)
             this.openDialogue({
@@ -199,7 +223,9 @@ export class GameApp {
         notify: (message) => this.notify(message),
       });
     }
+    this.observeViewport();
     this.refreshMenu();
+    this.fullscreen.showHint(this.touchMedia.matches);
   }
 
   private get save() {
@@ -219,6 +245,7 @@ export class GameApp {
   }
 
   private listenControls() {
+    const { signal } = this.events;
     this.click("#new-game", () => this.requestNew());
     this.click("#open-prototype", () => this.changeMode("prototype"));
     this.click("#close-prototype", () => this.changeMode("story"));
@@ -241,23 +268,82 @@ export class GameApp {
       this.confirm.close();
       void this.start(initialProgress(this.catalog), true);
     });
-    this.pause.addEventListener("cancel", (event) => {
-      event.preventDefault();
-      this.closePause();
-    });
-    this.touchMedia.addEventListener("change", () => this.updateTouch());
-    window.addEventListener("storage", (event) => {
-      const { primary, backup } = modes[this.mode];
-      if (event.key !== null && event.key !== primary && event.key !== backup)
-        return;
-      if (!this.running && !this.busy && !this.confirm.open) this.refreshMenu();
-      else if (this.save.externalChange()) this.reportSave("conflict");
-    });
-    document.addEventListener("visibilitychange", () =>
-      this.playSceneMusic(this.canMove()),
+    this.pause.addEventListener(
+      "cancel",
+      (event) => {
+        event.preventDefault();
+        this.closePause();
+      },
+      { signal },
     );
-    window.addEventListener("resize", () => {
-      if (!this.play.hidden) this.game.scale.refresh();
+    this.touchMedia.addEventListener("change", () => this.updateTouch(), {
+      signal,
+    });
+    window.addEventListener(
+      "storage",
+      (event) => {
+        const { primary, backup } = modes[this.mode];
+        if (event.key !== null && event.key !== primary && event.key !== backup)
+          return;
+        if (!this.running && !this.busy && !this.confirm.open)
+          this.refreshMenu();
+        else if (this.save.externalChange()) this.reportSave("conflict");
+      },
+      { signal },
+    );
+    document.addEventListener(
+      "visibilitychange",
+      () => this.playSceneMusic(this.canMove()),
+      { signal },
+    );
+  }
+
+  private observeViewport() {
+    const { signal } = this.events;
+    const observer = new ResizeObserver(() => this.scheduleViewport());
+    observer.observe(this.get("#canvas"));
+    const onOrientation = () => {
+      this.input.clearPointers();
+      this.scheduleViewport();
+    };
+    matchMedia("(orientation: portrait)").addEventListener(
+      "change",
+      onOrientation,
+      { signal },
+    );
+    screen.orientation?.addEventListener("change", onOrientation, { signal });
+    this.game.events.once(Phaser.Core.Events.DESTROY, () => {
+      observer.disconnect();
+      if (this.viewportFrame !== undefined)
+        window.cancelAnimationFrame(this.viewportFrame);
+      window.clearTimeout(this.noticeTimer);
+      this.events.abort();
+      this.input.destroy();
+      this.fullscreen.destroy();
+    });
+  }
+
+  private scheduleViewport() {
+    if (this.play.hidden || this.viewportFrame !== undefined) return;
+    this.viewportFrame = window.requestAnimationFrame(() => {
+      this.viewportFrame = undefined;
+      if (this.play.hidden) return;
+      const scale = this.game.scale;
+      // Phaser can already have read the parent's new bounds while handling
+      // orientationchange, before it recalculates the fitted canvas size.
+      scale.getParentBounds();
+      scale.refresh();
+      if (this.debug?.open) {
+        const { width, height } = scale.displaySize;
+        const shell = this.shell.getBoundingClientRect();
+        this.debug.updateViewport(
+          [
+            `Lienzo lógico ${scale.width} × ${scale.height} · Visible ${width.toFixed(1)} × ${height.toFixed(1)} CSS px`,
+            `Área ${scale.parentSize.width.toFixed(1)} × ${scale.parentSize.height.toFixed(1)} · Contenedor ${Math.round(shell.width)} × ${Math.round(shell.height)} CSS px`,
+            `Escala ${(width / scale.width).toFixed(2)}× · DPR ${window.devicePixelRatio} · Pantalla completa ${this.fullscreen.active ? "activa" : "inactiva"}`,
+          ].join("\n"),
+        );
+      }
     });
   }
 
@@ -330,17 +416,26 @@ export class GameApp {
     this.input.clear();
     this.audio.unlock(this.settings);
     this.pause.close();
+    this.fullscreen.hideHint();
+    this.updateTouch();
     this.play.hidden = false;
     this.menu.hidden = true;
     this.setLoading(true);
-    this.game.scale.refresh();
+    this.scheduleViewport();
     try {
       await this.loadWorld(progress);
       this.running = true;
       if (replace) await this.persist(progress, true);
-      else if (this.status.kind === "recovered")
-        this.notify("Partida recuperada desde la copia de respaldo.");
-      this.updateTouch();
+      else {
+        this.saveStatus =
+          this.status.kind === "recovered"
+            ? "Partida recuperada desde la copia de respaldo."
+            : "Checkpoint restaurado.";
+        this.showCheckpointStatus(
+          this.status.kind === "recovered" ? "Recuperado" : "Restaurado",
+        );
+        if (this.status.kind === "recovered") this.notify(this.saveStatus);
+      }
       this.refreshHud();
       this.playSceneMusic(true);
     } catch {
@@ -400,12 +495,11 @@ export class GameApp {
       .finally(() => this.game.scene.stop("preload"));
     const width = scene.background ? scene.width : 480;
     const height = scene.background ? scene.height : 270;
-    this.viewport.style.setProperty("--scene-aspect", `${width} / ${height}`);
-    this.viewport.style.setProperty(
-      "--scene-background",
-      scene.environment?.backgroundColor ?? "#dce2c9",
-    );
-    this.game.scale.setGameSize(width, height);
+    const scale = this.game.scale;
+    if (scale.width !== width || scale.height !== height) {
+      scale.getParentBounds();
+      scale.setGameSize(width, height);
+    }
     this.progress = progress;
     this.walk = walk;
     this.outfit = progress.player.outfitId;
@@ -431,7 +525,7 @@ export class GameApp {
       this.assets.retainWalks(walk),
       this.assets.retainScenery(scene),
     ]);
-    this.game.scale.refresh();
+    this.scheduleViewport();
     this.debug?.refresh();
   }
 
@@ -602,15 +696,27 @@ export class GameApp {
 
   private reportSave(result: WriteResult, fragment?: string) {
     this.saveStatus = writeMessages[result];
+    this.showCheckpointStatus(
+      result === "saved" || result === "saved-cleanup-failed"
+        ? "Guardado"
+        : "En sesión",
+    );
     const message = fragment
       ? `Fragmento obtenido · ${fragment}. ${this.saveStatus}`
       : this.saveStatus;
     this.notify(message, result !== "saved");
   }
 
+  private showCheckpointStatus(label: string) {
+    const indicator = this.get("#checkpoint-status");
+    indicator.textContent = label;
+    indicator.title = this.saveStatus;
+    indicator.hidden = false;
+  }
+
   private describe(entry?: Interaction) {
     const label = entry
-      ? `Interactuar · ${entry.label} (E)`
+      ? `Interactuar · ${entry.label}${this.touchMedia.matches ? "" : " (E)"}`
       : "Explora el escenario";
     if (this.targetLabel !== label) {
       this.targetLabel = label;
@@ -696,9 +802,11 @@ export class GameApp {
   }
 
   private updateTouch() {
-    this.get("#touch").hidden =
+    const touch = this.get("#touch");
+    touch.hidden =
       this.settings.touch === "off" ||
       (this.settings.touch === "auto" && !this.touchMedia.matches);
+    if (touch.hidden) this.input.clearPointers();
   }
 
   private async changeOutfit(outfit: Outfit) {

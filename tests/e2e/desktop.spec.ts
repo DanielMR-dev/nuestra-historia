@@ -11,6 +11,7 @@ import {
   applyActions,
 } from "../../src/game/progress.ts";
 import { story } from "../../src/game/story.ts";
+import { expectRoomToFit, roomLayout } from "./viewport-assertions.ts";
 
 const newGame = (page: Page) =>
   page.getByRole("button", { name: "Nueva partida de prueba", exact: true });
@@ -66,6 +67,275 @@ async function walkTo(
     await page.keyboard.up(key);
   }
 }
+
+test("amplía el escenario en escritorio y conserva la partida y la instancia al redimensionar", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto("/");
+  await page
+    .getByRole("button", { name: "Nueva partida", exact: true })
+    .click();
+  await expect(page.locator("#checkpoint-status")).toHaveText("Guardado");
+  await expectRoomToFit(page);
+  const at720p = await roomLayout(page);
+  expect(at720p.visibleArea).toBeGreaterThan(961.33 * 576.8 * 1.15);
+  await expect(
+    page.getByRole("button", { name: "Pantalla completa" }),
+  ).toBeInViewport();
+
+  await enableDebug(page);
+  await page
+    .getByRole("combobox", { name: "Vestuario" })
+    .selectOption("travel");
+  await expect(page.locator("#inspect")).toContainText("Vestuario travel");
+  await walkTo(page, "ArrowRight", "x", 340);
+  await expect(page.locator("#inspect")).toContainText("Reposo");
+  const before = {
+    x: await coordinate(page, "x"),
+    y: await coordinate(page, "y"),
+    report: await page.locator("#state").textContent(),
+  };
+  const saved = () =>
+    page.evaluate(
+      (keys) => [
+        localStorage.getItem(keys.primary),
+        localStorage.getItem(keys.backup),
+      ],
+      storySaveKeys,
+    );
+  const stores = await saved();
+  const canvas = await page.locator("#canvas canvas").elementHandle();
+  const assetRequests: string[] = [];
+  page.on("request", (request) => {
+    if (new URL(request.url()).pathname.startsWith("/assets/"))
+      assetRequests.push(request.url());
+  });
+
+  for (const [width, height] of [
+    [1366, 768],
+    [1600, 900],
+    [1920, 1080],
+    [2560, 1440],
+    [3840, 2160],
+    [2560, 1080],
+  ] as const) {
+    await test.step(`${width} × ${height}`, async () => {
+      await page.setViewportSize({ width, height });
+      await expectRoomToFit(page);
+      await expect
+        .poll(async () => (await roomLayout(page)).visibleArea)
+        .toBeGreaterThan(at720p.visibleArea);
+    });
+  }
+  expect(await coordinate(page, "x")).toBe(before.x);
+  expect(await coordinate(page, "y")).toBe(before.y);
+  await expect(page.locator("#inspect")).toContainText("Vestuario travel");
+  await expect(page.locator("#inspect")).toContainText(
+    "Checkpoint chapter-01-bedroom-start",
+  );
+  await expect(page.locator("#area")).toHaveText(
+    "Habitación de Paulina · Brasil",
+  );
+  await expect(page.locator("#state")).toHaveText(before.report ?? "");
+  expect(await saved()).toEqual(stores);
+  expect(assetRequests).toEqual([]);
+  expect(
+    await canvas?.evaluate(
+      (node) => node === document.querySelector("#canvas canvas"),
+    ),
+  ).toBe(true);
+});
+
+test("presenta una sugerencia de F11 descartable e independiente del progreso", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const hint = page.getByRole("complementary", {
+    name: "Sugerencia de presentación",
+  });
+  await expect(hint).toContainText("presiona F11");
+  await page.getByRole("button", { name: "Cerrar sugerencia" }).press("Enter");
+  await expect(hint).toBeHidden();
+  await expect(
+    page.getByRole("button", { name: "Nueva partida", exact: true }),
+  ).toBeFocused();
+  await page.reload();
+  await expect(hint).toBeHidden();
+  await expect(
+    page.getByRole("button", { name: "Continuar", exact: true }),
+  ).toBeDisabled();
+  await page
+    .getByRole("button", { name: "Nueva partida", exact: true })
+    .click();
+  await expectRoomToFit(page);
+});
+
+test("permite jugar con almacenamiento bloqueado aunque expire la sugerencia", async ({
+  page,
+}) => {
+  await page.clock.install();
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "localStorage", {
+      get: () => {
+        throw new DOMException("Almacenamiento bloqueado", "SecurityError");
+      },
+    });
+  });
+  await page.goto("/");
+  const hint = page.locator("#fullscreen-hint");
+  await expect(hint).toBeVisible();
+  await page.clock.fastForward(9000);
+  await expect(hint).toBeHidden();
+  await page
+    .getByRole("button", { name: "Nueva partida", exact: true })
+    .click();
+  await expect(page.locator("#checkpoint-status")).toHaveText("En sesión");
+  await expectRoomToFit(page);
+});
+
+test("usa la API real para mostrar el Game Shell completo y mantiene el diálogo y la pausa al salir", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript(
+    (key) => localStorage.setItem(key, JSON.stringify({ touch: "on" })),
+    saveKeys.settings,
+  );
+  await start(page);
+  test.skip(
+    !(await page.evaluate(() => document.fullscreenEnabled)),
+    "El entorno carece de Fullscreen API",
+  );
+  await enableDebug(page);
+  const canvas = await page.locator("#canvas canvas").elementHandle();
+  const save = () =>
+    page.evaluate((key) => localStorage.getItem(key), saveKeys.primary);
+  const before = await save();
+  const fullscreen = page.getByRole("button", {
+    name: "Pantalla completa",
+    exact: true,
+  });
+  const exit = page.getByRole("button", {
+    name: "Salir de pantalla completa",
+    exact: true,
+  });
+  await expect(fullscreen).toHaveAttribute("title", "Pantalla completa");
+  await fullscreen.press("Enter");
+  await expect(exit).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Interactuar", exact: true }),
+  ).toBeInViewport({ ratio: 0.99 });
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const shell = document.fullscreenElement;
+        return (
+          shell?.matches(".shell") &&
+          [
+            ".hud",
+            "#canvas canvas",
+            "#interaction-prompt",
+            "#notice",
+            "#touch",
+            "#dialogue",
+            "#pause",
+            "#settings",
+            "#confirm",
+            "#debug",
+          ].every((selector) => shell.querySelector(selector))
+        );
+      }),
+    )
+    .toBe(true);
+  await page.getByRole("button", { name: "Probar diálogo" }).click();
+  const dialogue = page.getByRole("dialog", { name: "Paulina" });
+  await expect(dialogue).toBeInViewport();
+  await expect(
+    dialogue.getByRole("img", { name: "Paulina · Curiosa" }),
+  ).toBeVisible();
+  await page.evaluate(() => document.exitFullscreen());
+  await expect(dialogue).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect(
+    page.getByRole("dialog", { name: "Guía provisional" }),
+  ).toBeVisible();
+  // Return to a neutral game state through the existing dialogue choices.
+  await page.getByRole("button", { name: "Explorar el patio" }).click();
+  await page.getByRole("button", { name: /Continuar/ }).click();
+  await expect(dialogue).toBeHidden();
+
+  await fullscreen.click();
+  await page.getByRole("button", { name: "Pausa" }).click();
+  const pause = page.getByRole("dialog", { name: "Partida en pausa" });
+  await expect(pause).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect
+    .poll(() => page.evaluate(() => document.fullscreenElement === null))
+    .toBe(true);
+  await expect(pause).toBeVisible();
+  await pause.getByRole("button", { name: "Volver al juego" }).click();
+  await expect(fullscreen).toBeVisible();
+  await fullscreen.click();
+  await exit.click();
+  await expect(fullscreen).toBeVisible();
+  expect(await save()).toBe(before);
+  expect(
+    await canvas?.evaluate(
+      (node) => node === document.querySelector("#canvas canvas"),
+    ),
+  ).toBe(true);
+});
+
+test("sincroniza eventos simulados de fullscreen y permite reintentar tras un rechazo", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const fullscreen: { active: Element | null } = { active: null };
+    let rejectFirst = true;
+    Object.defineProperty(document, "fullscreenEnabled", { get: () => true });
+    Object.defineProperty(document, "fullscreenElement", {
+      get: () => fullscreen.active,
+    });
+    Element.prototype.requestFullscreen = async function () {
+      if (rejectFirst) {
+        rejectFirst = false;
+        this.dispatchEvent(new Event("fullscreenerror", { bubbles: true }));
+        throw new TypeError("Rechazo simulado");
+      }
+      fullscreen.active = this;
+      this.dispatchEvent(new Event("fullscreenchange", { bubbles: true }));
+    };
+    document.exitFullscreen = async () => {
+      const previous = fullscreen.active;
+      fullscreen.active = null;
+      previous?.dispatchEvent(new Event("fullscreenchange", { bubbles: true }));
+    };
+  });
+  await start(page);
+  const enter = page.getByRole("button", {
+    name: "Pantalla completa",
+    exact: true,
+  });
+  await enter.click();
+  await expect(page.locator("#notice")).toHaveText(
+    "No se pudo cambiar el modo de pantalla completa.",
+  );
+  await expect(enter).toBeVisible();
+  await enter.click();
+  await expect(
+    page.getByRole("button", { name: "Salir de pantalla completa" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Pausa" }).click();
+  const pause = page.getByRole("dialog", { name: "Partida en pausa" });
+  await pause.dispatchEvent("cancel", { cancelable: true });
+  await expect(pause).toBeVisible();
+  await expect(enter).toHaveAttribute("aria-label", "Pantalla completa");
+  await pause.getByRole("button", { name: "Volver al juego" }).click();
+  await page.keyboard.press("Escape");
+  await expect(pause).toBeVisible();
+});
 
 test("explora, dialoga, respeta colisiones, guarda y restaura dos áreas sin duplicar fragmentos", async ({
   page,

@@ -1,8 +1,19 @@
 :root {
-  color-scheme: light;
+  color-scheme: dark;
   font-family: system-ui, sans-serif;
-  background: #f6eddf;
-  color: #3c302b;
+  --game-background: #211c26;
+  --game-surface: #352b30;
+  --game-text: #f3e0cd;
+  --game-text-muted: #d4bcc6;
+  --game-border: #a58b9b;
+  --game-accent: #c9a1b4;
+  --game-sage: #afc1a8;
+  --shell-top: max(0.5rem, env(safe-area-inset-top));
+  --shell-right: max(2vw, env(safe-area-inset-right));
+  --shell-bottom: max(0.5rem, env(safe-area-inset-bottom));
+  --shell-left: max(2vw, env(safe-area-inset-left));
+  background: var(--game-background);
+  color: var(--game-text);
   --paper: #fff8eb;
   --line: #caad99;
   --ink: #3c302b;
@@ -28,11 +39,11 @@ select {
   min-height: 44px;
 }
 button {
-  border: 1px solid #344a35;
-  border-radius: 5px;
-  padding: 0.5rem 0.9rem;
-  background: var(--green);
-  color: white;
+  border: 1px solid var(--game-sage);
+  border-radius: 0.4rem;
+  padding: 0.45rem 0.8rem;
+  background: var(--game-sage);
+  color: #242e25;
   cursor: pointer;
 }
 button:hover {
@@ -43,24 +54,38 @@ button:disabled {
   cursor: default;
 }
 :focus-visible {
-  outline: 3px solid var(--rose);
-  outline-offset: 3px;
+  outline: 2px solid var(--game-accent);
+  outline-offset: 2px;
 }
 button.secondary {
-  background: var(--paper);
-  color: var(--ink);
-  border-color: var(--line);
+  background: var(--game-surface);
+  color: var(--game-text);
+  border-color: var(--game-border);
 }
 .shell {
-  max-width: 1000px;
-  margin: 0 auto;
-  padding: 1rem;
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  height: 100vh;
+  height: 100dvh;
+  padding: var(--shell-top) var(--shell-right) var(--shell-bottom)
+    var(--shell-left);
+  background: var(--game-background);
+  overflow: auto;
+}
+.shell:fullscreen {
+  width: 100%;
+  height: 100%;
+}
+.shell::backdrop {
+  background: var(--game-background);
 }
 .menu {
-  max-width: 30rem;
-  margin: clamp(2rem, 13vh, 9rem) auto 0;
+  align-self: safe center;
+  justify-self: center;
+  width: min(100%, 32rem);
   text-align: center;
-  padding: 2rem 1rem;
+  padding: 1rem 0.25rem;
 }
 h1,
 h2 {
@@ -74,81 +99,171 @@ h1 {
 h2 {
   margin: 0 0 0.8rem;
 }
-.subtitle {
-  color: #674b44;
+.subtitle,
+.leaf-decoration {
+  color: var(--game-accent);
 }
 .leaf-decoration {
-  color: var(--rose);
   font-size: 1.7rem;
 }
 .menu-buttons {
   display: grid;
   gap: 0.6rem;
   width: min(17rem, 100%);
-  margin: 1.5rem auto;
+  margin: 1.25rem auto 0.75rem;
 }
 #save-note {
-  min-height: 3em;
   font-size: 0.95rem;
+  color: var(--game-text-muted);
+}
+.fullscreen-hint {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.25rem 0.35rem 0.25rem 0.75rem;
+  border: 1px solid var(--game-border);
+  border-radius: 0.4rem;
+  background: var(--game-surface);
+  color: var(--game-text-muted);
+  font-size: 0.875rem;
+  text-align: start;
+}
+.fullscreen-hint p {
+  margin: 0;
+}
+#dismiss-fullscreen-hint {
+  min-width: 44px;
+  padding: 0.35rem;
+  font-size: 1.2rem;
+}
+.play {
+  position: relative;
+  display: grid;
+  grid-template:
+    "hud" auto
+    "viewport" minmax(7.5rem, 1fr)
+    "prompt" auto
+    "touch" auto
+    / minmax(0, 1fr);
+  gap: 0.25rem 0.75rem;
 }
 .hud {
+  grid-area: hud;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  font-size: 0.875rem;
+}
+.hud-title {
+  display: none;
+  font:
+    600 1rem/1.2 Georgia,
+    serif;
+  color: var(--game-accent);
+}
+.hud-location {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.hud-location span,
+.hud-progress span {
+  display: block;
+}
+#chapter,
+.hud-progress {
+  color: var(--game-text-muted);
+}
+#area {
+  font:
+    600 1rem/1.2 Georgia,
+    serif;
+}
+.hud-progress {
+  text-align: end;
+}
+#checkpoint-status {
+  color: var(--game-sage);
+  font-size: 0.78rem;
+}
+.hud-controls {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.45rem 0.8rem;
-  margin-bottom: 0.55rem;
+  justify-content: end;
+  gap: 0.25rem;
 }
-#chapter {
-  flex-basis: 100%;
-  color: #674b44;
+#toggle-fullscreen {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 44px;
 }
-#area {
-  font-weight: 650;
-  font-family: Georgia, serif;
-  font-size: 1.15rem;
+#toggle-fullscreen .contract,
+#toggle-fullscreen[data-active="true"] .expand {
+  display: none;
 }
-#fragments {
-  margin-right: auto;
+#toggle-fullscreen[data-active="true"] .contract {
+  display: inline;
 }
 .viewport {
+  grid-area: viewport;
   position: relative;
-  width: 100%;
-  aspect-ratio: var(--scene-aspect, 16 / 9);
-  border: 2px solid #8c7966;
-  background: var(--scene-background, #dce2c9);
+  min-width: 0;
+  min-height: 0;
+}
+.viewport:focus-visible {
+  outline-offset: -2px;
 }
 #canvas {
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
+  position: absolute;
+  inset: 0;
+  overflow: clip;
 }
 #canvas canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
   image-rendering: pixelated;
   display: block;
+  box-shadow: 0 0 0 1px #a58b9b80;
 }
 #loading {
   position: absolute;
   inset: 0;
   margin: 0;
-  background: #fff8ebe8;
+  background: var(--game-background);
+  color: var(--game-text);
   display: grid;
   place-items: center;
+  text-align: center;
 }
 .prompt {
-  min-height: 1.45rem;
-  margin: 0.65rem 0;
+  grid-area: prompt;
+  min-width: 0;
+  margin: 0;
+  color: var(--game-text-muted);
+  font-size: 0.875rem;
+  text-align: center;
+  overflow-wrap: anywhere;
 }
 .touch {
+  grid-area: touch;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.35rem 0;
+  padding: 0.25rem 0;
+}
+.shell:has(dialog[open]) .touch {
+  visibility: hidden;
 }
 .dpad {
   display: grid;
   gap: 3px;
-  grid-template: repeat(2, 46px) / repeat(3, 46px);
+  grid-template: repeat(2, 44px) / repeat(3, 44px);
   user-select: none;
 }
 .dpad button {
@@ -171,30 +286,40 @@ h2 {
   grid-column: 3;
 }
 #notice {
-  position: fixed;
-  z-index: 2;
-  right: 1rem;
-  bottom: 1rem;
+  position: absolute;
+  z-index: 3;
+  right: var(--shell-right);
+  bottom: calc(var(--shell-bottom) + 1.5rem);
   max-width: min(24rem, calc(100% - 2rem));
   padding: 0.7rem 1rem;
-  border: 1px solid var(--line);
+  border: 1px solid var(--game-border);
   border-radius: 5px;
-  background: var(--paper);
-  box-shadow: 0 2px 10px #493a3026;
+  background: var(--game-surface);
+  color: var(--game-text);
   pointer-events: none;
 }
 dialog {
+  color-scheme: light;
   color: var(--ink);
   background: var(--paper);
   border: 2px solid #9a806c;
   border-radius: 7px;
   padding: 1rem;
-  max-width: min(38rem, calc(100% - 1.5rem));
-  max-height: calc(100% - 1.5rem);
+  max-width: min(38rem, calc(100% - var(--shell-left) - var(--shell-right)));
+  max-height: calc(100% - var(--shell-top) - var(--shell-bottom));
   overflow: auto;
+  overflow-wrap: anywhere;
 }
 dialog::backdrop {
-  background: #3f342d66;
+  background: #211c2680;
+}
+dialog :focus-visible {
+  outline-color: var(--rose);
+}
+dialog button.secondary {
+  background: var(--paper);
+  color: var(--ink);
+  border-color: var(--line);
 }
 #settings label {
   display: flex;
@@ -213,7 +338,8 @@ dialog::backdrop {
 }
 .dialogue {
   width: 38rem;
-  margin: auto auto min(5vh, 2rem);
+  max-height: calc(100% - var(--shell-top) - max(var(--shell-bottom), 1.25rem));
+  margin: auto auto max(var(--shell-bottom), 1.25rem);
 }
 .dialogue-layout {
   display: flex;
@@ -248,10 +374,19 @@ dialog::backdrop {
   display: block;
 }
 #debug {
-  border: 1px solid var(--line);
-  margin-top: 1rem;
+  grid-area: viewport;
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  right: 0;
+  width: min(25rem, 100%);
+  max-height: 100%;
+  overflow: auto;
+  border: 1px solid var(--game-border);
+  border-radius: 0.4rem;
   padding: 0.75rem;
-  background: var(--paper);
+  background: var(--game-surface);
+  overflow-wrap: anywhere;
 }
 .debug-actions {
   display: flex;
@@ -266,6 +401,7 @@ dialog::backdrop {
 #debug pre {
   overflow: auto;
   white-space: pre-wrap;
+  font-size: 0.78rem;
 }
 
 #provisional {
@@ -288,6 +424,7 @@ dialog::backdrop {
   display: grid;
   gap: 0.5rem;
   max-height: min(28vh, 12rem);
+  max-height: min(28dvh, 12rem);
   overflow: auto;
   list-style: none;
   padding: 0;
@@ -312,4 +449,71 @@ dialog::backdrop {
   margin-left: auto;
   background: #dce8d9;
   border-radius: 0.85rem 0.25rem 0.85rem 0.85rem;
+}
+
+@media (max-width: 40rem) {
+  .hud {
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 0.5rem;
+  }
+  .hud-location {
+    grid-column: 1 / -1;
+  }
+  .hud-progress {
+    text-align: start;
+  }
+  .dialogue-layout {
+    gap: 0.5rem;
+  }
+}
+
+@media (max-width: 56rem) {
+  #toggle-fullscreen span {
+    display: none;
+  }
+}
+
+@media (min-width: 90rem) {
+  .hud {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+  }
+  .hud-title {
+    display: block;
+    border-inline-end: 1px solid var(--game-border);
+    padding-inline-end: 0.75rem;
+  }
+}
+
+@media (orientation: landscape) and (min-width: 36rem) {
+  .play:has(#touch:not([hidden])) {
+    grid-template:
+      "hud hud" auto
+      "viewport touch" minmax(7.5rem, 1fr)
+      "prompt prompt" auto
+      / minmax(0, 1fr) max-content;
+  }
+  .touch {
+    flex-direction: column;
+    justify-content: center;
+  }
+}
+
+@media (orientation: portrait), (max-width: 35.99rem) {
+  .shell:has(#play:not([hidden]) #touch:not([hidden])) #notice {
+    bottom: calc(var(--shell-bottom) + 7.5rem);
+  }
+}
+
+@media (max-height: 29rem) {
+  .menu-buttons {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: min(24rem, 100%);
+  }
+  .dialogue-layout {
+    min-height: auto;
+  }
+  #portrait img {
+    max-height: min(96px, 20dvh);
+    max-width: min(24vw, 20dvh);
+  }
 }

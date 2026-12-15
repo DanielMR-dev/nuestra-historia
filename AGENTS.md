@@ -6,6 +6,7 @@
 - Mantener código y nombres de archivos en inglés; textos de juego en español. Usar kebab-case en nuevas rutas de recursos. No renombrar recursos existentes sin actualizar referencias.
 - Separar fuentes artísticas en art-source de recursos de ejecución en public/assets.
 - Consultar docs/design/sprite-specification.md y los manifiestos de cada vestuario. Estos son contratos propios del proyecto, no formatos interpretados automáticamente por Phaser.
+- Mantener el Game Shell como contenedor común del canvas, el HUD, los mandos y los diálogos. CSS asigna el espacio útil y Phaser FIT ajusta el tamaño visual. Reservar los cambios de resolución lógica para la carga del escenario.
 
 ## Arte y animaciones
 
@@ -21,6 +22,7 @@
 ## Desarrollo y seguridad
 
 - Probar teclado y controles táctiles, limpieza de entradas al perder foco y recuperación del último checkpoint al recargar.
+- Verificar la pantalla completa del Game Shell, el resize y la rotación con un diálogo o la pausa abiertos. Comprobar F11 desde un navegador de escritorio y registrar por separado las comprobaciones emuladas.
 - No incorporar fotografías originales, secretos ni documentos personales. No incluir contenido privado en logs, documentación pública o fixtures.
 - No afirmar que existe una compilación, prueba o despliegue sin comprobarlo.
 - Usar el prototipo técnico para las regresiones de los seis vestuarios, las cinco expresiones, el cambio de textura, las colisiones y los controles. Usar el catálogo de producción para los capítulos jugables. Usar rutas de ejecución relativas a la base de Vite, sin cargar art-source. Registrar discrepancias de accesorios, encuadre o pasos y pedir autorización antes de cambiar arte aprobado.

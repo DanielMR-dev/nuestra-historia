@@ -1,4 +1,75 @@
 import { expect, test } from "@playwright/test";
+import { expectRoomToFit } from "./viewport-assertions.ts";
+
+test("adapta el HUD, el lienzo y los mandos a teléfonos y tabletas en ambas orientaciones", async ({
+  page,
+  context,
+}) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.addInitScript(() => {
+    Object.defineProperty(document, "fullscreenEnabled", { get: () => false });
+  });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const hint = page.locator("#fullscreen-hint");
+  await expect(hint).toContainText("puedes jugar en horizontal");
+  await expect(hint).not.toContainText("F11");
+  await page.getByRole("button", { name: "Nueva partida", exact: true }).tap();
+  await expect(hint).toBeHidden();
+  await expect(
+    page.getByRole("button", { name: "Pantalla completa" }),
+  ).toBeHidden();
+  const right = page.getByRole("button", { name: "Mover a la derecha" });
+  const interact = page.getByRole("button", {
+    name: "Interactuar",
+    exact: true,
+  });
+  await expectRoomToFit(page);
+  for (const [width, height] of [
+    [390, 844],
+    [844, 390],
+    [768, 1024],
+    [1024, 768],
+  ] as const) {
+    await test.step(`${width} × ${height}`, async () => {
+      await page.setViewportSize({ width, height });
+      await expectRoomToFit(page);
+      await expect(right).toBeInViewport({ ratio: 0.99 });
+      await expect(interact).toBeInViewport({ ratio: 0.99 });
+      const rect = await right.boundingBox();
+      expect(rect?.width).toBeGreaterThanOrEqual(44);
+      expect(rect?.height).toBeGreaterThanOrEqual(44);
+    });
+  }
+
+  await page.getByRole("button", { name: "Depuración" }).tap();
+  const inspect = page.locator("#inspect");
+  await expect(inspect).toContainText("x 320.0");
+  const rect = await right.boundingBox();
+  if (!rect) throw new Error("No se encontró el control táctil");
+  const devtools = await context.newCDPSession(page);
+  await devtools.send("Input.dispatchTouchEvent", {
+    type: "touchStart",
+    touchPoints: [{ x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 }],
+  });
+  try {
+    await expect(inspect).toContainText(/Dirección right.*walk/);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expectRoomToFit(page);
+    await expect(inspect).toContainText("Reposo");
+  } finally {
+    await devtools.send("Input.dispatchTouchEvent", {
+      type: "touchEnd",
+      touchPoints: [],
+    });
+  }
+  await page.getByRole("button", { name: "Pausa" }).tap();
+  const pause = page.getByRole("dialog", { name: "Partida en pausa" });
+  await expect(pause).toBeInViewport();
+  await expect(right).toBeHidden();
+  await pause.getByRole("button", { name: "Volver al juego" }).tap();
+  await expect(right).toBeInViewport({ ratio: 0.99 });
+});
 
 test("mueve con entrada táctil real y libera el movimiento al cancelar o perder foco", async ({
   page,
@@ -122,6 +193,12 @@ test("abre la notificación y el chat del celular usando solo controles táctile
   await expect(
     page.getByRole("img", { name: "Paulina · Curiosa" }),
   ).toBeVisible();
+  await page.setViewportSize({ width: 844, height: 390 });
+  await expect(page.getByRole("dialog")).toBeInViewport();
+  await expect(
+    page.getByRole("img", { name: "Paulina · Curiosa" }),
+  ).toBeInViewport();
+  await expect(page.locator("#touch")).toBeHidden();
   await page.getByRole("button", { name: "Cerrar conversación" }).tap();
   await expect(page.locator("#fragments")).toHaveText("Fragmentos: 1");
   await expect(page.locator("#notice")).toContainText("Recuerdo guardado");
