@@ -32,16 +32,19 @@ export function mount(root: HTMLElement) {
       <section class="menu" id="menu" aria-labelledby="title">
         <div class="leaf-decoration" aria-hidden="true">✦</div>
         <h1 id="title">Nuestra Historia</h1>
-        <p class="subtitle">Prototipo de exploración</p>
+        <h2 class="subtitle" id="menu-mode" hidden>Prototipo técnico</h2>
         <div class="menu-buttons">
           <button id="new-game">Nueva partida</button>
           <button id="continue" disabled>Continuar</button>
+          <button id="open-prototype" class="secondary">Prototipo técnico</button>
+          <button id="close-prototype" class="secondary" hidden>Volver</button>
           <button id="menu-settings" class="secondary">Ajustes</button>
         </div>
         <p id="save-note" role="status"></p>
       </section>
       <section id="play" class="play" aria-label="Área de juego" hidden>
         <header class="hud">
+          <span id="chapter" hidden></span>
           <span id="area"></span>
           <span id="fragments"></span>
           <button id="open-pause" class="secondary">Pausa</button>
@@ -111,12 +114,17 @@ export function mount(root: HTMLElement) {
       </div>
     </dialog>
     <dialog id="dialogue" aria-labelledby="speaker" class="dialogue">
+      <p id="provisional" hidden>Texto provisional</p>
+      <ol id="chat-history" aria-label="Mensajes anteriores" hidden></ol>
       <div class="dialogue-layout">
         <div id="portrait"></div>
         <div><h2 id="speaker"></h2><p id="line"></p></div>
       </div>
       <div id="choices" class="dialogue-actions"></div>
-      <button id="advance">Continuar <span aria-hidden="true">▾</span></button>
+      <div class="dialogue-actions">
+        <button id="advance">Continuar <span aria-hidden="true">▾</span></button>
+        <button id="dismiss-notification" class="secondary" hidden>Ahora no</button>
+      </div>
     </dialog>
   `;
 }

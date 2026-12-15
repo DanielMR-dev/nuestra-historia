@@ -1,0 +1,348 @@
+{
+  "initialChapterId": "chapter-01",
+  "chapters": [
+    {
+      "id": "chapter-01",
+      "title": "CAPÍTULO I — Dos países, una conexión.",
+      "order": 1,
+      "sceneId": "brazil-bedroom",
+      "outfitId": "home-denim",
+      "initialCheckpointId": "chapter-01-bedroom-start",
+      "objectives": ["read-first-conversation"],
+      "dialogues": [
+        "chapter-01-look-window",
+        "chapter-01-look-desk",
+        "chapter-01-look-bookcase",
+        "chapter-01-look-exit",
+        "chapter-01-phone-notification",
+        "chapter-01-chat-incoming",
+        "chapter-01-chat-outgoing",
+        "chapter-01-phone-read"
+      ],
+      "fragments": ["connection"],
+      "events": ["first-conversation-read"]
+    }
+  ],
+  "scenes": [
+    {
+      "id": "brazil-bedroom",
+      "title": "Habitación de Paulina · Brasil",
+      "width": 640,
+      "height": 384,
+      "background": {
+        "path": "assets/environments/chapter-01/brazil-bedroom/background.webp",
+        "width": 640,
+        "height": 384
+      },
+      "environment": {
+        "backgroundColor": "#252332",
+        "music": "off"
+      },
+      "solids": [
+        {
+          "id": "north-wall",
+          "x": 0,
+          "y": 0,
+          "width": 640,
+          "height": 136
+        },
+        {
+          "id": "west-wall",
+          "x": 0,
+          "y": 136,
+          "width": 24,
+          "height": 248
+        },
+        {
+          "id": "east-wall",
+          "x": 616,
+          "y": 136,
+          "width": 24,
+          "height": 248
+        },
+        {
+          "id": "south-wall-left",
+          "x": 24,
+          "y": 362,
+          "width": 468,
+          "height": 22
+        },
+        {
+          "id": "south-wall-right",
+          "x": 558,
+          "y": 362,
+          "width": 58,
+          "height": 22
+        },
+        {
+          "id": "door-threshold",
+          "x": 492,
+          "y": 376,
+          "width": 66,
+          "height": 8
+        },
+        {
+          "id": "bed",
+          "x": 44,
+          "y": 136,
+          "width": 124,
+          "height": 160
+        },
+        {
+          "id": "nightstand",
+          "x": 174,
+          "y": 136,
+          "width": 50,
+          "height": 44
+        },
+        {
+          "id": "desk",
+          "x": 418,
+          "y": 136,
+          "width": 124,
+          "height": 66
+        },
+        {
+          "id": "chair",
+          "x": 454,
+          "y": 204,
+          "width": 46,
+          "height": 38
+        },
+        {
+          "id": "wardrobe",
+          "x": 544,
+          "y": 136,
+          "width": 60,
+          "height": 36
+        },
+        {
+          "id": "bookcase",
+          "x": 40,
+          "y": 306,
+          "width": 100,
+          "height": 44
+        },
+        {
+          "id": "plant-basket",
+          "x": 564,
+          "y": 324,
+          "width": 40,
+          "height": 30
+        }
+      ],
+      "interactions": [
+        {
+          "id": "chapter-01-window",
+          "kind": "memory",
+          "label": "Ventana",
+          "x": 320,
+          "y": 152,
+          "radius": 24,
+          "action": {
+            "kind": "dialogue",
+            "id": "chapter-01-look-window"
+          }
+        },
+        {
+          "id": "chapter-01-desk",
+          "kind": "memory",
+          "label": "Escritorio",
+          "x": 435,
+          "y": 218,
+          "radius": 22,
+          "action": {
+            "kind": "dialogue",
+            "id": "chapter-01-look-desk"
+          }
+        },
+        {
+          "id": "chapter-01-phone",
+          "kind": "memory",
+          "label": "Celular",
+          "x": 526,
+          "y": 224,
+          "radius": 25,
+          "action": {
+            "kind": "dialogue",
+            "id": "chapter-01-phone-notification",
+            "repeatId": "chapter-01-phone-read"
+          }
+        },
+        {
+          "id": "chapter-01-bookcase",
+          "kind": "memory",
+          "label": "Biblioteca",
+          "x": 156,
+          "y": 330,
+          "radius": 24,
+          "action": {
+            "kind": "dialogue",
+            "id": "chapter-01-look-bookcase"
+          }
+        },
+        {
+          "id": "chapter-01-exit",
+          "kind": "door",
+          "label": "Salida",
+          "x": 524,
+          "y": 346,
+          "radius": 25,
+          "action": {
+            "kind": "dialogue",
+            "id": "chapter-01-look-exit"
+          }
+        }
+      ]
+    }
+  ],
+  "checkpoints": [
+    {
+      "id": "chapter-01-bedroom-start",
+      "sceneId": "brazil-bedroom",
+      "chapterId": "chapter-01",
+      "spawn": {
+        "x": 320,
+        "y": 290,
+        "direction": "down"
+      }
+    },
+    {
+      "id": "chapter-01-connection",
+      "sceneId": "brazil-bedroom",
+      "chapterId": "chapter-01",
+      "spawn": {
+        "x": 526,
+        "y": 224,
+        "direction": "up"
+      },
+      "conditions": [
+        {
+          "kind": "event",
+          "id": "first-conversation-read"
+        },
+        {
+          "kind": "objective",
+          "id": "read-first-conversation"
+        },
+        {
+          "kind": "fragment",
+          "id": "connection"
+        }
+      ]
+    }
+  ],
+  "dialogues": [
+    {
+      "id": "chapter-01-look-window",
+      "speaker": "paulina",
+      "name": "Paulina",
+      "text": "Desde aquí se ve la noche sobre la ciudad.",
+      "speed": 23,
+      "provisional": true,
+      "expression": "thoughtful"
+    },
+    {
+      "id": "chapter-01-look-desk",
+      "speaker": "paulina",
+      "name": "Paulina",
+      "text": "El escritorio está junto a la ventana.",
+      "speed": 23,
+      "provisional": true,
+      "expression": "neutral"
+    },
+    {
+      "id": "chapter-01-look-bookcase",
+      "speaker": "paulina",
+      "name": "Paulina",
+      "text": "Hay varios libros en la biblioteca.",
+      "speed": 23,
+      "provisional": true,
+      "expression": "curious"
+    },
+    {
+      "id": "chapter-01-look-exit",
+      "speaker": "narrator",
+      "name": "Salida",
+      "text": "La aventura continúa en una escena posterior.",
+      "speed": 23,
+      "provisional": true
+    },
+    {
+      "id": "chapter-01-phone-notification",
+      "speaker": "phone",
+      "name": "Nuevo mensaje",
+      "text": "Tienes una notificación en el celular.",
+      "speed": 23,
+      "provisional": true,
+      "presentation": "notification",
+      "nextId": "chapter-01-chat-incoming",
+      "conditions": [
+        {
+          "kind": "event",
+          "id": "first-conversation-read",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "id": "chapter-01-chat-incoming",
+      "speaker": "daniel",
+      "name": "Daniel",
+      "text": "[Mensaje pendiente de redacción.]",
+      "speed": 23,
+      "provisional": true,
+      "presentation": "chat",
+      "messageSide": "incoming",
+      "nextId": "chapter-01-chat-outgoing"
+    },
+    {
+      "id": "chapter-01-chat-outgoing",
+      "speaker": "paulina",
+      "name": "Paulina",
+      "text": "[Respuesta pendiente de redacción.]",
+      "speed": 23,
+      "provisional": true,
+      "presentation": "chat",
+      "messageSide": "outgoing",
+      "expression": "curious",
+      "actions": [
+        {
+          "kind": "fragment",
+          "id": "connection"
+        }
+      ]
+    },
+    {
+      "id": "chapter-01-phone-read",
+      "speaker": "phone",
+      "name": "Celular",
+      "text": "Ya leíste este mensaje.",
+      "speed": 23,
+      "provisional": true
+    }
+  ],
+  "fragments": [
+    {
+      "id": "connection",
+      "name": "Conexión",
+      "description": "El recuerdo del primer intercambio de mensajes.",
+      "chapterId": "chapter-01",
+      "actions": [
+        {
+          "kind": "event",
+          "id": "first-conversation-read"
+        },
+        {
+          "kind": "objective",
+          "id": "read-first-conversation"
+        },
+        {
+          "kind": "checkpoint",
+          "id": "chapter-01-connection"
+        }
+      ]
+    }
+  ],
+  "cinematics": []
+}

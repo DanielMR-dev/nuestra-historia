@@ -1,0 +1,108 @@
+import { describe, expect, it } from "vitest";
+import {
+  applyActions,
+  atCheckpoint,
+  initialProgress,
+  isProgress,
+  meets,
+  nearestInteraction,
+  resolveCheckpoint,
+} from "../../src/game/progress.ts";
+import {
+  MemoryStorage,
+  SaveService,
+  saveKeys,
+  storySaveKeys,
+} from "../../src/game/save.ts";
+import { productionStory, safeSpawn } from "../../src/game/story.ts";
+
+describe("catálogo de producción", () => {
+  it("inicia en la habitación y mantiene las interacciones fuera de los sólidos", () => {
+    const progress = initialProgress(productionStory);
+    expect(progress).toMatchObject({
+      chapterId: "chapter-01",
+      sceneId: "brazil-bedroom",
+      checkpointId: "chapter-01-bedroom-start",
+      player: { outfitId: "home-denim", direction: "down" },
+    });
+    const scene = productionStory.scenes.get(progress.sceneId);
+    if (!scene) throw new Error("Falta la habitación");
+    expect(scene.background).toMatchObject({ width: 640, height: 384 });
+    expect(scene.solids).toHaveLength(13);
+    expect(scene.interactions).toHaveLength(5);
+    for (const entry of scene.interactions) {
+      expect(safeSpawn(scene, entry)).toBe(true);
+      expect(
+        nearestInteraction(scene.interactions, progress, entry, "up"),
+      ).toBe(entry);
+    }
+    expect(safeSpawn(scene, { x: 100, y: 249 })).toBe(false);
+    expect(safeSpawn(scene, { x: 450, y: 190 })).toBe(false);
+    expect(safeSpawn(scene, { x: 480, y: 223 })).toBe(false);
+    expect(isProgress(progress, productionStory)).toBe(true);
+    expect(isProgress(progress)).toBe(false);
+  });
+
+  it("requiere el evento, el objetivo y el fragmento para restaurar el segundo checkpoint", () => {
+    const story = productionStory;
+    const progress = initialProgress(story);
+    const end = "chapter-01-connection";
+    const notification = story.dialogues.get("chapter-01-phone-notification");
+    const reply = story.dialogues.get("chapter-01-chat-outgoing");
+    if (!notification || !reply?.actions)
+      throw new Error("Falta el diálogo del celular");
+    expect(meets(progress, notification.conditions)).toBe(true);
+    expect(resolveCheckpoint(progress, end, story)).toBeUndefined();
+
+    const result = applyActions(progress, reply.actions, story);
+    expect(result).toMatchObject({
+      fragmentId: "connection",
+      checkpointId: end,
+    });
+    expect(meets(result.progress, notification.conditions)).toBe(false);
+    const checkpoint = resolveCheckpoint(result.progress, end, story);
+    if (!checkpoint) throw new Error("Falta el checkpoint de la conversación");
+    const saved = atCheckpoint(result.progress, checkpoint, "garden", story);
+    expect(saved.player).toMatchObject({ outfitId: "garden", direction: "up" });
+    expect(isProgress(saved, story)).toBe(true);
+    expect(isProgress({ ...saved, completedEvents: [] }, story)).toBe(false);
+    expect(isProgress({ ...saved, completedObjectives: [] }, story)).toBe(
+      false,
+    );
+    expect(isProgress({ ...saved, collectedFragments: [] }, story)).toBe(false);
+    expect(applyActions(saved, reply.actions, story)).toEqual({
+      progress: saved,
+    });
+  });
+
+  it("aísla las escrituras, la recuperación y los conflictos de cada ranura", () => {
+    const storage = new MemoryStorage();
+    const legacy = new SaveService(storage);
+    const production = new SaveService(storage, undefined, {
+      ...storySaveKeys,
+      catalog: productionStory,
+    });
+    const storyProgress = initialProgress(productionStory);
+    const legacyProgress = initialProgress();
+    legacy.inspect();
+    production.inspect();
+    expect(production.write(legacyProgress)).toBe("invalid");
+    expect(legacy.write(legacyProgress)).toBe("saved");
+    expect(legacy.write(legacyProgress)).toBe("saved");
+    storage.setItem(saveKeys.settings, '{"touch":"on"}');
+    const legacyPrimary = storage.getItem(saveKeys.primary);
+    const legacyBackup = storage.getItem(saveKeys.backup);
+
+    expect(production.externalChange()).toBe(false);
+    expect(production.write(storyProgress, true)).toBe("saved");
+    expect(production.write(storyProgress)).toBe("saved");
+    expect(legacy.externalChange()).toBe(false);
+    expect(legacy.write(storyProgress)).toBe("invalid");
+    storage.setItem(storySaveKeys.primary, "{");
+    expect(production.inspect().kind).toBe("recovered");
+    expect(production.write(storyProgress, true)).toBe("saved");
+    expect(storage.getItem(saveKeys.primary)).toBe(legacyPrimary);
+    expect(storage.getItem(saveKeys.backup)).toBe(legacyBackup);
+    expect(storage.getItem(saveKeys.settings)).toBe('{"touch":"on"}');
+  });
+});

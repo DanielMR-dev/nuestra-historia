@@ -4,15 +4,25 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chromium } from "@playwright/test";
-import { saveKeys } from "../../src/game/save.ts";
+import { saveKeys, storySaveKeys } from "../../src/game/save.ts";
+import {
+  atCheckpoint,
+  initialProgress,
+  applyActions,
+} from "../../src/game/progress.ts";
+import { story } from "../../src/game/story.ts";
 
 const newGame = (page: Page) =>
-  page.getByRole("button", { name: "Nueva partida", exact: true });
+  page.getByRole("button", { name: "Nueva partida de prueba", exact: true });
 const continueGame = (page: Page) =>
   page.getByRole("button", { name: "Continuar", exact: true });
 
+const openPrototype = (page: Page) =>
+  page.getByRole("button", { name: "Prototipo técnico", exact: true }).click();
+
 async function start(page: Page) {
   await page.goto("/");
+  await openPrototype(page);
   await newGame(page).click();
   await expect(
     page.getByText("Recuerdo guardado.", { exact: true }),
@@ -118,6 +128,7 @@ test("explora, dialoga, respeta colisiones, guarda y restaura dos áreas sin dup
     page.getByText("Recuerdo guardado.", { exact: true }),
   ).toBeVisible();
   await page.reload();
+  await openPrototype(page);
   await continueGame(page).click();
   await expect(page.locator("#fragments")).toHaveText("Fragmentos: 1");
   await enableDebug(page);
@@ -141,6 +152,7 @@ test("explora, dialoga, respeta colisiones, guarda y restaura dos áreas sin dup
     page.getByText("Recuerdo guardado.", { exact: true }),
   ).toBeVisible();
   await page.reload();
+  await openPrototype(page);
   await continueGame(page).click();
   await expect(page.locator("#area")).toHaveText("Anexo de prueba");
   await expect(page.locator("#fragments")).toHaveText("Fragmentos: 1");
@@ -243,12 +255,16 @@ test("gestiona respaldo, fallos de guardado, reinicio confirmado y preferencias 
     saveKeys.primary,
   );
   await page.reload();
+  await openPrototype(page);
   await expect(
     page.getByText("Puedes continuar desde la copia de respaldo."),
   ).toBeVisible();
   await page.getByRole("button", { name: "Ajustes" }).click();
   await page.getByLabel("Reducir movimiento").check();
-  await page.getByRole("button", { name: "Volver", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "Ajustes" })
+    .getByRole("button", { name: "Volver", exact: true })
+    .click();
   await continueGame(page).click();
   await enableDebug(page);
   await page.getByLabel("Simular fallo de guardado").check();
@@ -289,6 +305,7 @@ test("detecta cambios en otra pestaña sin pisar el guardado", async ({
   await enableDebug(page);
   const other = await context.newPage();
   await other.goto("/");
+  await openPrototype(other);
   await continueGame(other).click();
   await enableDebug(other);
   await other
@@ -322,6 +339,7 @@ test("continúa tras cerrar y reabrir Chromium con el mismo perfil", async ({
   try {
     const page = session.pages()[0] ?? (await session.newPage());
     await page.goto(baseURL ?? "http://127.0.0.1:4174");
+    await openPrototype(page);
     await newGame(page).click();
     await expect(
       page.getByText("Recuerdo guardado.", { exact: true }),
@@ -330,10 +348,227 @@ test("continúa tras cerrar y reabrir Chromium con el mismo perfil", async ({
     session = await chromium.launchPersistentContext(profile);
     const reopened = session.pages()[0] ?? (await session.newPage());
     await reopened.goto(baseURL ?? "http://127.0.0.1:4174");
+    await openPrototype(reopened);
     await continueGame(reopened).click();
     await expect(reopened.locator("#area")).toHaveText("Patio de prueba");
   } finally {
     await session.close();
     await rm(profile, { recursive: true, force: true });
   }
+});
+
+async function holdAgainstFurniture(
+  page: Page,
+  key: string,
+  axis: "x" | "y",
+  limit: number,
+) {
+  await page.keyboard.down(key);
+  try {
+    await expect.poll(() => coordinate(page, axis)).toBeCloseTo(limit, 0);
+    // Let Arcade Physics keep applying movement against the static body.
+    await page.waitForTimeout(180);
+    expect(await coordinate(page, axis)).toBeCloseTo(limit, 0);
+  } finally {
+    await page.keyboard.up(key);
+  }
+}
+
+test("explora la habitación y restaura el primer chat y el fragmento desde sus checkpoints", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const exceptions: string[] = [];
+  page.on("pageerror", (error) => exceptions.push(error.message));
+  await page.goto("/");
+  await page
+    .getByRole("button", { name: "Nueva partida", exact: true })
+    .click();
+  await expect(page.locator("#chapter")).toHaveText(
+    "CAPÍTULO I — Dos países, una conexión.",
+  );
+  await expect(page.locator("#area")).toHaveText(
+    "Habitación de Paulina · Brasil",
+  );
+  await enableDebug(page);
+  await expect(page.locator("#inspect")).toContainText("x 320.0 · y 290.0");
+  await expect(page.locator("#inspect")).toContainText("Vestuario home-denim");
+
+  const store = () =>
+    page.evaluate(
+      (keys) => ({
+        main: JSON.parse(localStorage.getItem(keys.primary) ?? "null"),
+        backup: JSON.parse(localStorage.getItem(keys.backup) ?? "null"),
+      }),
+      storySaveKeys,
+    );
+  await expect.poll(store).toMatchObject({
+    main: {
+      progress: {
+        checkpointId: "chapter-01-bedroom-start",
+        player: { outfitId: "home-denim" },
+        collectedFragments: [],
+      },
+    },
+    backup: null,
+  });
+
+  const lookAt = async (label: string, text: string) => {
+    await expect(page.locator("#interaction-prompt")).toContainText(label);
+    await page.keyboard.press("e");
+    const dialogue = page.getByRole("dialog");
+    await expect(dialogue).toContainText("Texto provisional");
+    await expect(dialogue).toContainText(text);
+    await page.keyboard.press("Enter");
+    await expect(dialogue).toBeHidden();
+  };
+
+  await walkTo(page, "ArrowUp", "y", 260, true);
+  await holdAgainstFurniture(page, "ArrowLeft", "x", 178);
+  await walkTo(page, "ArrowDown", "y", 329);
+  await walkTo(page, "ArrowLeft", "x", 163, true);
+  await lookAt("Biblioteca", "Hay varios libros");
+  await walkTo(page, "ArrowRight", "x", 315);
+  await walkTo(page, "ArrowUp", "y", 157, true);
+  await lookAt("Ventana", "se ve la noche");
+
+  await walkTo(page, "ArrowDown", "y", 218);
+  await walkTo(page, "ArrowRight", "x", 429);
+  await lookAt("Escritorio", "junto a la ventana");
+  await holdAgainstFurniture(page, "ArrowUp", "y", 212);
+  await holdAgainstFurniture(page, "ArrowRight", "x", 444);
+  await walkTo(page, "ArrowDown", "y", 266);
+  await walkTo(page, "ArrowRight", "x", 523);
+  await walkTo(page, "ArrowUp", "y", 234, true);
+  await expect(page.locator("#interaction-prompt")).toContainText("Celular");
+
+  await page.keyboard.press("e");
+  const notification = page.getByRole("dialog", { name: "Nuevo mensaje" });
+  await expect(notification).toBeVisible();
+  await notification.getByRole("button", { name: "Ahora no" }).click();
+  await expect(notification).toBeHidden();
+  await page.keyboard.press("e");
+  await expect(notification).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(notification).toBeHidden();
+  await page.keyboard.press("e");
+  await notification.getByRole("button", { name: "Abrir mensaje" }).click();
+  await expect(page.locator("#line")).toHaveText(
+    "[Mensaje pendiente de redacción.]",
+  );
+  await page.reload();
+  await continueGame(page).click();
+  await enableDebug(page);
+  await expect(page.locator("#inspect")).toContainText("x 320.0 · y 290.0");
+  await expect(page.locator("#fragments")).toHaveText("Fragmentos: 0");
+
+  await walkTo(page, "ArrowRight", "x", 523);
+  await walkTo(page, "ArrowUp", "y", 234, true);
+  await page.keyboard.press("e");
+  await notification.getByRole("button", { name: "Abrir mensaje" }).click();
+  await expect(page.locator("#provisional")).toBeVisible();
+  await page.keyboard.press("Enter");
+  const portrait = page.getByRole("img", { name: "Paulina · Curiosa" });
+  await expect(portrait).toBeVisible();
+  await expect(portrait).toHaveAttribute(
+    "src",
+    /\/portraits\/home-denim\/portrait-curious\.webp$/,
+  );
+  await expect(portrait).toHaveAttribute("width", "96");
+  await expect(
+    page.getByRole("list", { name: "Mensajes anteriores" }),
+  ).toContainText("Daniel");
+  await page.getByRole("button", { name: "Cerrar conversación" }).click();
+  await expect(page.locator("#notice")).toContainText(
+    "Fragmento obtenido · Conexión",
+  );
+  await expect.poll(store).toMatchObject({
+    main: {
+      progress: {
+        checkpointId: "chapter-01-connection",
+        player: { outfitId: "home-denim", direction: "up" },
+        completedEvents: ["first-conversation-read"],
+        completedObjectives: ["read-first-conversation"],
+        collectedFragments: ["connection"],
+      },
+    },
+    backup: { progress: { checkpointId: "chapter-01-bedroom-start" } },
+  });
+
+  await page.reload();
+  await continueGame(page).click();
+  await enableDebug(page);
+  await expect(page.locator("#inspect")).toContainText("x 526.0 · y 224.0");
+  await expect(page.locator("#inspect")).toContainText("Vestuario home-denim");
+  await expect(page.locator("#fragments")).toHaveText("Fragmentos: 1");
+  const collected = await store();
+  await lookAt("Celular", "Ya leíste este mensaje.");
+  expect(await store()).toEqual(collected);
+  await walkTo(page, "ArrowDown", "y", 334);
+  await lookAt("Salida", "La aventura continúa");
+  expect(exceptions).toEqual([]);
+});
+
+test("conserva las claves de v0.1.0 al iniciar producción y reanuda el prototipo", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const start = initialProgress();
+  const result = applyActions(start, [
+    { kind: "fragment", id: "test-fragment" },
+  ]);
+  const checkpoint = story.checkpoints.get("prototype-fragment");
+  if (!checkpoint) throw new Error("Falta el checkpoint de prueba");
+  const save = {
+    schemaVersion: 1,
+    gameVersion: "0.1.0",
+    savedAt: "2026-12-14T00:00:00.000Z",
+  };
+  const legacy = {
+    [saveKeys.primary]: JSON.stringify({
+      ...save,
+      progress: atCheckpoint(result.progress, checkpoint, "sport"),
+    }),
+    [saveKeys.backup]: JSON.stringify({ ...save, progress: start }),
+    [saveKeys.settings]: JSON.stringify({
+      reducedMotion: true,
+      touch: "on",
+      textSpeed: 1.5,
+    }),
+  };
+  await page.goto("/");
+  await page.evaluate((entries) => {
+    for (const [key, value] of Object.entries(entries))
+      localStorage.setItem(key, value);
+  }, legacy);
+  await page.reload();
+  await expect(continueGame(page)).toBeDisabled();
+  await page
+    .getByRole("button", { name: "Nueva partida", exact: true })
+    .click();
+  await expect(page.locator("#area")).toHaveText(
+    "Habitación de Paulina · Brasil",
+  );
+  await expect(
+    page.getByText("Recuerdo guardado.", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Interactuar", exact: true }),
+  ).toBeVisible();
+  const readLegacy = () =>
+    page.evaluate(
+      (keys) =>
+        Object.fromEntries(keys.map((key) => [key, localStorage.getItem(key)])),
+      Object.keys(legacy),
+    );
+  expect(await readLegacy()).toEqual(legacy);
+  await page.getByRole("button", { name: "Pausa" }).click();
+  await page.getByRole("button", { name: "Menú principal" }).click();
+  await openPrototype(page);
+  await continueGame(page).click();
+  await expect(page.locator("#area")).toHaveText("Patio de prueba");
+  await enableDebug(page);
+  await expect(page.locator("#inspect")).toContainText("Vestuario sport");
+  await expect(page.locator("#fragments")).toHaveText("Fragmentos: 1");
+  expect(await readLegacy()).toEqual(legacy);
 });

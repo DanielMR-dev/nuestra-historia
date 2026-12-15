@@ -1,4 +1,5 @@
-import source from "./prototype.json" with { type: "json" };
+import prototype from "./prototype.json" with { type: "json" };
+import production from "./production.json" with { type: "json" };
 import type { Direction, Expression, Outfit } from "./catalog.ts";
 
 export type Condition = {
@@ -27,7 +28,12 @@ export type Action = {
   repeatId?: string;
 };
 export type Point = { x: number; y: number };
-export type Solid = Point & { width: number; height: number; style?: "npc" };
+export type Solid = Point & {
+  id?: string;
+  width: number;
+  height: number;
+  style?: "npc";
+};
 export const footSize = { width: 20, height: 10 };
 export type Interaction = Point & {
   id: string;
@@ -53,11 +59,15 @@ export type Chapter = {
   conditions?: Condition[];
   nextChapterId?: string;
 };
+export type SceneImage = { path: string; width: number; height: number };
 export type SceneDefinition = {
   id: string;
   title: string;
   width: number;
   height: number;
+  background?: SceneImage;
+  layers?: (SceneImage & Point & { depth: number })[];
+  environment?: { backgroundColor?: string; music?: "prototype" | "off" };
   solids: Solid[];
   interactions: Interaction[];
 };
@@ -75,6 +85,9 @@ export type Dialogue = {
   speaker: string;
   name: string;
   text: string;
+  presentation?: "notification" | "chat";
+  messageSide?: "incoming" | "outgoing";
+  provisional?: boolean;
   expression?: Expression;
   outfitId?: Outfit;
   speed: number;
@@ -105,9 +118,6 @@ export type StorySource = {
   fragments: Fragment[];
   cinematics: Cinematic[];
 };
-// JSON imports widen string literals. The catalog below checks the reference graph at startup.
-const data = source as StorySource;
-
 function index<T extends { id: string }>(items: T[]) {
   const result = new Map(items.map((item) => [item.id, item]));
   if (result.size !== items.length)
@@ -115,24 +125,30 @@ function index<T extends { id: string }>(items: T[]) {
   return result;
 }
 
-export const story = {
-  chapters: index(data.chapters),
-  scenes: index(data.scenes),
-  checkpoints: index(data.checkpoints),
-  fragments: index(data.fragments),
-  dialogues: index(data.dialogues),
-  cinematics: index(data.cinematics),
-  items: new Set(
-    data.scenes.flatMap((scene) =>
-      scene.interactions
-        .filter((entry) => entry.kind === "item")
-        .map((entry) => entry.id),
+function createStory(data: StorySource) {
+  const story = {
+    chapters: index(data.chapters),
+    scenes: index(data.scenes),
+    checkpoints: index(data.checkpoints),
+    fragments: index(data.fragments),
+    dialogues: index(data.dialogues),
+    cinematics: index(data.cinematics),
+    items: new Set(
+      data.scenes.flatMap((scene) =>
+        scene.interactions
+          .filter((entry) => entry.kind === "item")
+          .map((entry) => entry.id),
+      ),
     ),
-  ),
-  events: new Set(data.chapters.flatMap((chapter) => chapter.events)),
-  objectives: new Set(data.chapters.flatMap((chapter) => chapter.objectives)),
-  initialChapterId: data.initialChapterId,
-};
+    events: new Set(data.chapters.flatMap((chapter) => chapter.events)),
+    objectives: new Set(data.chapters.flatMap((chapter) => chapter.objectives)),
+    initialChapterId: data.initialChapterId,
+  };
+  validateStory(story);
+  return story;
+}
+
+export type StoryCatalog = ReturnType<typeof createStory>;
 
 export function safeSpawn(scene: SceneDefinition, spawn: Point) {
   const left = spawn.x - footSize.width / 2;
@@ -154,10 +170,21 @@ export function safeSpawn(scene: SceneDefinition, spawn: Point) {
   );
 }
 
-export function validateStory() {
+function validateStory(story: StoryCatalog) {
   const initialChapter = story.chapters.get(story.initialChapterId);
   if (!initialChapter) throw new Error("Falta el capítulo inicial.");
-  index(data.scenes.flatMap((scene) => scene.interactions));
+  const scenes = Array.from(story.scenes.values());
+  index(scenes.flatMap((scene) => scene.interactions));
+  for (const scene of scenes) {
+    const { background } = scene;
+    if (
+      background &&
+      (background.width !== scene.width || background.height !== scene.height)
+    )
+      throw new Error(
+        `El fondo debe coincidir con las dimensiones de la escena: ${scene.id}`,
+      );
+  }
   for (const chapter of story.chapters.values()) {
     if (
       !story.scenes.has(chapter.sceneId) ||
@@ -195,13 +222,19 @@ export function validateStory() {
     cinematic: story.cinematics,
   };
   const actions = [
-    ...data.scenes.flatMap((scene) =>
+    ...scenes.flatMap((scene) =>
       scene.interactions.map((entry) => entry.action),
     ),
-    ...data.fragments.flatMap((entry) => entry.actions),
-    ...data.dialogues.flatMap((entry) => entry.actions ?? []),
-    ...data.cinematics.flatMap((entry) => entry.actions ?? []),
-    ...data.checkpoints.flatMap((entry) => entry.entryActions ?? []),
+    ...Array.from(story.fragments.values()).flatMap((entry) => entry.actions),
+    ...Array.from(story.dialogues.values()).flatMap(
+      (entry) => entry.actions ?? [],
+    ),
+    ...Array.from(story.cinematics.values()).flatMap(
+      (entry) => entry.actions ?? [],
+    ),
+    ...Array.from(story.checkpoints.values()).flatMap(
+      (entry) => entry.entryActions ?? [],
+    ),
   ];
   for (const action of actions) {
     if (
@@ -214,7 +247,7 @@ export function validateStory() {
     if (action.repeatId && !story.dialogues.has(action.repeatId))
       throw new Error(`Diálogo inválido: ${action.repeatId}`);
   }
-  for (const dialogue of data.dialogues) {
+  for (const dialogue of story.dialogues.values()) {
     const nextIds = [
       dialogue.nextId,
       ...(dialogue.choices ?? []).map((choice) => choice.nextId),
@@ -222,9 +255,12 @@ export function validateStory() {
     if (nextIds.some((id) => id && !story.dialogues.has(id)))
       throw new Error(`Destino de diálogo inválido: ${dialogue.id}`);
   }
-  for (const cinematic of data.cinematics) {
+  for (const cinematic of story.cinematics.values()) {
     if (!story.dialogues.has(cinematic.dialogueId))
       throw new Error(`Cinemática inválida: ${cinematic.id}`);
   }
-  return initialChapter;
 }
+
+// JSON imports widen string literals. The catalog checks the reference graph at startup.
+export const story = createStory(prototype as StorySource);
+export const productionStory = createStory(production as StorySource);

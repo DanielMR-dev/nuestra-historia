@@ -1,7 +1,6 @@
 import { applyActions, meets } from "../game/progress.ts";
 import type { Progress } from "../game/progress.ts";
-import { story } from "../game/story.ts";
-import type { Action, Dialogue } from "../game/story.ts";
+import type { Action, Dialogue, StoryCatalog } from "../game/story.ts";
 import type { Settings } from "../game/save.ts";
 import type { AssetManager } from "../game/assets.ts";
 import type { Outfit } from "../game/catalog.ts";
@@ -14,6 +13,9 @@ export class DialogueView {
   private advanceButton: HTMLButtonElement;
   private choices: HTMLElement;
   private portrait: HTMLElement;
+  private provisional: HTMLElement;
+  private history: HTMLElement;
+  private dismissButton: HTMLButtonElement;
   private node?: Dialogue;
   private draft?: Progress;
   private timer?: number;
@@ -27,6 +29,7 @@ export class DialogueView {
     private readonly assets: AssetManager,
     private readonly settings: () => Settings,
     private readonly outfit: () => Outfit,
+    private readonly catalog: () => StoryCatalog,
     private readonly finished: (progress: Progress, actions: Action[]) => void,
     private readonly onError: () => void,
   ) {
@@ -36,12 +39,19 @@ export class DialogueView {
     this.advanceButton = element(root, "#advance");
     this.choices = element(root, "#choices");
     this.portrait = element(root, "#portrait");
+    this.provisional = element(root, "#provisional");
+    this.history = element(root, "#chat-history");
+    this.dismissButton = element(root, "#dismiss-notification");
     this.advanceButton.onclick = () => this.advance();
-    this.modal.addEventListener("cancel", (event) => event.preventDefault());
+    this.dismissButton.onclick = () => this.dismissNotification();
+    this.modal.addEventListener("cancel", (event) => {
+      event.preventDefault();
+      this.dismissNotification();
+    });
   }
 
   start(id: string, progress: Progress, trailing: Action[] = []) {
-    const node = story.dialogues.get(id);
+    const node = this.catalog().dialogues.get(id);
     if (!node || !meets(progress, node.conditions) || this.modal.open)
       return false;
     this.draft = structuredClone(progress);
@@ -54,6 +64,13 @@ export class DialogueView {
 
   private show(node: Dialogue) {
     this.node = node;
+    const chat = node.presentation === "chat";
+    this.modal.dataset.presentation = node.presentation ?? "dialogue";
+    this.modal.dataset.messageSide = node.messageSide ?? "";
+    this.dismissButton.hidden = node.presentation !== "notification";
+    this.provisional.hidden = !node.provisional;
+    this.history.hidden = !chat || !this.history.childElementCount;
+    if (chat) this.history.scrollTop = this.history.scrollHeight;
     const token = ++this.token;
     this.choices.replaceChildren();
     this.advanceButton.hidden = false;
@@ -81,7 +98,7 @@ export class DialogueView {
     this.line.textContent = "";
     let count = 0;
     window.clearInterval(this.timer);
-    if (this.settings().reducedMotion) {
+    if (this.settings().reducedMotion || node.presentation === "notification") {
       this.reveal();
       return;
     }
@@ -114,7 +131,12 @@ export class DialogueView {
       node.choices?.filter((choice) => meets(progress, choice.conditions)) ??
       [];
     this.advanceButton.hidden = options.length > 0;
-    this.advanceButton.textContent = "Continuar ▾";
+    this.advanceButton.textContent =
+      node.presentation === "notification"
+        ? "Abrir mensaje"
+        : node.presentation === "chat" && !node.nextId
+          ? "Cerrar conversación"
+          : "Continuar ▾";
     for (const choice of options) {
       const button = document.createElement("button");
       button.textContent = choice.label;
@@ -133,16 +155,31 @@ export class DialogueView {
     if (!node || !progress) return;
     const actions = node.actions ?? [];
     this.actions.push(...actions);
-    const next = nextId && story.dialogues.get(nextId);
+    const next = nextId && this.catalog().dialogues.get(nextId);
     if (
       next &&
-      meets(applyActions(progress, this.actions).progress, next.conditions)
+      meets(
+        applyActions(progress, this.actions, this.catalog()).progress,
+        next.conditions,
+      )
     ) {
+      if (node.presentation === "chat" && next.presentation === "chat") {
+        const message = document.createElement("li");
+        const speaker = document.createElement("strong");
+        speaker.textContent = node.name;
+        message.dataset.messageSide = node.messageSide ?? "";
+        message.append(speaker, document.createTextNode(node.text));
+        this.history.append(message);
+      }
       this.show(next);
       return;
     }
     this.cancel();
     this.finished(progress, [...this.actions, ...this.trailing]);
+  }
+
+  dismissNotification() {
+    if (this.node?.presentation === "notification") this.cancel();
   }
 
   cancel() {
@@ -151,6 +188,7 @@ export class DialogueView {
     this.token++;
     this.node = undefined;
     this.draft = undefined;
+    this.history.replaceChildren();
     this.portrait.replaceChildren();
     if (this.modal.open) this.modal.close();
   }

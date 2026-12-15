@@ -1,12 +1,13 @@
 import { directions, member, outfits, record, validId } from "./catalog.ts";
 import type { Direction, Outfit } from "./catalog.ts";
-import { safeSpawn, story, validateStory } from "./story.ts";
+import { safeSpawn, story as prototypeStory } from "./story.ts";
 import type {
   Action,
   Checkpoint,
   Condition,
   Interaction,
   Point,
+  StoryCatalog,
 } from "./story.ts";
 
 export interface Progress {
@@ -24,11 +25,13 @@ export interface Progress {
   choices: Record<string, string>;
   gameCompleted: boolean;
 }
-const initialChapter = validateStory();
 
-export function initialProgress(): Progress {
-  const checkpoint = story.checkpoints.get(initialChapter.initialCheckpointId);
-  if (!checkpoint) throw new Error("Falta el punto de guardado inicial.");
+export function initialProgress(story = prototypeStory): Progress {
+  const initialChapter = story.chapters.get(story.initialChapterId);
+  const checkpoint =
+    initialChapter && story.checkpoints.get(initialChapter.initialCheckpointId);
+  if (!initialChapter || !checkpoint)
+    throw new Error("Falta el punto de guardado inicial.");
   return {
     chapterId: initialChapter.id,
     sceneId: checkpoint.sceneId,
@@ -79,6 +82,7 @@ export function meets(
 export function resolveCheckpoint(
   progress: Progress,
   id: string,
+  story = prototypeStory,
 ): Checkpoint | undefined {
   const checkpoint = story.checkpoints.get(id);
   const scene = checkpoint && story.scenes.get(checkpoint.sceneId);
@@ -100,6 +104,7 @@ export function atCheckpoint(
   progress: Progress,
   checkpoint: Checkpoint,
   outfit: Outfit,
+  story = prototypeStory,
 ): Progress {
   const prior = {
     ...progress,
@@ -132,7 +137,10 @@ function ids(
   );
 }
 
-export function isProgress(value: unknown): value is Progress {
+export function isProgress(
+  value: unknown,
+  story: StoryCatalog = prototypeStory,
+): value is Progress {
   if (
     !record(value) ||
     !record(value.player) ||
@@ -160,7 +168,7 @@ export function isProgress(value: unknown): value is Progress {
   )
     return false;
   const progress = value as unknown as Progress;
-  const checkpoint = resolveCheckpoint(progress, progress.checkpointId);
+  const checkpoint = resolveCheckpoint(progress, progress.checkpointId, story);
   return (
     !!checkpoint &&
     checkpoint.chapterId === progress.chapterId &&
@@ -185,6 +193,7 @@ export interface ActionResult {
 export function applyActions(
   progress: Progress,
   actions: readonly Action[],
+  story = prototypeStory,
 ): ActionResult {
   const result: ActionResult = { progress: structuredClone(progress) };
   const state = result.progress;

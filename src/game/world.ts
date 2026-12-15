@@ -1,4 +1,5 @@
 import Phaser from "phaser";
+import { sceneImageKey } from "./assets.ts";
 import type { WalkAssets } from "./assets.ts";
 import type { Input } from "./input.ts";
 import { Player } from "./player.ts";
@@ -22,7 +23,7 @@ export type WorldOptions = {
   fadeIn?: boolean;
 };
 
-export class PrototypeScene extends Phaser.Scene {
+export class WorldScene extends Phaser.Scene {
   player?: Player;
   private options?: WorldOptions;
   private markers = new Map<
@@ -37,7 +38,7 @@ export class PrototypeScene extends Phaser.Scene {
   private reportAt = 0;
 
   constructor() {
-    super("prototype");
+    super("world");
   }
 
   create(options: WorldOptions) {
@@ -45,20 +46,18 @@ export class PrototypeScene extends Phaser.Scene {
     this.currentTrigger = undefined;
     this.reportAt = 0;
     const { scene, checkpoint, walk } = options;
-    const annex = scene.id === "prototype-annex";
-    const ground = this.add.graphics();
-    ground
-      .fillStyle(annex ? 0xe7d9cb : 0xdde4cd)
-      .fillRect(0, 0, scene.width, scene.height);
-    for (let y = 24; y < scene.height; y += 16) {
-      for (let x = 8; x < scene.width; x += 16) {
-        if ((x + y) % 48 === 0)
-          ground.fillStyle(annex ? 0xd6c3b5 : 0xc6d3ae).fillRect(x, y, 2, 2);
-      }
+    if (scene.background) {
+      this.add
+        .image(0, 0, sceneImageKey(scene.background))
+        .setOrigin(0)
+        .setDepth(-1);
+    } else this.drawPrototypeGround(scene);
+    for (const layer of scene.layers ?? []) {
+      this.add
+        .image(layer.x, layer.y, sceneImageKey(layer))
+        .setOrigin(0)
+        .setDepth(layer.depth);
     }
-    ground
-      .fillStyle(annex ? 0xeedfd0 : 0xeee3cb)
-      .fillRect(24, 118, scene.width - 48, 29);
     this.physics.world.setBounds(0, 0, scene.width, scene.height);
     this.player = new Player(
       this,
@@ -78,16 +77,19 @@ export class PrototypeScene extends Phaser.Scene {
         )
         .setOrigin(0)
         .setDepth(solid.y + solid.height);
-      shape.setStrokeStyle(1, npc ? 0x704e52 : 0x566f58);
+      if (scene.background) shape.setVisible(false);
+      else shape.setStrokeStyle(1, npc ? 0x704e52 : 0x566f58);
       this.physics.add.existing(shape, true);
       this.physics.add.collider(this.player.hitbox, shape);
     }
-    for (const entry of scene.interactions) this.addMarker(entry);
+    if (!scene.background)
+      for (const entry of scene.interactions) this.addMarker(entry);
     this.outline = this.add.graphics().setDepth(scene.height + 2);
     this.refresh();
     const camera = this.cameras.main;
     camera
       .setBounds(0, 0, scene.width, scene.height)
+      .setBackgroundColor(scene.environment?.backgroundColor ?? "#dde4cd")
       .setZoom(options.zoom ?? 1);
     camera.centerOn(this.player.x, this.player.y);
     camera.startFollow(this.player.hitbox, true, 1, 1);
@@ -104,8 +106,28 @@ export class PrototypeScene extends Phaser.Scene {
       camera.once(Phaser.Cameras.Scene2D.Events.FADE_IN_COMPLETE, () =>
         options.ready(player),
       );
-      camera.fadeIn(180, 61, 50, 43);
+      const color = scene.environment?.backgroundColor
+        ? camera.backgroundColor
+        : { red: 61, green: 50, blue: 43 };
+      camera.fadeIn(180, color.red, color.green, color.blue);
     } else options.ready(player);
+  }
+
+  private drawPrototypeGround(scene: SceneDefinition) {
+    const annex = scene.id === "prototype-annex";
+    const ground = this.add.graphics();
+    ground
+      .fillStyle(annex ? 0xe7d9cb : 0xdde4cd)
+      .fillRect(0, 0, scene.width, scene.height);
+    for (let y = 24; y < scene.height; y += 16) {
+      for (let x = 8; x < scene.width; x += 16) {
+        if ((x + y) % 48 === 0)
+          ground.fillStyle(annex ? 0xd6c3b5 : 0xc6d3ae).fillRect(x, y, 2, 2);
+      }
+    }
+    ground
+      .fillStyle(annex ? 0xeedfd0 : 0xeee3cb)
+      .fillRect(24, 118, scene.width - 48, 29);
   }
 
   private syncPlayer(time: number) {
@@ -119,6 +141,9 @@ export class PrototypeScene extends Phaser.Scene {
       ?.clear()
       .lineStyle(1, 0xb04765)
       .strokeRect(x, y, width, height);
+    this.outline?.lineStyle(1, 0x707bad);
+    for (const solid of options.scene.solids)
+      this.outline?.strokeRect(solid.x, solid.y, solid.width, solid.height);
     this.outline?.lineStyle(1, 0x8d5260);
     for (const entry of options.scene.interactions)
       this.outline?.strokeCircle(entry.x, entry.y, entry.radius);

@@ -1,12 +1,18 @@
 import { record } from "./catalog.ts";
 import { isProgress } from "./progress.ts";
 import type { Progress } from "./progress.ts";
+import { story } from "./story.ts";
 import game from "../../package.json" with { type: "json" };
 
 export const saveKeys = {
   primary: "nuestra-historia:save",
   backup: "nuestra-historia:save:backup",
   settings: "nuestra-historia:settings",
+} as const;
+
+export const storySaveKeys = {
+  primary: "nuestra-historia:story:save",
+  backup: "nuestra-historia:story:save:backup",
 } as const;
 
 export interface SaveStorage {
@@ -68,7 +74,7 @@ function validDate(value: unknown): value is string {
   return Number.isFinite(date.getTime()) && date.toISOString() === value;
 }
 
-export function readSave(raw: string | null): ReadResult {
+export function readSave(raw: string | null, catalog = story): ReadResult {
   if (raw === null) return { kind: "empty" };
   let parsed: unknown;
   try {
@@ -102,7 +108,7 @@ export function readSave(raw: string | null): ReadResult {
       ...progress,
     };
   }
-  if (!isProgress(progress)) return { kind: "corrupt" };
+  if (!isProgress(progress, catalog)) return { kind: "corrupt" };
   return {
     kind: "valid",
     save: { schemaVersion: 1, gameVersion, savedAt, progress },
@@ -118,12 +124,17 @@ export class SaveService {
   constructor(
     private readonly storage: SaveStorage,
     private readonly now = () => new Date(),
+    private readonly slot: {
+      primary: string;
+      backup: string;
+      catalog: typeof story;
+    } = { ...saveKeys, catalog: story },
   ) {}
 
   private snapshot(): Snapshot {
     return {
-      primary: this.storage.getItem(saveKeys.primary),
-      backup: this.storage.getItem(saveKeys.backup),
+      primary: this.storage.getItem(this.slot.primary),
+      backup: this.storage.getItem(this.slot.backup),
     };
   }
 
@@ -131,8 +142,8 @@ export class SaveService {
     try {
       this.observed = this.snapshot();
       this.changed = false;
-      const primary = readSave(this.observed.primary);
-      const backup = readSave(this.observed.backup);
+      const primary = readSave(this.observed.primary, this.slot.catalog);
+      const backup = readSave(this.observed.backup, this.slot.catalog);
       const future = primary.kind === "future" || backup.kind === "future";
       if (primary.kind === "valid")
         return { kind: "valid", save: primary.save, protected: future };
@@ -175,7 +186,7 @@ export class SaveService {
     if (typeof navigator !== "undefined" && navigator.locks) {
       let entered = false;
       try {
-        return await navigator.locks.request(saveKeys.primary, () => {
+        return await navigator.locks.request(this.slot.primary, () => {
           entered = true;
           return this.commit(progress, replace);
         });
@@ -189,7 +200,7 @@ export class SaveService {
   private commit(progress: Progress, replace: boolean): WriteResult {
     const observed = this.observed;
     if (!observed) return "failed";
-    if (!isProgress(progress)) return "invalid";
+    if (!isProgress(progress, this.slot.catalog)) return "invalid";
     if (this.changed) return "conflict";
     try {
       const current = this.snapshot();
@@ -203,8 +214,8 @@ export class SaveService {
     } catch {
       return "failed";
     }
-    const primary = readSave(observed.primary);
-    const backup = readSave(observed.backup);
+    const primary = readSave(observed.primary, this.slot.catalog);
+    const backup = readSave(observed.backup, this.slot.catalog);
     if (primary.kind === "future" || backup.kind === "future")
       return "protected";
     const hasRecoverable = primary.kind === "valid" || backup.kind === "valid";
@@ -221,22 +232,22 @@ export class SaveService {
         savedAt: this.now().toISOString(),
         progress,
       } satisfies Save);
-      if (readSave(raw).kind !== "valid") return "invalid";
+      if (readSave(raw, this.slot.catalog).kind !== "valid") return "invalid";
       if (
         !replace &&
         !this.cleanupPending &&
         primary.kind === "valid" &&
         observed.primary !== null
       ) {
-        this.storage.setItem(saveKeys.backup, observed.primary);
+        this.storage.setItem(this.slot.backup, observed.primary);
         observed.backup = observed.primary;
       }
-      this.storage.setItem(saveKeys.primary, raw);
+      this.storage.setItem(this.slot.primary, raw);
       observed.primary = raw;
       if (replace || this.cleanupPending) {
         this.cleanupPending = true;
         try {
-          this.storage.removeItem(saveKeys.backup);
+          this.storage.removeItem(this.slot.backup);
           observed.backup = null;
           this.cleanupPending = false;
         } catch {

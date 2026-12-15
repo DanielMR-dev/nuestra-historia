@@ -1,7 +1,9 @@
 # Diálogos
 
-El catálogo JSON define ID, hablante, nombre visible, texto, expresión, vestuario opcional, velocidad de texto, nodo siguiente, condiciones, elecciones y acciones al terminar. El diálogo de prueba usa Paulina y una guía geométrica provisional. El retrato se solicita al mostrar el nodo y se descarta al cambiar de nodo o cerrar.
+El catálogo JSON define ID, hablante, nombre, texto, expresión, vestuario opcional, velocidad, nodo siguiente, condiciones, elecciones y acciones al terminar. El retrato se carga para el nodo activo desde el manifiesto del vestuario y se descarta al cambiar de nodo o cerrar.
 
-La interfaz HTML modal bloquea el movimiento y admite teclado y toque. Durante la escritura, una interacción muestra la línea completa. La siguiente avanza o permite elegir una respuesta. El ajuste de velocidad modifica el intervalo de escritura y el de movimiento reducido revela inmediatamente la línea. Tras acabar, la sesión aplica las acciones y decisiones y devuelve el foco al escenario. Un checkpoint declarado en las acciones se guarda al terminar el diálogo.
+El capítulo I presenta la notificación y el chat con dos modos del mismo controlador. La notificación muestra **Abrir mensaje** y **Ahora no**. El chat distingue los mensajes entrantes y salientes y conserva el historial visible mientras está abierto. Los textos editoriales se identifican con **Texto provisional**. El celular muestra un aviso de lectura después del primer intercambio.
 
-Las elecciones y acciones de un diálogo abierto viven en el contexto temporal. Una recarga reconstruye la sesión desde el checkpoint anterior. [Diseño narrativo](../design/narrative-design.md)
+El diálogo modal bloquea el movimiento y admite teclado y toque. Una interacción revela el texto completo mientras se escribe. La siguiente avanza, permite elegir o cierra la conversación. El ajuste de velocidad modifica la escritura y el de movimiento reducido revela las líneas de inmediato. Al cerrar, el juego aplica las acciones y devuelve el foco al escenario.
+
+Las elecciones, mensajes y acciones de un diálogo abierto viven en un contexto temporal. Una recarga recupera el checkpoint anterior. Al cerrar el primer chat se guardan juntos la lectura, el objetivo y el fragmento. [Diseño narrativo](../design/narrative-design.md)

@@ -1,4 +1,5 @@
-import type Phaser from "phaser";
+import Phaser from "phaser";
+import type { SceneDefinition, SceneImage } from "./story.ts";
 import { directions } from "./catalog.ts";
 import type { Direction, Expression, Outfit } from "./catalog.ts";
 import {
@@ -18,6 +19,8 @@ export interface Portrait {
   width: number;
   height: number;
 }
+export const sceneImageKey = (asset: SceneImage) => `environment:${asset.path}`;
+
 export const walkKey = (key: string, direction: Direction) =>
   `${key}:walk-${direction}`;
 
@@ -38,6 +41,7 @@ async function image(url: string, width: number, height: number) {
 }
 
 export class AssetManager {
+  private scenery = new Map<string, Promise<void>>();
   private walks = new Map<string, Promise<WalkAssets>>();
   private portraits = new Map<string, Promise<PortraitManifest>>();
   private images = new Map<string, Promise<Portrait>>();
@@ -107,6 +111,42 @@ export class AssetManager {
       if (this.walks.get(key) !== pending) continue;
       this.walks.delete(key);
       this.remove(key);
+    }
+  }
+
+  async loadScenery(scene: SceneDefinition) {
+    const layers = scene.layers ?? [];
+    const images = scene.background ? [scene.background, ...layers] : layers;
+    await Promise.all(images.map((asset) => this.sceneImage(asset)));
+  }
+
+  private sceneImage(asset: SceneImage) {
+    const key = sceneImageKey(asset);
+    const existing = this.scenery.get(key);
+    if (existing) return existing;
+    const pending = image(this.base + asset.path, asset.width, asset.height)
+      .then((element) => {
+        const texture = this.game.textures.addImage(key, element);
+        if (!texture) throw new Error(`No se pudo registrar ${key}`);
+        texture.setFilter(Phaser.Textures.FilterMode.NEAREST);
+      })
+      .catch((error: unknown) => {
+        this.scenery.delete(key);
+        throw error;
+      });
+    this.scenery.set(key, pending);
+    return pending;
+  }
+
+  async retainScenery(scene?: SceneDefinition) {
+    const keys = new Set(scene?.layers?.map(sceneImageKey));
+    if (scene?.background) keys.add(sceneImageKey(scene.background));
+    for (const [key, pending] of this.scenery) {
+      if (keys.has(key)) continue;
+      await pending.catch(() => undefined);
+      if (this.scenery.get(key) !== pending) continue;
+      this.scenery.delete(key);
+      this.game.textures.remove(key);
     }
   }
 

@@ -1,6 +1,6 @@
 # Nuestra Historia
 
-Prototipo técnico v0.1.0 de un videojuego narrativo 2D. El patio y el anexo permiten explorar con Paulina, hablar con una guía provisional, recoger un objeto y un fragmento, guardar el avance y continuar desde el último recuerdo.
+Videojuego narrativo 2D. La versión 0.2.0 abre el **Capítulo I — Dos países, una conexión** en la habitación de Paulina en Brasil, durante la noche.
 
 ## Ejecutar en WSL
 
@@ -11,9 +11,11 @@ npm ci
 npm run dev -- --host 0.0.0.0
 ```
 
-Abre en el navegador la URL que imprime Vite. Usa WASD o flechas para moverte, E para interactuar, Enter o Espacio para continuar un diálogo y Escape para pausar. En móviles aparece una cruceta con botón de interacción. Los ajustes permiten mostrarla también con ratón. Pulsa F2 o el botón Depuración en desarrollo para cambiar entre los seis vestuarios e inspeccionar los 30 retratos.
+Abre en el navegador la URL que imprime Vite. Usa WASD o flechas para moverte, E para interactuar, Enter o Espacio para continuar un diálogo y Escape para pausar. En móviles aparece una cruceta con botón de interacción. Los ajustes permiten mostrarla también con ratón. Pulsa F2 o el botón **Depuración** en desarrollo para inspeccionar los sólidos e interactuables, cambiar entre los seis vestuarios y previsualizar los 30 retratos.
 
-Para comprobar el recorrido, habla con la guía, rodea el muro, recoge el fragmento y entra al anexo. Selecciona **Continuar** después de recargar. **Nueva partida** pide confirmación cuando hay progreso reemplazable. Los ajustes se guardan aparte.
+Elige **Nueva partida** para entrar en la habitación. Acércate al celular, interactúa y elige **Abrir mensaje**. Termina la conversación provisional para obtener el fragmento **Conexión**. Al recargar, **Continuar** recupera el último checkpoint, el vestuario y los hitos guardados.
+
+El menú **Prototipo técnico** conserva el patio y el anexo para pruebas. Si ya jugaste v0.1.0 en el mismo origen web, selecciona **Prototipo técnico** y luego **Continuar**. Puedes volver al menú principal para jugar el capítulo en su propia ranura. Cada opción de nueva partida confirma antes de reemplazar su propio progreso. Las preferencias se comparten. [Guardado](docs/systems/save-system.md)
 
 ## Comandos
 
@@ -37,7 +39,7 @@ Para preparar Chromium en WSL ejecuta `npx playwright install --with-deps chromi
 
 Phaser 3, TypeScript estricto y Vite sirven una aplicación estática. Arcade Physics usa unidades lógicas. LocalStorage guarda checkpoints versionados, una copia de respaldo y las preferencias. La aplicación funciona en memoria cuando el almacenamiento está bloqueado. [Arquitectura](docs/architecture/architecture.md) · [Guardado](docs/systems/save-system.md)
 
-`public/assets` contiene las seis hojas de producción, los 30 retratos y sus 12 manifiestos. Las fuentes y versiones alternativas están en `art-source`. Todos los vestuarios usan celdas lógicas de 64 × 64 y retratos lógicos de 96 × 96. Las resoluciones físicas se leen de los manifiestos. Conserva las imágenes aprobadas y consulta el contrato antes de incorporar recursos. [Especificación gráfica](docs/design/sprite-specification.md)
+`public/assets` contiene el fondo de la habitación, las seis hojas de producción, los 30 retratos y sus 12 manifiestos. Las fuentes y versiones alternativas están en `art-source`. Todos los vestuarios usan celdas lógicas de 64 × 64 y retratos lógicos de 96 × 96. Las resoluciones físicas se leen de los manifiestos. Conserva las imágenes aprobadas y consulta el contrato antes de incorporar recursos. [Especificación gráfica](docs/design/sprite-specification.md)
 
 ## Publicación estática en Render
 

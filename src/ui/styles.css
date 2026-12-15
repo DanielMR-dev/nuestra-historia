@@ -98,6 +98,10 @@ h2 {
   gap: 0.45rem 0.8rem;
   margin-bottom: 0.55rem;
 }
+#chapter {
+  flex-basis: 100%;
+  color: #674b44;
+}
 #area {
   font-weight: 650;
   font-family: Georgia, serif;
@@ -109,9 +113,9 @@ h2 {
 .viewport {
   position: relative;
   width: 100%;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: var(--scene-aspect, 16 / 9);
   border: 2px solid #8c7966;
-  background: #dce2c9;
+  background: var(--scene-background, #dce2c9);
 }
 #canvas {
   width: 100%;
@@ -262,4 +266,50 @@ dialog::backdrop {
 #debug pre {
   overflow: auto;
   white-space: pre-wrap;
+}
+
+#provisional {
+  margin: 0 0 0.75rem;
+  font-size: 0.85rem;
+  color: #674b44;
+}
+.dialogue[data-presentation="notification"],
+.dialogue[data-presentation="chat"] {
+  width: 28rem;
+  background: #f7f4ee;
+}
+.dialogue[data-presentation="notification"] .dialogue-layout {
+  min-height: auto;
+}
+#dismiss-notification {
+  margin-top: 0.65rem;
+}
+#chat-history {
+  display: grid;
+  gap: 0.5rem;
+  max-height: min(28vh, 12rem);
+  overflow: auto;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 0.5rem;
+}
+#chat-history li,
+.dialogue[data-presentation="chat"] .dialogue-layout {
+  width: fit-content;
+  max-width: 95%;
+  min-height: auto;
+  background: #e8e2db;
+  border-radius: 0.25rem 0.85rem 0.85rem;
+  padding: 0.65rem;
+}
+#chat-history li strong {
+  display: block;
+  margin-bottom: 0.25rem;
+}
+#chat-history li[data-message-side="outgoing"],
+.dialogue[data-presentation="chat"][data-message-side="outgoing"]
+  .dialogue-layout {
+  margin-left: auto;
+  background: #dce8d9;
+  border-radius: 0.85rem 0.25rem 0.85rem 0.85rem;
 }

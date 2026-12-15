@@ -1,3 +1,5 @@
+import sharp from "sharp";
+import { productionStory } from "../../src/game/story.ts";
 import { readFile } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
 import { outfits } from "../../src/game/catalog.ts";
@@ -85,4 +87,21 @@ describe("contratos de arte", () => {
     );
     expect(() => characterPath("./", "..", "sport")).toThrow();
   });
+});
+
+it("decodifica el fondo de producción a sus dimensiones lógicas", async () => {
+  const scene = productionStory.scenes.get("brazil-bedroom");
+  if (!scene?.background) throw new Error("Falta el fondo de la habitación");
+  const { path, width, height } = scene.background;
+  expect(path).toBe(
+    "assets/environments/chapter-01/brazil-bedroom/background.webp",
+  );
+  const decoder = sharp(`public/${path}`, { failOn: "warning" });
+  expect(await decoder.metadata()).toMatchObject({
+    format: "webp",
+    width,
+    height,
+  });
+  const { info } = await decoder.raw().toBuffer({ resolveWithObject: true });
+  expect(info).toMatchObject({ width: 640, height: 384 });
 });
