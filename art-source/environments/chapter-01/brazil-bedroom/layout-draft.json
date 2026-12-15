@@ -1,0 +1,140 @@
+{
+  "status": "draft-art-integration-not-runtime-schema",
+  "sceneId": "brazil-bedroom",
+  "chapterId": "chapter-01",
+  "width": 640,
+  "height": 384,
+  "tileSize": 16,
+  "background": "assets/environments/chapter-01/brazil-bedroom/background.webp",
+  "solids": [
+    {
+      "id": "north-wall",
+      "x": 0,
+      "y": 0,
+      "width": 640,
+      "height": 136
+    },
+    {
+      "id": "west-wall",
+      "x": 0,
+      "y": 136,
+      "width": 24,
+      "height": 248
+    },
+    {
+      "id": "east-wall",
+      "x": 616,
+      "y": 136,
+      "width": 24,
+      "height": 248
+    },
+    {
+      "id": "south-wall-left",
+      "x": 24,
+      "y": 362,
+      "width": 468,
+      "height": 22
+    },
+    {
+      "id": "south-wall-right",
+      "x": 558,
+      "y": 362,
+      "width": 58,
+      "height": 22
+    },
+    {
+      "id": "door-threshold",
+      "x": 492,
+      "y": 376,
+      "width": 66,
+      "height": 8
+    },
+    {
+      "id": "bed",
+      "x": 44,
+      "y": 136,
+      "width": 124,
+      "height": 160
+    },
+    {
+      "id": "nightstand",
+      "x": 174,
+      "y": 136,
+      "width": 50,
+      "height": 44
+    },
+    {
+      "id": "desk",
+      "x": 418,
+      "y": 136,
+      "width": 124,
+      "height": 66
+    },
+    {
+      "id": "chair",
+      "x": 454,
+      "y": 204,
+      "width": 46,
+      "height": 38
+    },
+    {
+      "id": "wardrobe",
+      "x": 544,
+      "y": 136,
+      "width": 60,
+      "height": 36
+    },
+    {
+      "id": "bookcase",
+      "x": 40,
+      "y": 306,
+      "width": 100,
+      "height": 44
+    },
+    {
+      "id": "plant-basket",
+      "x": 564,
+      "y": 324,
+      "width": 40,
+      "height": 30
+    }
+  ],
+  "points": [
+    {
+      "id": "chapter-01-bedroom-start",
+      "x": 320,
+      "y": 290,
+      "direction": "down"
+    },
+    {
+      "id": "chapter-01-window",
+      "x": 320,
+      "y": 152,
+      "direction": "up"
+    },
+    {
+      "id": "chapter-01-phone",
+      "x": 526,
+      "y": 224,
+      "direction": "up"
+    },
+    {
+      "id": "chapter-01-memory",
+      "x": 156,
+      "y": 330,
+      "direction": "left"
+    },
+    {
+      "id": "chapter-01-exit",
+      "x": 524,
+      "y": 346,
+      "direction": "down"
+    }
+  ],
+  "notes": [
+    "Coordinates are logical world pixels, origin top-left.",
+    "Initial checkpoint and interaction identifiers are proposed. Confirm chapter IDs and save migration against current story catalog.",
+    "Convert solid entries to SceneDefinition.solids and points to checkpoint/interactions as appropriate; do not use this draft as a runtime manifest.",
+    "Floor and walls baked in background. Separate occlusion layers later if needed."
+  ]
+}
