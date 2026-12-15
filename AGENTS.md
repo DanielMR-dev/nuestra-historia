@@ -12,12 +12,12 @@
 - Leer frameWidth, frameHeight, renderScale y origin del manifiesto, con los valores por defecto definidos en la especificación. No asumir que todas las texturas tienen 64 píxeles físicos por fotograma. Separar resolución física de tamaño lógico.
 - Cargar retratos desde public/assets/characters/<characterId>/portraits/<outfitId>/ según portraits.json; usar las dimensiones lógicas para el diseño de interfaz.
 - Conservar maestros y fidelidad visual; convertir realmente a WebP sin pérdida cuando se prepare arte de producción. Verificar formato, dimensiones, alfa y rutas; no basta renombrar extensiones.
-- Conservar el turnaround v2.0 y el spritesheet técnico v3.0.0 de casual-green; no sustituir recursos ni cambiar sus manifiestos sin autorización.
-- Conservar los retratos y portraits.json aprobados de casual-green y sport sin modificaciones. No exigir igual resolución física: casual-green usa 96 × 96 px y sport 1254 × 1254 px en producción; ambos usan 96 × 96 px lógicos. Leer cada manifiesto y no reescalar ni regenerar archivos aprobados automáticamente.
+- La colección de Paulina ya cuenta con los seis vestuarios: casual-green, sport, casual-brown, home-denim, travel y garden. Conservar todos sus recursos incorporados, incluido el turnaround v2.0 y el spritesheet técnico v3.0.0 de casual-green; no sustituir recursos ni cambiar sus manifiestos sin autorización. El siguiente hito recomendado es el prototipo funcional, no regenerar arte.
+- Conservar los 30 retratos y los seis portraits.json aprobados sin modificaciones. No exigir igual resolución física: casual-green usa 96 × 96 px, sport 1254 × 1254 px y los otros cuatro vestuarios 512 × 512 px en producción; todos usan 96 × 96 px lógicos. Leer cada manifiesto y no reescalar ni regenerar archivos aprobados automáticamente. Usar logicalWidth/logicalHeight cuando existan; en casual-green usar width/height como valor por defecto.
 - Evaluar consumo de memoria, escala, filtrado y colisiones en dispositivos reales. Evitar cargar todos los vestuarios y retratos de alta resolución si no son necesarios.
 
 ## Desarrollo y seguridad
 - Probar teclado y controles táctiles, limpieza de entradas al perder foco y reinicio al recargar.
 - No incorporar fotografías originales, secretos ni documentos personales. No incluir contenido privado en logs, documentación pública o fixtures.
 - No afirmar que existe una compilación, prueba o despliegue sin comprobarlo.
-- Introducir el código en un prototipo pequeño antes de ampliar escenarios.
+- Introducir el código en un prototipo pequeño antes de ampliar escenarios. Validar los seis vestuarios con un único sistema de carga y animación, las cinco expresiones, cambio de textura manteniendo dirección y posición, colisiones y controles. Usar rutas de ejecución relativas a la base de Vite, sin cargar art-source. Registrar discrepancias de accesorios, encuadre o pasos y pedir autorización antes de cambiar arte aprobado.
