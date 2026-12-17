@@ -209,6 +209,26 @@
       }
     },
     {
+      "id": "chapter-01-first-message",
+      "sceneId": "brazil-bedroom",
+      "chapterId": "chapter-01",
+      "spawn": {
+        "x": 526,
+        "y": 224,
+        "direction": "up"
+      },
+      "conditions": [
+        {
+          "kind": "event",
+          "id": "first-conversation-read"
+        },
+        {
+          "kind": "objective",
+          "id": "read-first-conversation"
+        }
+      ]
+    },
+    {
       "id": "chapter-01-connection",
       "sceneId": "brazil-bedroom",
       "chapterId": "chapter-01",

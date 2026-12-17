@@ -74,6 +74,24 @@ function validDate(value: unknown): value is string {
   return Number.isFinite(date.getTime()) && date.toISOString() === value;
 }
 
+function restoreLegacyConnection(progress: unknown, catalog: typeof story) {
+  if (
+    !record(progress) ||
+    progress.chapterId !== "chapter-01" ||
+    progress.sceneId !== "brazil-bedroom" ||
+    progress.checkpointId !== "chapter-01-connection" ||
+    !Array.isArray(progress.completedEvents) ||
+    progress.completedEvents.length !== 1 ||
+    progress.completedEvents[0] !== "first-conversation-read" ||
+    !Array.isArray(progress.collectedFragments) ||
+    progress.collectedFragments.length !== 1 ||
+    progress.collectedFragments[0] !== "connection"
+  )
+    return;
+  const restored = { ...progress, checkpointId: "chapter-01-first-message" };
+  if (isProgress(restored, catalog)) return restored;
+}
+
 export function readSave(raw: string | null, catalog = story): ReadResult {
   if (raw === null) return { kind: "empty" };
   let parsed: unknown;
@@ -108,11 +126,14 @@ export function readSave(raw: string | null, catalog = story): ReadResult {
       ...progress,
     };
   }
-  if (!isProgress(progress, catalog)) return { kind: "corrupt" };
+  const accepted = isProgress(progress, catalog)
+    ? progress
+    : restoreLegacyConnection(progress, catalog);
+  if (!accepted) return { kind: "corrupt" };
   return {
     kind: "valid",
-    save: { schemaVersion: 1, gameVersion, savedAt, progress },
-    migrated: schemaVersion === 0,
+    save: { schemaVersion: 1, gameVersion, savedAt, progress: accepted },
+    migrated: schemaVersion === 0 || accepted !== progress,
   };
 }
 

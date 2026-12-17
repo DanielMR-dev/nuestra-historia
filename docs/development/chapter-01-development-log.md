@@ -9,3 +9,7 @@ El build de referencia informa del tamaño del bundle de Phaser. Playwright requ
 ## Catálogo narrativo
 
 2026-12-17 · Tested · `story.ts`, catálogo de producción y pruebas unitarias. Se incorporaron títulos planificados y validación de referencias, condiciones y ciclos. Se verificó con `npm run check`. Siguiente incremento, compatibilidad de guardados.
+
+## Compatibilidad de guardados
+
+2026-12-17 · Tested · `save.ts` y catálogo. Un checkpoint histórico puede recuperarse en el punto seguro del primer mensaje sin modificar el respaldo. Fixtures sintéticos de ambas versiones en `npm run check`. Siguiente incremento, controlador cinematográfico.
