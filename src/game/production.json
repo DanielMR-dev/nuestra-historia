@@ -296,7 +296,14 @@
             "id": "chapter-01-look-wardrobe"
           }
         }
-      ]
+      ],
+      "phone": {
+        "interactionId": "chapter-01-phone",
+        "notificationId": "chapter-01-phone-notification",
+        "delay": 4000,
+        "x": 511,
+        "y": 140
+      }
     }
   ],
   "checkpoints": [

@@ -28,6 +28,7 @@ import {
   PreloadScene,
   WorldScene,
 } from "./game/world.ts";
+import { PhoneAlert } from "./game/phone.ts";
 import { CinematicView } from "./ui/cinematic.ts";
 import { PrototypeAudio } from "./ui/audio.ts";
 import { DialogueView } from "./ui/dialogue.ts";
@@ -71,6 +72,8 @@ export class GameApp {
   private readonly input: Input;
   private readonly fullscreen: FullscreenControls;
   private readonly events = new AbortController();
+  private readonly phoneAlert: PhoneAlert;
+  private queuedPhoneCue = false;
   private readonly cinematic: CinematicView;
   private readonly dialogue: DialogueView;
   private readonly shell: HTMLElement;
@@ -171,6 +174,12 @@ export class GameApp {
         this.scheduleViewport();
       },
     );
+    this.phoneAlert = new PhoneAlert((available, announce) => {
+      this.get("#phone-status").hidden = !available;
+      this.world.phoneIndicator(available);
+      this.queuedPhoneCue = announce;
+      this.playPhoneCue();
+    });
     this.cinematic = new CinematicView(root, () => this.settings.reducedMotion);
     this.dialogue = new DialogueView(
       root,
@@ -296,7 +305,10 @@ export class GameApp {
     );
     document.addEventListener(
       "visibilitychange",
-      () => this.playSceneMusic(this.canMove()),
+      () => {
+        this.playSceneMusic(this.canMove());
+        this.playPhoneCue();
+      },
       { signal },
     );
   }
@@ -447,6 +459,7 @@ export class GameApp {
         );
         if (this.status.kind === "recovered") this.notify(this.saveStatus);
       }
+      this.syncPhone(replace);
       this.refreshHud();
       this.playSceneMusic(true);
     } catch {
@@ -548,6 +561,7 @@ export class GameApp {
     if (this.busy || this.outfitBusy) return;
     this.running = false;
     this.input.clear();
+    this.phoneAlert.clear();
     this.cinematic.cancel();
     this.dialogue.cancel();
     this.pause.close();
@@ -595,8 +609,10 @@ export class GameApp {
       if (this.settingsPanel.modal.open) this.closeSettings();
       else if (this.confirm.open) this.confirm.close();
       else if (this.pause.open) this.closePause();
-      else if (this.dialogue.modal.open) this.dialogue.dismissNotification();
-      else if (this.canMove()) this.openPause();
+      else if (this.dialogue.modal.open) {
+        this.dialogue.dismissNotification();
+        this.focusWorldIfClear();
+      } else if (this.canMove()) this.openPause();
       return;
     }
     if (this.cinematic.modal.open) {
@@ -618,12 +634,16 @@ export class GameApp {
   }
 
   private focusWorldIfClear() {
-    if (this.canMove()) this.focusWorld();
+    if (this.canMove()) {
+      this.playPhoneCue();
+      this.focusWorld();
+    }
   }
 
   private interaction(entry: Interaction) {
     if (!this.canMove() || this.outfitBusy) return;
     this.input.clear();
+    this.phoneAlert.arrive();
     const action = entry.action;
     if (action.kind === "dialogue" || action.kind === "cinematic") {
       this.openDialogue(action);
@@ -643,11 +663,8 @@ export class GameApp {
     const first = this.catalog.dialogues.get(id);
     const next =
       first && meets(this.progress, first.conditions) ? id : action.repeatId;
-    if (next && this.dialogue.start(next, this.progress, cinematic?.actions)) {
+    if (next && this.dialogue.start(next, this.progress, cinematic?.actions))
       this.input.clear();
-      if (first?.id === next && first.presentation === "notification")
-        this.audio.cue();
-    }
   }
 
   private async playCinematic(
@@ -763,7 +780,30 @@ export class GameApp {
     }
   }
 
+  private syncPhone(exploring = false) {
+    const phone = this.catalog.scenes.get(this.progress.sceneId)?.phone;
+    const line = phone && this.catalog.dialogues.get(phone.notificationId);
+    this.phoneAlert.sync(
+      Boolean(line && meets(this.progress, line.conditions)),
+      exploring ? (phone?.delay ?? 0) : 0,
+    );
+  }
+
+  private playPhoneCue() {
+    if (
+      !this.queuedPhoneCue ||
+      this.dialogue.modal.open ||
+      this.pause.open ||
+      this.cinematic.active ||
+      document.hidden
+    )
+      return;
+    this.queuedPhoneCue = false;
+    this.audio.cue();
+  }
+
   private refreshHud() {
+    this.syncPhone();
     this.world.refresh();
     const chapter = this.get("#chapter");
     chapter.hidden = this.mode === "prototype";
@@ -816,8 +856,10 @@ export class GameApp {
 
   private changeSetting(key: keyof Settings) {
     if (key === "touch") this.updateTouch();
-    if (key === "ambientEffects" || key === "reducedMotion")
+    if (key === "ambientEffects" || key === "reducedMotion") {
       this.world.refreshAmbience();
+      this.world.phoneIndicator(!this.get("#phone-status").hidden);
+    }
     if (key === "master" || key === "music" || key === "effects") {
       this.audio.unlock(this.settings);
       if (key === "master" || key === "effects") this.audio.cue();

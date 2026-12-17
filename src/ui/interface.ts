@@ -56,6 +56,7 @@ export function mount(root: HTMLElement) {
           <div class="hud-progress">
             <span id="fragments"></span>
             <span id="checkpoint-status" hidden></span>
+            <span id="phone-status" role="status" hidden>Mensaje pendiente</span>
           </div>
           <div class="hud-controls">
             <button id="open-pause" class="secondary">Pausa</button>

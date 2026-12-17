@@ -25,3 +25,7 @@ El build de referencia informa del tamaño del bundle de Phaser. Playwright requ
 ## Habitación nocturna
 
 2026-12-17 · Tested · Luces y estrellas en coordenadas del mundo, ajuste de efectos y observaciones de cama, computador y armario. La geometría y el fondo de Brasil se conservan. Se verificaron catálogo y posiciones con `npm run check`. Siguiente incremento, notificación.
+
+## Aviso del celular
+
+2026-12-17 · Tested · Aviso en el HUD y junto al celular, disparado por exploración o primera interacción. El aviso se reconstruye al continuar y se limpia al leer el mensaje. Temporizador verificado con `npm run check`. Siguiente incremento, interfaz de chat.

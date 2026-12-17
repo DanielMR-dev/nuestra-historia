@@ -29,6 +29,8 @@ export class WorldScene extends Phaser.Scene {
   player?: Player;
   private options?: WorldOptions;
   private ambience?: SceneAmbience;
+  private phoneMark?: Phaser.GameObjects.Graphics;
+  private phonePulse?: Phaser.Tweens.Tween;
   private markers = new Map<
     string,
     {
@@ -100,6 +102,7 @@ export class WorldScene extends Phaser.Scene {
     this.events.on(Phaser.Scenes.Events.POST_UPDATE, this.syncPlayer, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.events.off(Phaser.Scenes.Events.POST_UPDATE, this.syncPlayer, this);
+      this.phoneIndicator(false);
       this.ambience?.destroy();
       this.ambience = undefined;
       this.options = undefined;
@@ -117,6 +120,38 @@ export class WorldScene extends Phaser.Scene {
         : { red: 61, green: 50, blue: 43 };
       camera.fadeIn(180, color.red, color.green, color.blue);
     } else options.ready(player);
+  }
+
+  phoneIndicator(active: boolean) {
+    this.phonePulse?.remove();
+    this.phonePulse = undefined;
+    this.phoneMark?.destroy();
+    this.phoneMark = undefined;
+    const point = this.options?.scene.phone;
+    if (!active || !point) return;
+    const { x, y } = point;
+    this.phoneMark = this.add
+      .graphics()
+      .setDepth((this.options?.scene.height ?? 0) + 1)
+      .fillStyle(0x49314d, 0.95)
+      .fillRect(x - 8, y - 8, 17, 14)
+      .fillStyle(0xf8bbcc)
+      .fillRect(x - 5, y - 5, 11, 8)
+      .lineStyle(1, 0x9a526e)
+      .beginPath()
+      .moveTo(x - 5, y - 5)
+      .lineTo(x, y - 1)
+      .lineTo(x + 5, y - 5)
+      .strokePath();
+    const settings = this.options?.ambience();
+    if (settings?.enabled && settings.motion)
+      this.phonePulse = this.tweens.add({
+        targets: this.phoneMark,
+        alpha: 0.55,
+        duration: 800,
+        yoyo: true,
+        repeat: -1,
+      });
   }
 
   refreshAmbience() {

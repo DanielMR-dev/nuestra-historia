@@ -76,6 +76,11 @@ export type SceneDefinition = {
   width: number;
   height: number;
   background?: SceneImage;
+  phone?: Point & {
+    interactionId: string;
+    notificationId: string;
+    delay: number;
+  };
   layers?: (SceneImage & Point & { depth: number })[];
   environment?: {
     backgroundColor?: string;
@@ -202,7 +207,16 @@ function validateStory(story: StoryCatalog) {
   const scenes = Array.from(story.scenes.values());
   index(scenes.flatMap((scene) => scene.interactions));
   for (const scene of scenes) {
-    const { background } = scene;
+    const { background, phone } = scene;
+    if (
+      phone &&
+      (!scene.interactions.some((entry) => entry.id === phone.interactionId) ||
+        story.dialogues.get(phone.notificationId)?.presentation !==
+          "notification" ||
+        !Number.isFinite(phone.delay) ||
+        phone.delay < 0)
+    )
+      throw new Error(`Notificación inválida: ${scene.id}`);
     if (
       background &&
       (background.width !== scene.width || background.height !== scene.height)
