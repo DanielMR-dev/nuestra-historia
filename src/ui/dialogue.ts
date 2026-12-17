@@ -176,6 +176,7 @@ export class DialogueView {
       const button = document.createElement("button");
       button.textContent = choice.label;
       button.onclick = () => {
+        if (choice.readOnly) this.readOnly = true;
         if (!this.readOnly) progress.choices[node.id] = choice.id;
         this.next(choice.nextId);
       };

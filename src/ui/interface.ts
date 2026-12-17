@@ -74,7 +74,7 @@ export function mount(root: HTMLElement) {
           <div id="canvas"></div>
           <p id="loading" role="status" hidden>Cargando vestuario y escenario…</p>
         </div>
-        <p id="interaction-prompt" class="prompt">Explora el escenario</p>
+        <div class="prompt"><span id="interaction-prompt">Explora el escenario</span> <button id="phone-history" class="secondary" hidden>Historial</button></div>
         <div id="touch" class="touch" hidden>
           <div class="dpad" aria-label="Direcciones">
             <button class="up" data-move="up" aria-label="Mover arriba">↑</button>

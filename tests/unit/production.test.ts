@@ -44,12 +44,12 @@ describe("catálogo de producción", () => {
     expect(isProgress(progress)).toBe(false);
   });
 
-  it("requiere el evento, el objetivo y el fragmento para restaurar el segundo checkpoint", () => {
+  it("guarda el primer intercambio y reserva Conexión para la ceremonia", () => {
     const story = productionStory;
     const progress = initialProgress(story);
-    const end = "chapter-01-connection";
+    const end = "chapter-01-first-message";
     const notification = story.dialogues.get("chapter-01-phone-notification");
-    const reply = story.dialogues.get("chapter-01-chat-outgoing");
+    const reply = story.dialogues.get("chapter-01-chat-first-end");
     if (!notification || !reply?.actions)
       throw new Error("Falta el diálogo del celular");
     expect(meets(progress, notification.conditions)).toBe(true);
@@ -57,7 +57,6 @@ describe("catálogo de producción", () => {
 
     const result = applyActions(progress, reply.actions, story);
     expect(result).toMatchObject({
-      fragmentId: "connection",
       checkpointId: end,
     });
     expect(meets(result.progress, notification.conditions)).toBe(false);
@@ -70,10 +69,11 @@ describe("catálogo de producción", () => {
     expect(isProgress({ ...saved, completedObjectives: [] }, story)).toBe(
       false,
     );
-    expect(isProgress({ ...saved, collectedFragments: [] }, story)).toBe(false);
-    expect(applyActions(saved, reply.actions, story)).toEqual({
-      progress: saved,
-    });
+    expect(saved.collectedFragments).toEqual([]);
+    expect(
+      resolveCheckpoint(saved, "chapter-01-connection", story),
+    ).toBeUndefined();
+    expect(applyActions(saved, reply.actions, story).progress).toEqual(saved);
   });
 
   it("aísla las escrituras, la recuperación y los conflictos de cada ranura", () => {

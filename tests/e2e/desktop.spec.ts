@@ -647,7 +647,7 @@ async function holdAgainstFurniture(
   }
 }
 
-test("explora la habitación y restaura el primer chat y el fragmento desde sus checkpoints", async ({
+test("explora la habitación y restaura el primer chat sin conceder el fragmento desde sus checkpoints", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -727,9 +727,7 @@ test("explora la habitación y restaura el primer chat y el fragmento desde sus 
   await expect(notification).toBeHidden();
   await page.keyboard.press("e");
   await notification.getByRole("button", { name: "Abrir mensaje" }).click();
-  await expect(page.locator("#line")).toHaveText(
-    "[Mensaje pendiente de redacción.]",
-  );
+  await expect(page.locator("#line")).toHaveText("Hola, Pau. ¿Cómo estás?");
   await page.reload();
   await continueGame(page).click();
   await enableDebug(page);
@@ -740,8 +738,8 @@ test("explora la habitación y restaura el primer chat y el fragmento desde sus 
   await walkTo(page, "ArrowUp", "y", 234, true);
   await page.keyboard.press("e");
   await notification.getByRole("button", { name: "Abrir mensaje" }).click();
-  await expect(page.locator("#provisional")).toBeVisible();
-  await page.keyboard.press("Enter");
+  await expect(page.locator("#provisional")).toHaveText("Recreación narrativa");
+  for (let i = 0; i < 3; i++) await page.keyboard.press("Enter");
   const portrait = page.getByRole("img", { name: "Paulina · Curiosa" });
   await expect(portrait).toBeVisible();
   await expect(portrait).toHaveAttribute(
@@ -752,18 +750,18 @@ test("explora la habitación y restaura el primer chat y el fragmento desde sus 
   await expect(
     page.getByRole("list", { name: "Mensajes anteriores" }),
   ).toContainText("Daniel");
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Enter");
   await page.getByRole("button", { name: "Cerrar conversación" }).click();
-  await expect(page.locator("#notice")).toContainText(
-    "Fragmento obtenido · Conexión",
-  );
+  await expect(page.locator("#notice")).toContainText("Recuerdo guardado");
   await expect.poll(store).toMatchObject({
     main: {
       progress: {
-        checkpointId: "chapter-01-connection",
+        checkpointId: "chapter-01-first-message",
         player: { outfitId: "home-denim", direction: "up" },
         completedEvents: ["first-conversation-read"],
         completedObjectives: ["read-first-conversation"],
-        collectedFragments: ["connection"],
+        collectedFragments: [],
       },
     },
     backup: { progress: { checkpointId: "chapter-01-bedroom-start" } },
@@ -774,9 +772,13 @@ test("explora la habitación y restaura el primer chat y el fragmento desde sus 
   await enableDebug(page);
   await expect(page.locator("#inspect")).toContainText("x 526.0 · y 224.0");
   await expect(page.locator("#inspect")).toContainText("Vestuario home-denim");
-  await expect(page.locator("#fragments")).toHaveText("Fragmentos: 1");
+  await expect(page.locator("#fragments")).toHaveText("Fragmentos: 0");
   const collected = await store();
-  await lookAt("Celular", "Ya leíste este mensaje.");
+  await page.getByRole("button", { name: "Historial", exact: true }).click();
+  await expect(page.getByRole("dialog")).toContainText(
+    "Ya leíste este mensaje.",
+  );
+  await page.getByRole("button", { name: "Cerrar historial" }).click();
   expect(await store()).toEqual(collected);
   await walkTo(page, "ArrowDown", "y", 334);
   await lookAt("Salida", "La aventura continúa");

@@ -20,10 +20,14 @@
         "chapter-01-phone-read",
         "chapter-01-look-bed",
         "chapter-01-look-computer",
-        "chapter-01-look-wardrobe"
+        "chapter-01-look-wardrobe",
+        "chapter-01-chat-boxing",
+        "chapter-01-chat-surprise",
+        "chapter-01-chat-recall",
+        "chapter-01-chat-first-end"
       ],
       "fragments": ["connection"],
-      "events": ["first-conversation-read"],
+      "events": ["first-conversation-read", "connection-ceremony-completed"],
       "nextChapterId": "chapter-02",
       "introId": "chapter-01-intro"
     }
@@ -302,7 +306,8 @@
         "notificationId": "chapter-01-phone-notification",
         "delay": 4000,
         "x": 511,
-        "y": 140
+        "y": 140,
+        "historyId": "chapter-01-phone-read"
       }
     }
   ],
@@ -358,6 +363,10 @@
         {
           "kind": "fragment",
           "id": "connection"
+        },
+        {
+          "kind": "event",
+          "id": "connection-ceremony-completed"
         }
       ]
     }
@@ -416,44 +425,25 @@
       ]
     },
     {
-      "id": "chapter-01-chat-incoming",
-      "speaker": "daniel",
-      "name": "Daniel",
-      "text": "[Mensaje pendiente de redacción.]",
-      "speed": 23,
-      "provisional": true,
-      "presentation": "chat",
-      "messageSide": "incoming",
-      "nextId": "chapter-01-chat-outgoing",
-      "platform": "instagram",
-      "editorialSource": "placeholder"
-    },
-    {
-      "id": "chapter-01-chat-outgoing",
-      "speaker": "paulina",
-      "name": "Paulina",
-      "text": "[Respuesta pendiente de redacción.]",
-      "speed": 23,
-      "provisional": true,
-      "presentation": "chat",
-      "messageSide": "outgoing",
-      "expression": "curious",
-      "actions": [
-        {
-          "kind": "fragment",
-          "id": "connection"
-        }
-      ],
-      "platform": "instagram",
-      "editorialSource": "placeholder"
-    },
-    {
       "id": "chapter-01-phone-read",
       "speaker": "phone",
-      "name": "Celular",
+      "name": "Historial del celular",
       "text": "Ya leíste este mensaje.",
       "speed": 23,
-      "provisional": true
+      "provisional": true,
+      "choices": [
+        {
+          "id": "review-first",
+          "label": "Primer intercambio",
+          "nextId": "chapter-01-chat-incoming",
+          "readOnly": true
+        },
+        {
+          "id": "close-history",
+          "label": "Cerrar historial",
+          "readOnly": true
+        }
+      ]
     },
     {
       "id": "chapter-01-look-bed",
@@ -481,14 +471,87 @@
       "speed": 23,
       "provisional": true,
       "expression": "neutral"
-    }
-  ],
-  "fragments": [
+    },
     {
-      "id": "connection",
-      "name": "Conexión",
-      "description": "El recuerdo del primer intercambio de mensajes.",
-      "chapterId": "chapter-01",
+      "id": "chapter-01-chat-incoming",
+      "speaker": "daniel",
+      "name": "Daniel",
+      "text": "Hola, Pau. ¿Cómo estás?",
+      "speed": 23,
+      "presentation": "chat",
+      "platform": "instagram",
+      "editorialSource": "recreation",
+      "provisional": true,
+      "messageSide": "incoming",
+      "separator": "Primer intercambio",
+      "nextId": "chapter-01-chat-outgoing"
+    },
+    {
+      "id": "chapter-01-chat-outgoing",
+      "speaker": "paulina",
+      "name": "Paulina",
+      "text": "Holaa, muy bien. ¿Y tú?",
+      "speed": 23,
+      "presentation": "chat",
+      "platform": "instagram",
+      "editorialSource": "recreation",
+      "provisional": true,
+      "messageSide": "outgoing",
+      "expression": "neutral",
+      "nextId": "chapter-01-chat-boxing"
+    },
+    {
+      "id": "chapter-01-chat-boxing",
+      "speaker": "daniel",
+      "name": "Daniel",
+      "text": "Creo que nos habíamos visto antes, cuando entrenábamos boxeo.",
+      "speed": 23,
+      "presentation": "chat",
+      "platform": "instagram",
+      "editorialSource": "recreation",
+      "provisional": true,
+      "messageSide": "incoming",
+      "nextId": "chapter-01-chat-surprise"
+    },
+    {
+      "id": "chapter-01-chat-surprise",
+      "speaker": "paulina",
+      "name": "Paulina",
+      "text": "¿En serio? Jajaja.",
+      "speed": 23,
+      "presentation": "chat",
+      "platform": "instagram",
+      "editorialSource": "recreation",
+      "provisional": true,
+      "messageSide": "outgoing",
+      "expression": "curious",
+      "nextId": "chapter-01-chat-recall"
+    },
+    {
+      "id": "chapter-01-chat-recall",
+      "speaker": "daniel",
+      "name": "Daniel",
+      "text": "Sí, pero nunca habíamos tenido la oportunidad de hablar.",
+      "speed": 23,
+      "presentation": "chat",
+      "platform": "instagram",
+      "editorialSource": "recreation",
+      "provisional": true,
+      "messageSide": "incoming",
+      "nextId": "chapter-01-chat-first-end"
+    },
+    {
+      "id": "chapter-01-chat-first-end",
+      "speaker": "paulina",
+      "name": "Paulina",
+      "text": "Bueno, ahora sí estamos hablando.",
+      "speed": 23,
+      "presentation": "chat",
+      "platform": "instagram",
+      "editorialSource": "recreation",
+      "provisional": true,
+      "messageSide": "outgoing",
+      "expression": "happy",
       "actions": [
         {
           "kind": "event",
@@ -500,9 +563,18 @@
         },
         {
           "kind": "checkpoint",
-          "id": "chapter-01-connection"
+          "id": "chapter-01-first-message"
         }
       ]
+    }
+  ],
+  "fragments": [
+    {
+      "id": "connection",
+      "name": "Conexión",
+      "description": "El recuerdo de dos personas que, aun estando en países diferentes, comenzaron a acercarse mediante palabras, interés y ganas de conocerse.",
+      "chapterId": "chapter-01",
+      "actions": []
     }
   ],
   "cinematics": [

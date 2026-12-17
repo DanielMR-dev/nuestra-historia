@@ -79,6 +79,7 @@ export type SceneDefinition = {
   phone?: Point & {
     interactionId: string;
     notificationId: string;
+    historyId?: string;
     delay: number;
   };
   layers?: (SceneImage & Point & { depth: number })[];
@@ -121,6 +122,7 @@ export type Dialogue = {
     id: string;
     label: string;
     nextId?: string;
+    readOnly?: boolean;
     conditions?: Condition[];
   }[];
 };
@@ -215,6 +217,7 @@ function validateStory(story: StoryCatalog) {
     if (
       phone &&
       (!scene.interactions.some((entry) => entry.id === phone.interactionId) ||
+        (phone.historyId && !story.dialogues.has(phone.historyId)) ||
         story.dialogues.get(phone.notificationId)?.presentation !==
           "notification" ||
         !Number.isFinite(phone.delay) ||

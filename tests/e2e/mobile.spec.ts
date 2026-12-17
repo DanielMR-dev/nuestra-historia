@@ -191,7 +191,8 @@ test("abre la notificación y el chat del celular usando solo controles táctile
   await expect(page.locator("#interaction-prompt")).toContainText("Celular");
   await page.getByRole("button", { name: "Interactuar", exact: true }).tap();
   await page.getByRole("button", { name: "Abrir mensaje" }).tap();
-  await page.getByRole("button", { name: /Continuar/ }).tap();
+  for (let i = 0; i < 3; i++)
+    await page.getByRole("button", { name: /Continuar/ }).tap();
   await expect(
     page.getByRole("img", { name: "Paulina · Curiosa" }),
   ).toBeVisible();
@@ -201,13 +202,15 @@ test("abre la notificación y el chat del celular usando solo controles táctile
     page.getByRole("img", { name: "Paulina · Curiosa" }),
   ).toBeInViewport();
   await expect(page.locator("#touch")).toBeHidden();
+  for (let i = 0; i < 2; i++)
+    await page.getByRole("button", { name: /Continuar/ }).tap();
   await page.getByRole("button", { name: "Cerrar conversación" }).tap();
-  await expect(page.locator("#fragments")).toHaveText("Fragmentos: 1");
+  await expect(page.locator("#fragments")).toHaveText("Fragmentos: 0");
   await expect(page.locator("#notice")).toContainText("Recuerdo guardado");
   await page.reload();
   await page.getByRole("button", { name: "Continuar", exact: true }).tap();
   await expect(
     page.getByRole("button", { name: "Interactuar", exact: true }),
   ).toBeVisible();
-  await expect(page.locator("#fragments")).toHaveText("Fragmentos: 1");
+  await expect(page.locator("#fragments")).toHaveText("Fragmentos: 0");
 });

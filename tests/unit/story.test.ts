@@ -55,14 +55,6 @@ it.each(["0.2.0", "0.2.1"])(
   "restores an old Conexión checkpoint from %s without rewriting its backup",
   (gameVersion) => {
     const data = source();
-    first(data.chapters).events.push("connection-ceremony-completed");
-    const checkpoint = data.checkpoints.find(
-      (entry) => entry.id === "chapter-01-connection",
-    );
-    checkpoint?.conditions?.push({
-      kind: "event",
-      id: "connection-ceremony-completed",
-    });
     const catalog = createStory(data);
     const backup = JSON.stringify({
       schemaVersion: 1,

@@ -33,3 +33,7 @@ El build de referencia informa del tamaño del bundle de Phaser. Playwright requ
 ## Presentación de chat
 
 2026-12-17 · Tested · Encabezado, separadores, estilos configurables, procedencia y lectura del historial. `npm run check` verificó el contrato y la presentación existía en los recorridos de chat. Siguiente incremento, conversación iniciada por Daniel.
+
+## Primer intercambio
+
+2026-12-17 · Tested · Los seis mensajes recreados se guardan en `chapter-01-first-message` cuando termina el chat. El historial permite releerlos. Se verificaron la restauración y la reserva del fragmento mediante `npm run check` y los recorridos de chat. Siguiente incremento, recuerdo del gimnasio.

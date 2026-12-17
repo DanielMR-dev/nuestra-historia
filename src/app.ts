@@ -273,6 +273,15 @@ export class GameApp {
     this.click("#back-menu", () => {
       void this.returnToMenu();
     });
+    this.click("#phone-history", () => {
+      const phone = this.catalog.scenes.get(this.progress.sceneId)?.phone;
+      if (
+        this.canMove() &&
+        phone?.historyId &&
+        this.world.target()?.id === phone.interactionId
+      )
+        this.openDialogue({ kind: "dialogue", id: phone.historyId });
+    });
     this.click("#interact", () => {
       this.onInput("interact");
     });
@@ -778,6 +787,14 @@ export class GameApp {
     if (this.targetLabel !== label) {
       this.targetLabel = label;
       this.get("#interaction-prompt").textContent = label;
+      const phone = this.catalog.scenes.get(this.progress.sceneId)?.phone;
+      const notification =
+        phone && this.catalog.dialogues.get(phone.notificationId);
+      this.get("#phone-history").hidden =
+        !phone?.historyId ||
+        entry?.id !== phone.interactionId ||
+        !notification ||
+        meets(this.progress, notification.conditions);
     }
   }
 
