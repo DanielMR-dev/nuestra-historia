@@ -1,5 +1,15 @@
 # Seguimiento del desarrollo
 
+## Capítulo I · Narrative & Atmosphere
+
+- **Fecha** 2026-12-17, America/Bogota.
+- **Estado funcional** ocho actos jugables y restauración de principio a fin.
+- **Verificado** 53 pruebas Vitest, regresión de 19 pruebas Playwright y dos recorridos adicionales de flujo completo y recuperación. La Fullscreen API se comprobó en Chromium y la orientación móvil mediante emulación. Verificaciones y capturas por incremento en el [registro de desarrollo](chapter-01-development-log.md).
+- **Pendiente de aprobación** recreaciones, gimnasio y habitación de Colombia, representación de Daniel, cristal y audio provisional.
+- **Pendiente en dispositivos físicos** Safari, zonas seguras, barras dinámicas, mezcla, memoria y fluidez. La duración de 8 a 12 minutos sigue como objetivo orientativo.
+
+## Línea base de v0.2.1
+
 - **Fecha** 2026-12-14, America/Bogota.
 - **Versión** 0.2.1.
 - **Fase actual** Immersive Viewport Update sobre la habitación inicial del capítulo I y el prototipo técnico.

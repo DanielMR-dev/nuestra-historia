@@ -73,3 +73,7 @@ El build de referencia informa del tamaño del bundle de Phaser. Playwright requ
 ## Regresión transversal
 
 2026-12-17 · Tested · El recorrido automatizado prueba los ocho actos, la ausencia de permisos multimedia, la recarga en una llamada, la restauración final, la Fullscreen API con una cinemática y el respaldo narrativo de v0.2.1. Las capturas se escriben en los artefactos de Playwright. Siguiente incremento, documentación final y versión.
+
+## Documentación de entrega
+
+2026-12-17 · Tested · Se actualizaron la guía, los contratos de capítulos y diálogos, los pendientes y el inventario de arte. La aprobación editorial, el arte definitivo, la duración de lectura y las comprobaciones en dispositivos físicos siguen pendientes del propietario. Siguiente incremento, versión y verificación final.

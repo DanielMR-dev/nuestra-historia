@@ -4,9 +4,12 @@ La aplicación estática inicia en `src/main.ts`. `GameApp` coordina Phaser, la 
 
 - **Recursos.** El gestor de assets valida dimensiones, deduplica solicitudes y registra texturas por ruta o vestuario. Carga fondos y capas según el escenario y retratos por expresión bajo demanda. Al desmontar un escenario se liberan las texturas sin uso. Las rutas se resuelven desde `BASE_URL` y el navegador puede reutilizar las descargas de la caché HTTP.
 - **Escenarios.** WorldScene dibuja el fondo gráfico y las capas con filtrado nearest. GameApp establece la resolución lógica al cargar cada escenario. La habitación usa 640 × 384 y el prototipo 480 × 270. Los sólidos y los puntos interactivos proceden de rectángulos y coordenadas independientes de la imagen. El patio y el anexo conservan su geometría visible y su cámara de prueba.
-- **Dominio.** Los catálogos de producción y prototipo se cargan de forma independiente. Cada sesión valida y aplica acciones contra su propio catálogo. Las reglas agrupan los efectos de un fragmento y su checkpoint en un estado serializable.
+- **Dominio.** Los catálogos de producción y prototipo se cargan de forma independiente. El catálogo de producción conserva una sola entrada JSON mientras haya un capítulo jugable. Los hitos y rutas condicionadas resuelven la siguiente interacción. Cada sesión valida y aplica acciones contra su catálogo. El controlador cinematográfico confirma sus acciones al concluir y mantiene la visita temporal separada del estado serializable.
 - **Guardado.** `SaveService` usa LocalStorage y separa las claves de progreso por catálogo. El formato, la recuperación y la comprobación de conflictos son comunes. Las preferencias se guardan en una clave compartida.
 - **Interfaz.** HTML implementa menú, pausa, ajustes, diálogos, notificación del celular, chat y mandos táctiles. El input usa el mismo controlador de acciones para teclado y punteros y limpia las direcciones al cambiar de modalidad o perder el foco.
+
+- **Presentación temporal.** El gimnasio monta WorldScene con posición y vestuario de visita. Se retienen los recursos de Brasil mientras dura el recuerdo y se liberan los del gimnasio al volver. Las habitaciones de la secuencia de Colombia se presentan como planos sucesivos en el Game Shell. La llamada y la ceremonia son vistas DOM.
+- **Audio.** `GameAudio` mezcla Master, Music y Effects. Un planificador por perfil reproduce la síntesis original y funde los cambios. El ciclo de vida se coordina con las preferencias, la pausa y la visibilidad.
 
 ## Game Shell
 

@@ -1,0 +1,15 @@
+# Recursos del capítulo I
+
+| Recurso                    | Estado                                                    | Ejecución y fuente                                                                                                                                                                |
+| -------------------------- | --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Habitación de Brasil       | Fondo aprobado, luces separadas del arte                  | `public/assets/environments/chapter-01/brazil-bedroom/background.webp` · 640 × 384 px. Maestro y borrador geométrico en `art-source/environments/chapter-01/brazil-bedroom/`.     |
+| Gimnasio                   | Representación original provisional                       | `public/assets/environments/chapter-01/boxing-gym/background.webp` · 640 × 384 px, WebP sin pérdida. Maestro PNG en `art-source/environments/chapter-01/boxing-gym/`.             |
+| Habitación de Colombia     | Interpretación original provisional con silueta de Daniel | `public/assets/environments/chapter-01/colombia-bedroom/background.webp` · 640 × 384 px, WebP sin pérdida. Maestro PNG en `art-source/environments/chapter-01/colombia-bedroom/`. |
+| Paulina                    | Hojas y retratos aprobados                                | Home Denim y Sport reutilizan sus manifiestos aprobados. Treinta retratos se conservan con sus dimensiones físicas y lógicas declaradas.                                          |
+| Conexión                   | Cristal original provisional, con alfa                    | `public/assets/items/fragments/connection.webp` · 48 × 48 px, WebP sin pérdida. Maestro `art-source/items/fragments/connection-master.png`.                                       |
+| Luces, destellos y llamada | Síntesis visual en ejecución                              | Coordenadas de mundo en el catálogo y capas separadas en Phaser o CSS según presentación.                                                                                         |
+| Música, ambiente y señales | Síntesis procedural provisional original                  | Perfiles en `src/game/audio-profiles.ts`. Mezcla Web Audio en `src/ui/audio.ts`.                                                                                                  |
+
+Cuando se aprueben los fondos definitivos, mantener el encuadre lógico o revisar conjuntamente sólidos, posiciones de apoyo y rango de cámara. Sustituir los archivos de fondo mediante el catálogo. El cristal admite un reemplazo con alfa y dimensiones declaradas, independiente de los destellos. El diseño final de Daniel queda pendiente de referencia y aprobación.
+
+Los recursos de efectos y audio que se aprueben más adelante pueden usar `public/assets/effects/` y `public/assets/audio/{music,ambience,sfx}/`. El juego usa síntesis en esas categorías. Las pruebas de integración comparan los WebP provisionales con sus maestros y verifican tamaño, formato y alfa del cristal.
