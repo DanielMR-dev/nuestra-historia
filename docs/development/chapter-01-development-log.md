@@ -21,3 +21,7 @@ El build de referencia informa del tamaño del bundle de Phaser. Playwright requ
 ## Introducción
 
 2026-12-17 · Tested · Catálogo, Game Shell y arranque. La introducción se puede avanzar u omitir y el punto inicial se guarda después de cargar Brasil. Verificación estática, unitaria y Playwright en producción. Siguiente incremento, ambientación.
+
+## Habitación nocturna
+
+2026-12-17 · Tested · Luces y estrellas en coordenadas del mundo, ajuste de efectos y observaciones de cama, computador y armario. La geometría y el fondo de Brasil se conservan. Se verificaron catálogo y posiciones con `npm run check`. Siguiente incremento, notificación.

@@ -288,6 +288,7 @@ export interface Settings {
   effects: number;
   textSpeed: number;
   reducedMotion: boolean;
+  ambientEffects: boolean;
   touch: "auto" | "on" | "off";
 }
 
@@ -297,6 +298,7 @@ export const defaultSettings: Settings = {
   effects: 0.4,
   textSpeed: 1,
   reducedMotion: false,
+  ambientEffects: true,
   touch: "auto",
 };
 
@@ -331,6 +333,10 @@ export function loadSettings(
         typeof raw.reducedMotion === "boolean"
           ? raw.reducedMotion
           : defaults.reducedMotion,
+      ambientEffects:
+        typeof raw.ambientEffects === "boolean"
+          ? raw.ambientEffects
+          : defaults.ambientEffects,
       touch: raw.touch === "on" || raw.touch === "off" ? raw.touch : "auto",
     };
   } catch {

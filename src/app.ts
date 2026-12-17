@@ -529,6 +529,10 @@ export class GameApp {
         debug: () => this.debug?.open ?? false,
         inspect: (player, fps) => this.debug?.update(player, fps),
         fadeIn: !this.settings.reducedMotion,
+        ambience: () => ({
+          enabled: this.settings.ambientEffects,
+          motion: !this.settings.reducedMotion,
+        }),
         ready: () => resolve(),
       } satisfies import("./game/world.ts").WorldOptions);
     });
@@ -812,6 +816,8 @@ export class GameApp {
 
   private changeSetting(key: keyof Settings) {
     if (key === "touch") this.updateTouch();
+    if (key === "ambientEffects" || key === "reducedMotion")
+      this.world.refreshAmbience();
     if (key === "master" || key === "music" || key === "effects") {
       this.audio.unlock(this.settings);
       if (key === "master" || key === "effects") this.audio.cue();

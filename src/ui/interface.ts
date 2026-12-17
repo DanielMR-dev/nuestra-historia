@@ -112,6 +112,7 @@ export function mount(root: HTMLElement) {
         <label>Efectos de sonido <input id="effects" type="range" min="0" max="1" step="0.05"></label>
         <label>Velocidad del texto <input id="text-speed" type="range" min="0.5" max="2" step="0.25"></label>
         <label><input type="checkbox" id="reduced-motion"> Reducir movimiento</label>
+        <label><input type="checkbox" id="ambient-effects"> Efectos ambientales</label>
         <label>Controles táctiles
           <select id="touch-setting"><option value="auto">Automático</option><option value="on">Mostrar</option><option value="off">Ocultar</option></select>
         </label>

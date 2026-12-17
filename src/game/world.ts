@@ -1,4 +1,5 @@
 import Phaser from "phaser";
+import { SceneAmbience } from "./ambience.ts";
 import { sceneImageKey } from "./assets.ts";
 import type { WalkAssets } from "./assets.ts";
 import type { Input } from "./input.ts";
@@ -21,11 +22,13 @@ export type WorldOptions = {
   ready: (player: Player) => void;
   zoom?: number;
   fadeIn?: boolean;
+  ambience: () => { enabled: boolean; motion: boolean };
 };
 
 export class WorldScene extends Phaser.Scene {
   player?: Player;
   private options?: WorldOptions;
+  private ambience?: SceneAmbience;
   private markers = new Map<
     string,
     {
@@ -86,6 +89,7 @@ export class WorldScene extends Phaser.Scene {
       for (const entry of scene.interactions) this.addMarker(entry);
     this.outline = this.add.graphics().setDepth(scene.height + 2);
     this.refresh();
+    this.refreshAmbience();
     const camera = this.cameras.main;
     camera
       .setBounds(0, 0, scene.width, scene.height)
@@ -96,6 +100,8 @@ export class WorldScene extends Phaser.Scene {
     this.events.on(Phaser.Scenes.Events.POST_UPDATE, this.syncPlayer, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.events.off(Phaser.Scenes.Events.POST_UPDATE, this.syncPlayer, this);
+      this.ambience?.destroy();
+      this.ambience = undefined;
       this.options = undefined;
       this.player = undefined;
       this.outline = undefined;
@@ -111,6 +117,15 @@ export class WorldScene extends Phaser.Scene {
         : { red: 61, green: 50, blue: 43 };
       camera.fadeIn(180, color.red, color.green, color.blue);
     } else options.ready(player);
+  }
+
+  refreshAmbience() {
+    this.ambience?.destroy();
+    this.ambience = undefined;
+    const settings = this.options?.ambience();
+    const lights = this.options?.scene.environment?.lights;
+    if (settings?.enabled && lights?.length)
+      this.ambience = new SceneAmbience(this, lights, settings.motion);
   }
 
   private drawPrototypeGround(scene: SceneDefinition) {

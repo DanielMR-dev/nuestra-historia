@@ -17,7 +17,10 @@
         "chapter-01-phone-notification",
         "chapter-01-chat-incoming",
         "chapter-01-chat-outgoing",
-        "chapter-01-phone-read"
+        "chapter-01-phone-read",
+        "chapter-01-look-bed",
+        "chapter-01-look-computer",
+        "chapter-01-look-wardrobe"
       ],
       "fragments": ["connection"],
       "events": ["first-conversation-read"],
@@ -38,7 +41,69 @@
       },
       "environment": {
         "backgroundColor": "#252332",
-        "music": "off"
+        "music": "off",
+        "lights": [
+          {
+            "kind": "glow",
+            "x": 249,
+            "y": 48,
+            "width": 142,
+            "height": 55,
+            "color": "#91c6e3",
+            "alpha": 0.19,
+            "period": 4100
+          },
+          {
+            "kind": "star",
+            "x": 268,
+            "y": 59,
+            "width": 2,
+            "height": 2,
+            "color": "#e9e9fa",
+            "alpha": 0.8,
+            "period": 1800
+          },
+          {
+            "kind": "star",
+            "x": 362,
+            "y": 62,
+            "width": 2,
+            "height": 2,
+            "color": "#f7e9f8",
+            "alpha": 0.7,
+            "period": 2400
+          },
+          {
+            "kind": "star",
+            "x": 341,
+            "y": 52,
+            "width": 1,
+            "height": 1,
+            "color": "#fcf4da",
+            "alpha": 0.65,
+            "period": 3100
+          },
+          {
+            "kind": "glow",
+            "x": 184,
+            "y": 108,
+            "width": 46,
+            "height": 47,
+            "color": "#ffcd82",
+            "alpha": 0.24,
+            "period": 3700
+          },
+          {
+            "kind": "glow",
+            "x": 444,
+            "y": 111,
+            "width": 40,
+            "height": 32,
+            "color": "#a0e2f2",
+            "alpha": 0.25,
+            "period": 2900
+          }
+        ]
       },
       "solids": [
         {
@@ -194,6 +259,42 @@
             "kind": "dialogue",
             "id": "chapter-01-look-exit"
           }
+        },
+        {
+          "id": "chapter-01-bed",
+          "kind": "memory",
+          "label": "Cama",
+          "x": 188,
+          "y": 270,
+          "radius": 16,
+          "action": {
+            "kind": "dialogue",
+            "id": "chapter-01-look-bed"
+          }
+        },
+        {
+          "id": "chapter-01-computer",
+          "kind": "memory",
+          "label": "Computador",
+          "x": 402,
+          "y": 250,
+          "radius": 15,
+          "action": {
+            "kind": "dialogue",
+            "id": "chapter-01-look-computer"
+          }
+        },
+        {
+          "id": "chapter-01-wardrobe",
+          "kind": "memory",
+          "label": "Armario",
+          "x": 577,
+          "y": 194,
+          "radius": 17,
+          "action": {
+            "kind": "dialogue",
+            "id": "chapter-01-look-wardrobe"
+          }
         }
       ]
     }
@@ -342,6 +443,33 @@
       "text": "Ya leíste este mensaje.",
       "speed": 23,
       "provisional": true
+    },
+    {
+      "id": "chapter-01-look-bed",
+      "speaker": "paulina",
+      "name": "Paulina",
+      "text": "La cama ya está lista para esta noche.",
+      "speed": 23,
+      "provisional": true,
+      "expression": "neutral"
+    },
+    {
+      "id": "chapter-01-look-computer",
+      "speaker": "paulina",
+      "name": "Paulina",
+      "text": "La pantalla ilumina un rincón del escritorio.",
+      "speed": 23,
+      "provisional": true,
+      "expression": "neutral"
+    },
+    {
+      "id": "chapter-01-look-wardrobe",
+      "speaker": "paulina",
+      "name": "Paulina",
+      "text": "Dejé la ropa de casa a mano.",
+      "speed": 23,
+      "provisional": true,
+      "expression": "neutral"
     }
   ],
   "fragments": [

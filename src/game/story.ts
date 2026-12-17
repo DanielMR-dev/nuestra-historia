@@ -62,6 +62,14 @@ export type Chapter = {
   nextChapterId?: string;
 };
 export type SceneImage = { path: string; width: number; height: number };
+export type AmbientLight = Point & {
+  kind: "glow" | "star";
+  width: number;
+  height: number;
+  color: string;
+  alpha: number;
+  period: number;
+};
 export type SceneDefinition = {
   id: string;
   title: string;
@@ -69,7 +77,11 @@ export type SceneDefinition = {
   height: number;
   background?: SceneImage;
   layers?: (SceneImage & Point & { depth: number })[];
-  environment?: { backgroundColor?: string; music?: "prototype" | "off" };
+  environment?: {
+    backgroundColor?: string;
+    music?: "prototype" | "off";
+    lights?: AmbientLight[];
+  };
   solids: Solid[];
   interactions: Interaction[];
 };

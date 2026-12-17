@@ -29,7 +29,8 @@ describe("catálogo de producción", () => {
     if (!scene) throw new Error("Falta la habitación");
     expect(scene.background).toMatchObject({ width: 640, height: 384 });
     expect(scene.solids).toHaveLength(13);
-    expect(scene.interactions).toHaveLength(5);
+    expect(scene.interactions).toHaveLength(8);
+    expect(scene.environment?.lights).toHaveLength(6);
     for (const entry of scene.interactions) {
       expect(safeSpawn(scene, entry)).toBe(true);
       expect(
