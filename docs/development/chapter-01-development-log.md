@@ -1,0 +1,7 @@
+# Desarrollo del capítulo I
+
+| Fecha (Bogotá) | Incremento        | Estado | Archivos y decisiones                                                                                                                             | Verificación y pendientes                                                                                                                        |
+| -------------- | ----------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 2026-12-17     | Auditoría y guion | Tested | Base limpia `2350cc0`, versión 0.2.1. Se definieron el recorrido, la procedencia editorial y la separación entre las ranuras narrativa y técnica. | Línea base de 35 pruebas Vitest y 17 Playwright, validación de arte, comprobaciones estáticas y build. Siguiente incremento, catálogo narrativo. |
+
+El build de referencia informa del tamaño del bundle de Phaser. Playwright requiere acceso local a los puertos de Vite y, en este entorno, las bibliotecas NSPR, NSS y ALSA extraídas en una carpeta temporal. Quedan pendientes el arte definitivo de Daniel, el gimnasio, la habitación de Colombia y el cristal, la aprobación editorial y las comprobaciones físicas.
