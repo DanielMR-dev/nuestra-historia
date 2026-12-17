@@ -53,3 +53,7 @@ El build de referencia informa del tamaño del bundle de Phaser. Playwright requ
 ## Videollamada
 
 2026-12-17 · Tested · La propuesta recreada de Paulina abre la llamada simulada con nombre, retrato y silueta provisional. La interfaz usa únicamente recursos locales y confirma los acontecimientos juntos tras terminar. Se verificaron las condiciones del guardado con `npm run check`. Siguiente incremento, ceremonia.
+
+## Ceremonia de Conexión
+
+2026-12-17 · Tested · Cristal rosa y violeta, sonido y destellos independientes. Catálogo y pruebas protegen la entrega de Conexión hasta después de la llamada. Las partidas antiguas ven la ceremonia sin recibir una copia. Se verificaron el WebP con alfa, la idempotencia y el checkpoint con `npm run check`. Siguiente incremento, cierre.

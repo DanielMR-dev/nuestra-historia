@@ -158,3 +158,31 @@ it("confirms the proposal and simulated call at the same safe checkpoint", () =>
   ).toBeDefined();
   expect(result.progress.collectedFragments).toEqual([]);
 });
+
+it.each([false, true])(
+  "confirms the ceremony exactly once with legacy fragment=%s",
+  (legacy) => {
+    const story = productionStory;
+    const progress = initialProgress(story);
+    const fragment = story.fragments.get("connection");
+    const ceremony = story.cinematics.get("chapter-01-connection-ceremony");
+    if (!fragment?.conditions || !ceremony?.actions)
+      throw new Error("Missing ceremony");
+    expect(
+      applyActions(progress, [{ kind: "fragment", id: "connection" }], story)
+        .progress.collectedFragments,
+    ).toEqual([]);
+    progress.completedEvents = fragment.conditions.map(({ id }) => id);
+    progress.completedObjectives = ["read-first-conversation"];
+    if (legacy) progress.collectedFragments = ["connection"];
+    const first = applyActions(progress, ceremony.actions, story);
+    expect(first.fragmentId).toBe(legacy ? undefined : "connection");
+    expect(first.progress.collectedFragments).toEqual(["connection"]);
+    expect(
+      resolveCheckpoint(first.progress, "chapter-01-connection", story),
+    ).toBeDefined();
+    expect(
+      applyActions(first.progress, ceremony.actions, story).progress,
+    ).toEqual(first.progress);
+  },
+);

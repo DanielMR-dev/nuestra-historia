@@ -748,3 +748,54 @@ dialog button.secondary {
   width: 100%;
   height: auto;
 }
+
+.cinematic[data-theme="fragment"] .cinematic-stage {
+  background: radial-gradient(ellipse at center, #744169 0%, transparent 70%);
+}
+
+.fragment-crystal {
+  display: grid;
+  place-items: center;
+  position: relative;
+  isolation: isolate;
+  width: 9rem;
+  height: clamp(4rem, 24dvh, 9rem);
+}
+
+.fragment-crystal::before {
+  content: "";
+  position: absolute;
+  inset: 23%;
+  z-index: -1;
+  background: linear-gradient(130deg, #fab1ce, #a263cd);
+  clip-path: polygon(50% 0, 88% 31%, 81% 62%, 50% 100%, 19% 62%, 12% 31%);
+}
+
+.fragment-crystal::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 14% 60%, #f9c0e7 0 1px, transparent 2px),
+    radial-gradient(circle at 27% 20%, #f3c4ff 0 2px, transparent 3px),
+    radial-gradient(circle at 76% 27%, #fff3dd 0 1px, transparent 2px),
+    radial-gradient(circle at 88% 61%, #f0c2ff 0 2px, transparent 3px);
+}
+
+#cinematic-picture .fragment-crystal img {
+  width: min(7rem, 20dvh);
+  height: auto;
+  max-height: none;
+  filter: drop-shadow(0 0 0.65rem #d68cea);
+}
+
+#cinematic-picture figcaption {
+  max-width: 42ch;
+  margin: 0.4rem auto;
+  color: #efcfe9;
+  font-size: 0.88rem;
+}
+
+.cinematic[data-motion="on"] .fragment-crystal::after {
+  animation: cinematic-stars 1100ms ease-in-out infinite alternate;
+}

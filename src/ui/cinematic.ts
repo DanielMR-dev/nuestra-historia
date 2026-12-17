@@ -2,6 +2,7 @@ import { runSequence } from "../game/cinematic.ts";
 import type {
   CinematicCard,
   CinematicSequence,
+  Fragment,
   VisitStep,
 } from "../game/story.ts";
 import type { Portrait } from "../game/assets.ts";
@@ -31,6 +32,11 @@ export class CinematicView {
       expression: Expression,
     ) => Promise<Portrait>,
     private readonly callCue: () => void,
+    private readonly fragment: (id: string) => Fragment | undefined,
+    private readonly fragmentPicture: (
+      fragment: Fragment,
+    ) => Promise<HTMLImageElement | undefined>,
+    private readonly fragmentCue: () => void,
   ) {
     this.modal = element(root, "#cinematic");
     this.title = element(root, "#cinematic-title");
@@ -89,7 +95,8 @@ export class CinematicView {
   }
 
   private async present(step: CinematicCard, signal: AbortSignal) {
-    this.modal.dataset.theme = step.theme ?? "night";
+    this.modal.dataset.theme =
+      step.kind === "fragment" ? "fragment" : (step.theme ?? "night");
     this.title.textContent = step.title;
     this.text.textContent = step.text ?? "";
     this.text.hidden = !step.text;
@@ -107,6 +114,26 @@ export class CinematicView {
       } finally {
         this.next.disabled = false;
       }
+    }
+    if (step.kind === "fragment") {
+      const fragment = this.fragment(step.fragmentId);
+      if (!fragment) throw new Error("Fragmento desconocido.");
+      const crystal = document.createElement("div");
+      crystal.className = "fragment-crystal";
+      const caption = document.createElement("figcaption");
+      caption.textContent = fragment.description;
+      this.title.textContent = fragment.name;
+      this.picture.replaceChildren(crystal, caption);
+      this.picture.hidden = false;
+      this.fragmentCue();
+      void this.fragmentPicture(fragment)
+        .then((picture) => {
+          if (!picture || signal.aborted || !this.picture.contains(crystal))
+            return;
+          picture.alt = `Cristal · ${fragment.name}`;
+          crystal.append(picture);
+        })
+        .catch(() => undefined);
     }
     if (step.kind === "call") {
       renderVideoCall(this.picture, this.loadPortrait(step.expression), signal);

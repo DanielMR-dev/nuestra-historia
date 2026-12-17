@@ -126,3 +126,19 @@ it.each(["boxing-gym", "colombia-bedroom"])(
     ).toBe(true);
   },
 );
+
+it("conserva el cristal provisional en WebP sin pérdida con alfa", async () => {
+  const artwork = productionStory.fragments.get("connection")?.artwork;
+  if (!artwork) throw new Error("Falta el cristal");
+  const image = sharp(`public/${artwork.path}`);
+  expect(await image.metadata()).toMatchObject({
+    format: "webp",
+    width: 48,
+    height: 48,
+    hasAlpha: true,
+  });
+  const source = sharp("art-source/items/fragments/connection-master.png");
+  expect(
+    (await image.raw().toBuffer()).equals(await source.raw().toBuffer()),
+  ).toBe(true);
+});

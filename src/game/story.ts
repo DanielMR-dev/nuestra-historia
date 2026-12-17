@@ -135,6 +135,8 @@ export type Fragment = {
   name: string;
   description: string;
   chapterId: string;
+  artwork?: SceneImage;
+  conditions?: Condition[];
   actions: Action[];
 };
 export type CinematicCard = {
@@ -143,7 +145,9 @@ export type CinematicCard = {
   label?: string;
   theme?: "night" | "memory" | "ending";
 } & (
-  { kind: "text"; sceneId?: string } | { kind: "call"; expression: Expression }
+  | { kind: "text"; sceneId?: string }
+  | { kind: "call"; expression: Expression }
+  | { kind: "fragment"; fragmentId: string }
 );
 export type VisitStep = {
   kind: "visit";
@@ -324,6 +328,9 @@ function validateStory(story: StoryCatalog) {
       throw new Error(`Diálogo inválido: ${action.repeatId}`);
   }
   const conditions = [
+    ...Array.from(story.fragments.values()).flatMap(
+      (fragment) => fragment.conditions ?? [],
+    ),
     ...Array.from(story.chapters.values()).flatMap(
       (entry) => entry.conditions ?? [],
     ),
@@ -402,6 +409,10 @@ function validateStory(story: StoryCatalog) {
           !story.scenes.get(step.sceneId)?.background
         )
           throw new Error(`Imagen cinematográfica inválida: ${cinematic.id}`);
+        if (step.kind === "fragment" && !story.fragments.has(step.fragmentId))
+          throw new Error(
+            `Fragmento cinematográfico inválido: ${cinematic.id}`,
+          );
         if (step.kind !== "visit") continue;
         const scene = story.scenes.get(step.sceneId);
         const exit = scene?.interactions.find(

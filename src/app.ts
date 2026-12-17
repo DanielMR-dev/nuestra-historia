@@ -203,6 +203,10 @@ export class GameApp {
       },
       (expression) => this.assets.portrait(this.outfit, expression),
       () => this.audio.cue(),
+      (id) => this.catalog.fragments.get(id),
+      async (fragment) =>
+        fragment.artwork && this.assets.picture(fragment.artwork),
+      () => this.audio.cue(),
     );
     this.dialogue = new DialogueView(
       root,
@@ -844,7 +848,7 @@ export class GameApp {
         this.progress = next;
       }
       this.refreshHud();
-      if (result.fragmentId) this.audio.cue();
+      if (result.fragmentId && this.mode === "prototype") this.audio.cue();
       const fragment =
         this.mode === "story" && result.fragmentId
           ? this.catalog.fragments.get(result.fragmentId)

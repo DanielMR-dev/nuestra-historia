@@ -332,6 +332,44 @@
                 "id": "chapter-01-call-proposal"
               },
               "label": "Celular · Proponer videollamada"
+            },
+            {
+              "conditions": [
+                {
+                  "kind": "event",
+                  "id": "first-conversation-read"
+                },
+                {
+                  "kind": "event",
+                  "id": "boxing-memory-completed"
+                },
+                {
+                  "kind": "event",
+                  "id": "mutual-interest-established"
+                },
+                {
+                  "kind": "event",
+                  "id": "colombia-sequence-completed"
+                },
+                {
+                  "kind": "event",
+                  "id": "video-call-proposed"
+                },
+                {
+                  "kind": "event",
+                  "id": "video-call-sequence-completed"
+                },
+                {
+                  "kind": "event",
+                  "id": "connection-ceremony-completed",
+                  "absent": true
+                }
+              ],
+              "action": {
+                "kind": "cinematic",
+                "id": "chapter-01-connection-ceremony"
+              },
+              "label": "Celular · Recordar la conexión"
             }
           ]
         },
@@ -504,6 +542,40 @@
             }
           ],
           "text": "Abre el celular para proponer una videollamada."
+        },
+        {
+          "conditions": [
+            {
+              "kind": "event",
+              "id": "first-conversation-read"
+            },
+            {
+              "kind": "event",
+              "id": "boxing-memory-completed"
+            },
+            {
+              "kind": "event",
+              "id": "mutual-interest-established"
+            },
+            {
+              "kind": "event",
+              "id": "colombia-sequence-completed"
+            },
+            {
+              "kind": "event",
+              "id": "video-call-proposed"
+            },
+            {
+              "kind": "event",
+              "id": "video-call-sequence-completed"
+            },
+            {
+              "kind": "event",
+              "id": "connection-ceremony-completed",
+              "absent": true
+            }
+          ],
+          "text": "Vuelve al celular para recordar la conexión."
         }
       ]
     },
@@ -652,16 +724,36 @@
           "id": "first-conversation-read"
         },
         {
-          "kind": "objective",
-          "id": "read-first-conversation"
+          "kind": "event",
+          "id": "boxing-memory-completed"
+        },
+        {
+          "kind": "event",
+          "id": "mutual-interest-established"
+        },
+        {
+          "kind": "event",
+          "id": "colombia-sequence-completed"
+        },
+        {
+          "kind": "event",
+          "id": "video-call-proposed"
+        },
+        {
+          "kind": "event",
+          "id": "video-call-sequence-completed"
+        },
+        {
+          "kind": "event",
+          "id": "connection-ceremony-completed"
         },
         {
           "kind": "fragment",
           "id": "connection"
         },
         {
-          "kind": "event",
-          "id": "connection-ceremony-completed"
+          "kind": "objective",
+          "id": "read-first-conversation"
         }
       ]
     },
@@ -1142,7 +1234,38 @@
       "name": "Conexión",
       "description": "El recuerdo de dos personas que, aun estando en países diferentes, comenzaron a acercarse mediante palabras, interés y ganas de conocerse.",
       "chapterId": "chapter-01",
-      "actions": []
+      "actions": [],
+      "conditions": [
+        {
+          "kind": "event",
+          "id": "first-conversation-read"
+        },
+        {
+          "kind": "event",
+          "id": "boxing-memory-completed"
+        },
+        {
+          "kind": "event",
+          "id": "mutual-interest-established"
+        },
+        {
+          "kind": "event",
+          "id": "colombia-sequence-completed"
+        },
+        {
+          "kind": "event",
+          "id": "video-call-proposed"
+        },
+        {
+          "kind": "event",
+          "id": "video-call-sequence-completed"
+        }
+      ],
+      "artwork": {
+        "path": "assets/items/fragments/connection.webp",
+        "width": 48,
+        "height": 48
+      }
     }
   ],
   "cinematics": [
@@ -1252,6 +1375,32 @@
         {
           "kind": "checkpoint",
           "id": "chapter-01-video-call"
+        }
+      ]
+    },
+    {
+      "id": "chapter-01-connection-ceremony",
+      "steps": [
+        {
+          "kind": "fragment",
+          "fragmentId": "connection",
+          "title": "Conexión",
+          "text": "A veces, una conexión comienza mucho antes de que podamos estar cerca.",
+          "label": "Guardar recuerdo"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "fragment",
+          "id": "connection"
+        },
+        {
+          "kind": "event",
+          "id": "connection-ceremony-completed"
+        },
+        {
+          "kind": "checkpoint",
+          "id": "chapter-01-connection"
         }
       ]
     }

@@ -201,7 +201,12 @@ export function applyActions(
     switch (action.kind) {
       case "fragment": {
         const fragment = story.fragments.get(action.id);
-        if (!fragment || state.collectedFragments.includes(fragment.id)) break;
+        if (
+          !fragment ||
+          state.collectedFragments.includes(fragment.id) ||
+          !meets(state, fragment.conditions)
+        )
+          break;
         result.fragmentId = fragment.id;
         state.collectedFragments.push(fragment.id);
         fragment.actions.forEach(apply);
