@@ -5,6 +5,7 @@ const hintKey = "nuestra-historia:ui:fullscreen-hint-seen";
 
 export class FullscreenControls {
   private readonly button: HTMLButtonElement;
+  private readonly buttons: HTMLButtonElement[];
   private readonly hint: HTMLElement;
   private readonly hintButton: HTMLButtonElement;
   private readonly events = new AbortController();
@@ -20,10 +21,15 @@ export class FullscreenControls {
     onChange: () => void,
   ) {
     this.button = element(shell, "#toggle-fullscreen");
+    this.buttons = [
+      this.button,
+      ...shell.querySelectorAll<HTMLButtonElement>("[data-fullscreen]"),
+    ];
     this.hint = element(shell, "#fullscreen-hint");
     this.hintButton = element(shell, "#dismiss-fullscreen-hint");
     const { signal } = this.events;
-    this.button.addEventListener("click", () => void this.toggle(), { signal });
+    for (const button of this.buttons)
+      button.addEventListener("click", () => void this.toggle(), { signal });
     this.hintButton.addEventListener("click", () => this.hideHint(), {
       signal,
     });
@@ -72,12 +78,14 @@ export class FullscreenControls {
 
   private syncButton() {
     const active = this.active;
-    this.button.hidden = !this.supported && !active;
-    this.button.dataset.active = String(active);
     const label = active ? "Salir de pantalla completa" : "Pantalla completa";
-    this.button.setAttribute("aria-label", label);
-    this.button.title = label;
-    element(this.button, "span").textContent = label;
+    for (const button of this.buttons) {
+      button.hidden = !this.supported && !active;
+      button.dataset.active = String(active);
+      button.setAttribute("aria-label", label);
+      button.title = label;
+      element(button, "span").textContent = label;
+    }
   }
 
   private async toggle() {

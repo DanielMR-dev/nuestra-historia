@@ -22,6 +22,7 @@ export class CinematicView {
   private finish?: (result: "advance" | "skip" | "cancel") => void;
   private controller?: AbortController;
   private transition?: Animation;
+  private motionSkipped = false;
 
   constructor(
     root: HTMLElement,
@@ -53,10 +54,9 @@ export class CinematicView {
     this.next.onclick = () => this.advance();
     this.skip.onclick = () => this.finish?.("skip");
     this.motion.onclick = () => {
-      this.modal.dataset.motion = "off";
-      this.transition?.cancel();
-      this.motion.hidden = true;
-      this.next.focus({ preventScroll: true });
+      this.motionSkipped = true;
+      this.updateMotion();
+      this.focus();
     };
     this.modal.addEventListener("cancel", (event) => event.preventDefault());
   }
@@ -74,8 +74,8 @@ export class CinematicView {
     this.controller = controller;
     this.setProfile(sequence.audioProfile);
     this.skip.hidden = !sequence.allowSkip;
-    this.motion.hidden = this.reducedMotion();
-    this.modal.dataset.motion = this.motion.hidden ? "off" : "on";
+    this.motionSkipped = false;
+    this.updateMotion();
     try {
       return await runSequence(
         sequence,
@@ -168,6 +168,16 @@ export class CinematicView {
         resolve(result);
       };
     });
+  }
+
+  updateMotion() {
+    this.motion.hidden = this.motionSkipped || this.reducedMotion();
+    this.modal.dataset.motion = this.motion.hidden ? "off" : "on";
+    if (this.motion.hidden) this.transition?.cancel();
+  }
+
+  focus() {
+    this.next.focus({ preventScroll: true });
   }
 
   advance() {

@@ -396,7 +396,7 @@ function validateStory(story: StoryCatalog) {
     index(dialogue.choices ?? []);
     if (
       dialogue.cinematicId &&
-      (!story.cinematics.has(dialogue.cinematicId) ||
+      (!("steps" in (story.cinematics.get(dialogue.cinematicId) ?? {})) ||
         dialogue.nextId ||
         dialogue.choices?.length)
     )

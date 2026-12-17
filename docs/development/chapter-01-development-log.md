@@ -65,3 +65,7 @@ El build de referencia informa del tamaño del bundle de Phaser. Playwright requ
 ## Audio procedural
 
 2026-12-17 · Tested · Ocho perfiles narrativos y perfil de prototipo, motivo compartido, señales de mensajes y mezcla con tres buses. El planificador se detiene en pausa o pestaña oculta. La síntesis se considera provisional. Siguiente incremento, pulido y regresión integral.
+
+## Controles y foco de las cinemáticas
+
+2026-12-17 · Tested · Pausa sobre la cinemática, retorno de foco y Fullscreen API accesible desde los modales. La configuración de movimiento reducido se aplica al retomar. Se verificaron los controles con `npm run check` y Playwright. Siguiente incremento, recorrido completo.

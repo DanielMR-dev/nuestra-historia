@@ -808,3 +808,33 @@ dialog button.secondary {
 .cinematic[data-theme="ending"] .cinematic-stage {
   background: radial-gradient(ellipse at center, #594155, transparent 72%);
 }
+
+.compact-action,
+#cinematic-pause {
+  font-size: 0.82em;
+}
+
+#phone-history {
+  margin-inline-start: 0.25rem;
+  padding: 0 0.35rem;
+  min-height: 1.4rem;
+  font-size: inherit;
+}
+
+@media (max-height: 29rem) {
+  .cinematic {
+    padding: 0.7rem;
+  }
+
+  .cinematic-stage {
+    min-height: auto;
+  }
+
+  .cinematic-stage h2 {
+    margin: 0 0 0.35rem;
+  }
+
+  .cinematic-stage p {
+    margin-block: 0.3rem;
+  }
+}

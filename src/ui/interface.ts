@@ -145,6 +145,8 @@ export function mount(root: HTMLElement) {
           <button id="cinematic-advance">Continuar</button>
           <button id="cinematic-motion" class="secondary">Omitir animaciones</button>
           <button id="cinematic-skip" class="secondary" hidden>Omitir introducción</button>
+          <button id="cinematic-pause" class="secondary" hidden>Pausa</button>
+          <button type="button" class="secondary compact-action" data-fullscreen hidden><span>Pantalla completa</span></button>
         </div>
       </dialog>
       <dialog id="dialogue" aria-labelledby="speaker" class="dialogue">
@@ -162,6 +164,7 @@ export function mount(root: HTMLElement) {
         <div class="dialogue-actions">
           <button id="advance">Continuar <span aria-hidden="true">▾</span></button>
           <button id="dismiss-notification" class="secondary" hidden>Ahora no</button>
+          <button type="button" class="secondary compact-action" data-fullscreen hidden><span>Pantalla completa</span></button>
         </div>
       </dialog>
     </div>

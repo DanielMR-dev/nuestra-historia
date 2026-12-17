@@ -228,8 +228,10 @@ export class GameApp {
       (progress, actions, cinematicId) => {
         this.input.clear();
         this.focusWorld();
-        if (cinematicId)
-          this.openDialogue({ kind: "cinematic", id: cinematicId });
+        const cinematic =
+          cinematicId && this.catalog.cinematics.get(cinematicId);
+        if (cinematic && "steps" in cinematic)
+          void this.playCinematic(cinematic, progress, actions);
         else void this.apply(progress, actions);
       },
       () => this.notify("No se pudo mostrar el retrato."),
@@ -334,6 +336,7 @@ export class GameApp {
     this.click("#menu-settings", () => this.openSettings(false));
     this.click("#pause-settings", () => this.openSettings(true));
     this.click("#open-pause", () => this.openPause());
+    this.click("#cinematic-pause", () => this.openPause());
     this.click("#resume", () => this.closePause());
     this.click("#back-menu", () => {
       void this.returnToMenu();
@@ -518,6 +521,7 @@ export class GameApp {
         replace && introId ? this.catalog.cinematics.get(introId) : undefined;
       if (intro && "steps" in intro) {
         this.setLoading(false);
+        this.get("#cinematic-pause").hidden = true;
         await this.cinematic.play(intro);
         this.setLoading(true);
       }
@@ -710,12 +714,15 @@ export class GameApp {
       if (this.settingsPanel.modal.open) this.closeSettings();
       else if (this.confirm.open) this.confirm.close();
       else if (this.pause.open) this.closePause();
+      else if (this.cinematic.modal.open) this.openPause();
       else if (this.dialogue.modal.open) {
         this.dialogue.dismissNotification();
         this.focusWorldIfClear();
       } else if (this.canMove()) this.openPause();
       return;
     }
+    if (this.pause.open || this.settingsPanel.modal.open || this.confirm.open)
+      return;
     if (this.cinematic.modal.open) {
       if (action === "advance" || action === "interact")
         this.cinematic.advance();
@@ -774,14 +781,17 @@ export class GameApp {
 
   private async playCinematic(
     sequence: import("./game/story.ts").CinematicSequence,
+    progress = this.progress,
+    before: Action[] = [],
   ) {
     this.input.clear();
     try {
+      this.get("#cinematic-pause").hidden = false;
       const actions = await this.cinematic.play(sequence, (step, signal) =>
         this.visitScene(step, signal),
       );
       if (actions) {
-        await this.apply(this.progress, actions);
+        await this.apply(progress, [...before, ...actions]);
         if (this.completedCheckpoint()) await this.showCompletion();
       }
     } catch {
@@ -855,6 +865,7 @@ export class GameApp {
     )?.completionSummaryId;
     const summary = summaryId && this.catalog.cinematics.get(summaryId);
     if (!summary || !("steps" in summary)) return;
+    this.get("#cinematic-pause").hidden = false;
     const completed = await this.cinematic.play(summary);
     if (completed) await this.returnToMenu();
   }
@@ -1042,7 +1053,16 @@ export class GameApp {
   }
 
   private openPause() {
-    if (!this.canMove() || this.outfitBusy) return;
+    if (
+      !this.running ||
+      this.busy ||
+      this.outfitBusy ||
+      this.pause.open ||
+      this.dialogue.modal.open ||
+      this.settingsPanel.modal.open ||
+      this.confirm.open
+    )
+      return;
     this.input.clear();
     this.pause.showModal();
     this.audio.playing();
@@ -1052,7 +1072,8 @@ export class GameApp {
     this.pause.close();
     this.input.clear();
     this.syncAudio();
-    this.focusWorldIfClear();
+    if (this.cinematic.modal.open) this.cinematic.focus();
+    else this.focusWorldIfClear();
   }
 
   private openSettings(fromPause: boolean) {
@@ -1065,6 +1086,7 @@ export class GameApp {
 
   private changeSetting(key: keyof Settings) {
     if (key === "touch") this.updateTouch();
+    if (key === "reducedMotion") this.cinematic.updateMotion();
     if (key === "ambientEffects" || key === "reducedMotion") {
       this.world.refreshAmbience();
       this.world.phoneIndicator(!this.get("#phone-status").hidden);
