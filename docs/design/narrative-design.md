@@ -15,9 +15,9 @@ Cada capítulo tendrá su propia ambientación, escenarios, objetivos, vestuario
 
 ## Capítulo I
 
-Paulina empieza de noche en su habitación en Brasil, con el vestuario configurable `home-denim`. La ventana, el escritorio y la biblioteca ofrecen observaciones breves. El celular muestra una notificación con la opción **Abrir mensaje**. El chat presenta dos textos editoriales provisionales, uno entrante y otro de Paulina. La respuesta muestra un retrato existente de Paulina.
+Paulina empieza de noche en Brasil. Daniel inicia su primer chat y el recuerdo de boxeo sitúa su coincidencia previa. Paulina toma la iniciativa después, mientras la habitación nocturna de Colombia sitúa a Daniel al otro lado de los mensajes. Ella propone la videollamada. Su representación simbólica lleva al fragmento **Conexión** y al cierre antes del encuentro presencial.
 
-Al cerrar la conversación se registra que se leyó el mensaje, se obtiene **Conexión** y se guarda el checkpoint junto al celular. La salida señala el límite jugable de v0.2.0. Los capítulos siguientes quedan en diseño. El patio y el anexo pertenecen al catálogo de prueba y usan el fragmento independiente `test-fragment`. [Sistema de capítulos](../systems/chapter-system.md)
+Los textos de los chats son recreaciones editables. La fecha y los detalles privados de la conversación quedan fuera de la representación. El capítulo II aparece como título de cierre. El patio y el anexo pertenecen al catálogo de prueba y usan el fragmento independiente `test-fragment`. [Recorrido y procedencia](chapters/chapter-01.md) · [Sistema de capítulos](../systems/chapter-system.md)
 
 | ID estable      | Fragmento      |
 | --------------- | -------------- |

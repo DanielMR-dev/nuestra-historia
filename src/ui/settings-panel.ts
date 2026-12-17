@@ -40,6 +40,12 @@ export class SettingsPanel {
       settings.reducedMotion = reduced.checked;
       this.changed("reducedMotion");
     };
+    const ambient = element<HTMLInputElement>(root, "#ambient-effects");
+    ambient.checked = settings.ambientEffects;
+    ambient.onchange = () => {
+      settings.ambientEffects = ambient.checked;
+      this.changed("ambientEffects");
+    };
     const touch = element<HTMLSelectElement>(root, "#touch-setting");
     touch.value = settings.touch;
     touch.onchange = () => {

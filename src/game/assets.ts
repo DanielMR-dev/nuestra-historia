@@ -114,6 +114,10 @@ export class AssetManager {
     }
   }
 
+  picture(asset: SceneImage) {
+    return image(this.base + asset.path, asset.width, asset.height);
+  }
+
   async loadScenery(scene: SceneDefinition) {
     const layers = scene.layers ?? [];
     const images = scene.background ? [scene.background, ...layers] : layers;
@@ -138,9 +142,15 @@ export class AssetManager {
     return pending;
   }
 
-  async retainScenery(scene?: SceneDefinition) {
-    const keys = new Set(scene?.layers?.map(sceneImageKey));
-    if (scene?.background) keys.add(sceneImageKey(scene.background));
+  async retainScenery(...scenes: (SceneDefinition | undefined)[]) {
+    const keys = new Set(
+      scenes.flatMap((scene) => {
+        if (!scene) return [];
+        return [scene.background, ...(scene.layers ?? [])].flatMap((image) =>
+          image ? [sceneImageKey(image)] : [],
+        );
+      }),
+    );
     for (const [key, pending] of this.scenery) {
       if (keys.has(key)) continue;
       await pending.catch(() => undefined);

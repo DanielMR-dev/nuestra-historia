@@ -29,7 +29,8 @@ describe("catálogo de producción", () => {
     if (!scene) throw new Error("Falta la habitación");
     expect(scene.background).toMatchObject({ width: 640, height: 384 });
     expect(scene.solids).toHaveLength(13);
-    expect(scene.interactions).toHaveLength(5);
+    expect(scene.interactions).toHaveLength(8);
+    expect(scene.environment?.lights).toHaveLength(6);
     for (const entry of scene.interactions) {
       expect(safeSpawn(scene, entry)).toBe(true);
       expect(
@@ -43,12 +44,12 @@ describe("catálogo de producción", () => {
     expect(isProgress(progress)).toBe(false);
   });
 
-  it("requiere el evento, el objetivo y el fragmento para restaurar el segundo checkpoint", () => {
+  it("guarda el primer intercambio y reserva Conexión para la ceremonia", () => {
     const story = productionStory;
     const progress = initialProgress(story);
-    const end = "chapter-01-connection";
+    const end = "chapter-01-first-message";
     const notification = story.dialogues.get("chapter-01-phone-notification");
-    const reply = story.dialogues.get("chapter-01-chat-outgoing");
+    const reply = story.dialogues.get("chapter-01-chat-first-end");
     if (!notification || !reply?.actions)
       throw new Error("Falta el diálogo del celular");
     expect(meets(progress, notification.conditions)).toBe(true);
@@ -56,7 +57,6 @@ describe("catálogo de producción", () => {
 
     const result = applyActions(progress, reply.actions, story);
     expect(result).toMatchObject({
-      fragmentId: "connection",
       checkpointId: end,
     });
     expect(meets(result.progress, notification.conditions)).toBe(false);
@@ -69,10 +69,11 @@ describe("catálogo de producción", () => {
     expect(isProgress({ ...saved, completedObjectives: [] }, story)).toBe(
       false,
     );
-    expect(isProgress({ ...saved, collectedFragments: [] }, story)).toBe(false);
-    expect(applyActions(saved, reply.actions, story)).toEqual({
-      progress: saved,
-    });
+    expect(saved.collectedFragments).toEqual([]);
+    expect(
+      resolveCheckpoint(saved, "chapter-01-connection", story),
+    ).toBeUndefined();
+    expect(applyActions(saved, reply.actions, story).progress).toEqual(saved);
   });
 
   it("aísla las escrituras, la recuperación y los conflictos de cada ranura", () => {
@@ -105,4 +106,104 @@ describe("catálogo de producción", () => {
     expect(storage.getItem(saveKeys.backup)).toBe(legacyBackup);
     expect(storage.getItem(saveKeys.settings)).toBe('{"touch":"on"}');
   });
+});
+
+it("unlocks Paulina's WhatsApp-style conversation after the boxing memory", () => {
+  const story = productionStory;
+  const progress = initialProgress(story);
+  const first = story.dialogues.get("chapter-01-chat-mutual-1");
+  const last = story.dialogues.get("chapter-01-chat-mutual-5");
+  if (!first || !last?.actions) throw new Error("Missing mutual conversation");
+  expect(first).toMatchObject({
+    speaker: "paulina",
+    platform: "whatsapp",
+    separator: "Tiempo después…",
+  });
+  expect(meets(progress, first.conditions)).toBe(false);
+  progress.completedEvents = [
+    "first-conversation-read",
+    "boxing-memory-completed",
+  ];
+  expect(meets(progress, first.conditions)).toBe(true);
+  const result = applyActions(progress, last.actions, story);
+  expect(result.checkpointId).toBe("chapter-01-mutual-interest");
+  expect(result.progress.collectedFragments).toEqual([]);
+  expect(
+    resolveCheckpoint(result.progress, "chapter-01-mutual-interest", story),
+  ).toBeDefined();
+});
+
+it("confirms the proposal and simulated call at the same safe checkpoint", () => {
+  const story = productionStory;
+  const progress = initialProgress(story);
+  progress.completedEvents = [
+    "first-conversation-read",
+    "boxing-memory-completed",
+    "mutual-interest-established",
+    "colombia-sequence-completed",
+  ];
+  const proposal = story.dialogues.get("chapter-01-call-proposal");
+  const call = story.cinematics.get("chapter-01-call");
+  expect(proposal?.speaker).toBe("paulina");
+  expect(
+    resolveCheckpoint(progress, "chapter-01-video-call", story),
+  ).toBeUndefined();
+  const result = applyActions(progress, call?.actions ?? [], story);
+  expect(result.progress.completedEvents.slice(-2)).toEqual([
+    "video-call-proposed",
+    "video-call-sequence-completed",
+  ]);
+  expect(
+    resolveCheckpoint(result.progress, "chapter-01-video-call", story),
+  ).toBeDefined();
+  expect(result.progress.collectedFragments).toEqual([]);
+});
+
+it.each([false, true])(
+  "confirms the ceremony exactly once with legacy fragment=%s",
+  (legacy) => {
+    const story = productionStory;
+    const progress = initialProgress(story);
+    const fragment = story.fragments.get("connection");
+    const ceremony = story.cinematics.get("chapter-01-connection-ceremony");
+    if (!fragment?.conditions || !ceremony?.actions)
+      throw new Error("Missing ceremony");
+    expect(
+      applyActions(progress, [{ kind: "fragment", id: "connection" }], story)
+        .progress.collectedFragments,
+    ).toEqual([]);
+    progress.completedEvents = fragment.conditions.map(({ id }) => id);
+    progress.completedObjectives = ["read-first-conversation"];
+    if (legacy) progress.collectedFragments = ["connection"];
+    const first = applyActions(progress, ceremony.actions, story);
+    expect(first.fragmentId).toBe(legacy ? undefined : "connection");
+    expect(first.progress.collectedFragments).toEqual(["connection"]);
+    expect(
+      resolveCheckpoint(first.progress, "chapter-01-connection", story),
+    ).toBeDefined();
+    expect(
+      applyActions(first.progress, ceremony.actions, story).progress,
+    ).toEqual(first.progress);
+  },
+);
+
+it("completes chapter I without opening the planned chapter or completing the game", () => {
+  const story = productionStory;
+  const progress = initialProgress(story);
+  const end = story.cinematics.get("chapter-01-ending");
+  const allEvents = story.chapters.get("chapter-01")?.events ?? [];
+  progress.completedEvents = allEvents.filter(
+    (id) => id !== "chapter-01-completed",
+  );
+  progress.collectedFragments = ["connection"];
+  expect(
+    resolveCheckpoint(progress, "chapter-01-completed", story),
+  ).toBeUndefined();
+  const result = applyActions(progress, end?.actions ?? [], story);
+  expect(result.progress.completedChapters).toEqual(["chapter-01"]);
+  expect(result.progress.unlockedChapters).toEqual(["chapter-01"]);
+  expect(result.progress.gameCompleted).toBe(false);
+  expect(
+    resolveCheckpoint(result.progress, "chapter-01-completed", story),
+  ).toBeDefined();
 });

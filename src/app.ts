@@ -1,7 +1,8 @@
 import Phaser from "phaser";
+import type { AudioProfileId } from "./game/audio-profiles.ts";
 import { AssetManager } from "./game/assets.ts";
 import type { WalkAssets } from "./game/assets.ts";
-import type { Outfit } from "./game/catalog.ts";
+import type { Direction, Outfit } from "./game/catalog.ts";
 import { Input } from "./game/input.ts";
 import type { InputAction } from "./game/input.ts";
 import {
@@ -20,15 +21,27 @@ import {
   storySaveKeys,
 } from "./game/save.ts";
 import type { SaveStatus, Settings, WriteResult } from "./game/save.ts";
-import { productionStory, story as prototypeStory } from "./game/story.ts";
-import type { Action, Interaction } from "./game/story.ts";
+import {
+  productionStory,
+  safeSpawn,
+  story as prototypeStory,
+} from "./game/story.ts";
+import type {
+  Action,
+  Checkpoint,
+  Interaction,
+  SceneDefinition,
+  VisitStep,
+} from "./game/story.ts";
 import {
   BootScene,
   MainMenuScene,
   PreloadScene,
   WorldScene,
 } from "./game/world.ts";
-import { PrototypeAudio } from "./ui/audio.ts";
+import { PhoneAlert } from "./game/phone.ts";
+import { CinematicView } from "./ui/cinematic.ts";
+import { GameAudio } from "./ui/audio.ts";
 import { DialogueView } from "./ui/dialogue.ts";
 import { element, mount } from "./ui/interface.ts";
 import { DebugPanel } from "./ui/debug-panel.ts";
@@ -58,7 +71,9 @@ export class GameApp {
   private readonly storage = new LocalStorageAdapter();
   private readonly saves: Record<Mode, SaveService>;
   private mode: Mode = "story";
-  private readonly audio = new PrototypeAudio();
+  private readonly audio = new GameAudio();
+  private cinematicAudio?: AudioProfileId;
+  private dialogueAudio?: AudioProfileId;
   private readonly touchMedia = matchMedia("(pointer: coarse)");
   private settings = loadSettings(
     this.storage,
@@ -70,6 +85,9 @@ export class GameApp {
   private readonly input: Input;
   private readonly fullscreen: FullscreenControls;
   private readonly events = new AbortController();
+  private readonly phoneAlert: PhoneAlert;
+  private queuedPhoneCue = false;
+  private readonly cinematic: CinematicView;
   private readonly dialogue: DialogueView;
   private readonly shell: HTMLElement;
   private readonly menu: HTMLElement;
@@ -84,6 +102,8 @@ export class GameApp {
   private readonly continueButton: HTMLButtonElement;
   private progress = initialProgress(productionStory);
   private walk?: WalkAssets;
+  private displayedScene?: SceneDefinition;
+  private visitExit?: { id: string; finish: () => void };
   private outfit: Outfit = this.progress.player.outfitId;
   private status: SaveStatus = { kind: "unavailable" };
   private saveStatus = "Sin sesión";
@@ -157,7 +177,7 @@ export class GameApp {
     this.assets = new AssetManager(this.game, import.meta.env.BASE_URL);
     this.input = new Input(
       root,
-      () => this.running,
+      () => this.running || this.cinematic.active,
       (action) => this.onInput(action),
     );
     this.fullscreen = new FullscreenControls(
@@ -169,19 +189,79 @@ export class GameApp {
         this.scheduleViewport();
       },
     );
+    this.phoneAlert = new PhoneAlert((available, announce) => {
+      this.get("#phone-status").hidden = !available;
+      this.world.phoneIndicator(available);
+      this.queuedPhoneCue = announce;
+      this.playPhoneCue();
+    });
+    this.cinematic = new CinematicView(
+      root,
+      () => this.settings.reducedMotion,
+      (sceneId) => {
+        const picture = this.catalog.scenes.get(sceneId)?.background;
+        if (!picture)
+          return Promise.reject(new Error("Falta la imagen de la escena."));
+        return this.assets.picture(picture);
+      },
+      (expression) => this.assets.portrait(this.outfit, expression),
+      () => this.audio.cue("connection"),
+      (id) => this.catalog.fragments.get(id),
+      async (fragment) =>
+        fragment.artwork && this.assets.picture(fragment.artwork),
+      () => this.audio.cue("fragment"),
+      (profile, sceneId) => {
+        this.cinematicAudio =
+          profile ??
+          (sceneId
+            ? this.catalog.scenes.get(sceneId)?.environment?.audioProfile
+            : undefined);
+        this.syncAudio();
+      },
+    );
     this.dialogue = new DialogueView(
       root,
       this.assets,
       () => this.settings,
       () => this.outfit,
       () => this.catalog,
-      (progress, actions) => {
+      (progress, actions, cinematicId) => {
         this.input.clear();
         this.focusWorld();
-        void this.apply(progress, actions);
+        const cinematic =
+          cinematicId && this.catalog.cinematics.get(cinematicId);
+        if (cinematic && "steps" in cinematic)
+          void this.playCinematic(cinematic, progress, actions);
+        else void this.apply(progress, actions);
       },
       () => this.notify("No se pudo mostrar el retrato."),
+      (node) => {
+        this.dialogueAudio = node.audioProfile;
+        this.syncAudio();
+        this.audio.cue("message");
+      },
     );
+    this.dialogue.modal.addEventListener(
+      "close",
+      () => {
+        if (!this.dialogue.modal.open) {
+          this.dialogueAudio = undefined;
+          this.syncAudio();
+        }
+      },
+      { signal: this.events.signal },
+    );
+    window.addEventListener(
+      "pagehide",
+      (event) => {
+        if (event.persisted) this.audio.playing();
+        else this.audio.destroy();
+      },
+      { signal: this.events.signal },
+    );
+    window.addEventListener("pageshow", () => this.syncAudio(), {
+      signal: this.events.signal,
+    });
     this.listenControls();
     if (import.meta.env.DEV) {
       this.debug = new DebugPanel(root, this.assets, {
@@ -211,7 +291,7 @@ export class GameApp {
           } else this.notify("La cinemática de prueba está en el anexo.");
         },
         checkpoint: () => {
-          if (this.canMove())
+          if (this.canMove() && !this.cinematic.active)
             void this.apply(this.progress, [
               { kind: "checkpoint", id: this.progress.checkpointId },
             ]);
@@ -256,9 +336,19 @@ export class GameApp {
     this.click("#menu-settings", () => this.openSettings(false));
     this.click("#pause-settings", () => this.openSettings(true));
     this.click("#open-pause", () => this.openPause());
+    this.click("#cinematic-pause", () => this.openPause());
     this.click("#resume", () => this.closePause());
     this.click("#back-menu", () => {
       void this.returnToMenu();
+    });
+    this.click("#phone-history", () => {
+      const phone = this.catalog.scenes.get(this.progress.sceneId)?.phone;
+      if (
+        this.canMove() &&
+        phone?.historyId &&
+        this.world.target()?.id === phone.interactionId
+      )
+        this.openDialogue({ kind: "dialogue", id: phone.historyId });
     });
     this.click("#interact", () => {
       this.onInput("interact");
@@ -293,7 +383,10 @@ export class GameApp {
     );
     document.addEventListener(
       "visibilitychange",
-      () => this.playSceneMusic(this.canMove()),
+      () => {
+        this.syncAudio();
+        this.playPhoneCue();
+      },
       { signal },
     );
   }
@@ -423,6 +516,15 @@ export class GameApp {
     this.setLoading(true);
     this.scheduleViewport();
     try {
+      const introId = this.catalog.chapters.get(progress.chapterId)?.introId;
+      const intro =
+        replace && introId ? this.catalog.cinematics.get(introId) : undefined;
+      if (intro && "steps" in intro) {
+        this.setLoading(false);
+        this.get("#cinematic-pause").hidden = true;
+        await this.cinematic.play(intro);
+        this.setLoading(true);
+      }
       await this.loadWorld(progress);
       this.running = true;
       if (replace) await this.persist(progress, true);
@@ -436,8 +538,9 @@ export class GameApp {
         );
         if (this.status.kind === "recovered") this.notify(this.saveStatus);
       }
+      this.syncPhone(replace);
       this.refreshHud();
-      this.playSceneMusic(true);
+      this.syncAudio();
     } catch {
       this.notify("No se pudo cargar el escenario. Vuelve a intentarlo.");
       if (!this.running) {
@@ -447,8 +550,10 @@ export class GameApp {
     } finally {
       this.busy = false;
       this.setLoading(false);
-      if (this.running) this.focusWorld();
-      else this.refreshMenu();
+      if (this.running) {
+        if (this.completedCheckpoint()) void this.showCompletion();
+        else this.focusWorld();
+      } else this.refreshMenu();
     }
   }
 
@@ -469,14 +574,29 @@ export class GameApp {
     const scene = checkpoint && this.catalog.scenes.get(checkpoint.sceneId);
     if (!checkpoint || !scene || progress.sceneId !== scene.id)
       throw new Error("Escenario desconocido");
-    const previousScene = this.running
-      ? this.catalog.scenes.get(this.progress.sceneId)
-      : undefined;
+    await this.mountWorld(
+      scene,
+      checkpoint.spawn,
+      progress.player.outfitId,
+      progress.player.direction,
+    );
+    this.progress = progress;
+  }
+
+  private async mountWorld(
+    scene: SceneDefinition,
+    spawn: Checkpoint["spawn"],
+    outfit: Outfit,
+    direction: Direction = spawn.direction,
+    retainPrevious = false,
+  ) {
+    const previousScene = this.displayedScene;
+    const previousWalk = this.walk;
     const walk = await new Promise<WalkAssets>((complete, fail) => {
       this.game.scene.start("preload", {
         load: async () => {
           const [assets] = await Promise.all([
-            this.assets.walk(progress.player.outfitId),
+            this.assets.walk(outfit),
             this.assets.loadScenery(scene),
           ]);
           return assets;
@@ -500,15 +620,16 @@ export class GameApp {
       scale.getParentBounds();
       scale.setGameSize(width, height);
     }
-    this.progress = progress;
+    this.displayedScene = scene;
     this.walk = walk;
-    this.outfit = progress.player.outfitId;
+    this.outfit = outfit;
     this.game.scene.stop("main-menu");
     this.game.scene.stop("world");
     await new Promise<void>((resolve) => {
       this.game.scene.start("world", {
         scene,
-        checkpoint,
+        spawn,
+        direction,
         progress: () => this.progress,
         walk,
         input: this.input,
@@ -518,12 +639,22 @@ export class GameApp {
         debug: () => this.debug?.open ?? false,
         inspect: (player, fps) => this.debug?.update(player, fps),
         fadeIn: !this.settings.reducedMotion,
+        ambience: () => ({
+          enabled: this.settings.ambientEffects,
+          motion: !this.settings.reducedMotion,
+        }),
         ready: () => resolve(),
       } satisfies import("./game/world.ts").WorldOptions);
     });
     await Promise.all([
-      this.assets.retainWalks(walk),
-      this.assets.retainScenery(scene),
+      this.assets.retainWalks(
+        walk,
+        ...(retainPrevious && previousWalk ? [previousWalk] : []),
+      ),
+      this.assets.retainScenery(
+        scene,
+        retainPrevious ? previousScene : undefined,
+      ),
     ]);
     this.scheduleViewport();
     this.debug?.refresh();
@@ -533,13 +664,16 @@ export class GameApp {
     if (this.busy || this.outfitBusy) return;
     this.running = false;
     this.input.clear();
+    this.phoneAlert.clear();
+    this.cinematic.cancel();
     this.dialogue.cancel();
     this.pause.close();
     this.settingsPanel.modal.close();
-    this.audio.playing(false);
+    this.audio.playing();
     this.game.scene.stop("world");
     this.game.scene.start("main-menu");
     this.walk = undefined;
+    this.displayedScene = undefined;
     this.debug?.toggle(false);
     this.play.hidden = true;
     this.menu.hidden = false;
@@ -557,10 +691,12 @@ export class GameApp {
   private canMove() {
     return (
       this.running &&
+      !this.completedCheckpoint() &&
       !this.busy &&
       !this.pause.open &&
       !this.settingsPanel.modal.open &&
       !this.confirm.open &&
+      (!this.cinematic.active || this.visitExit !== undefined) &&
       !this.dialogue.modal.open
     );
   }
@@ -578,8 +714,18 @@ export class GameApp {
       if (this.settingsPanel.modal.open) this.closeSettings();
       else if (this.confirm.open) this.confirm.close();
       else if (this.pause.open) this.closePause();
-      else if (this.dialogue.modal.open) this.dialogue.dismissNotification();
-      else if (this.canMove()) this.openPause();
+      else if (this.cinematic.modal.open) this.openPause();
+      else if (this.dialogue.modal.open) {
+        this.dialogue.dismissNotification();
+        this.focusWorldIfClear();
+      } else if (this.canMove()) this.openPause();
+      return;
+    }
+    if (this.pause.open || this.settingsPanel.modal.open || this.confirm.open)
+      return;
+    if (this.cinematic.modal.open) {
+      if (action === "advance" || action === "interact")
+        this.cinematic.advance();
       return;
     }
     if (this.dialogue.modal.open) {
@@ -596,13 +742,21 @@ export class GameApp {
   }
 
   private focusWorldIfClear() {
-    if (this.canMove()) this.focusWorld();
+    if (this.canMove()) {
+      this.playPhoneCue();
+      this.focusWorld();
+    }
   }
 
   private interaction(entry: Interaction) {
     if (!this.canMove() || this.outfitBusy) return;
     this.input.clear();
-    const action = entry.action;
+    this.phoneAlert.arrive();
+    if (this.visitExit) {
+      if (entry.id === this.visitExit.id) this.visitExit.finish();
+      return;
+    }
+    const action = this.interactionRoute(entry)?.action ?? entry.action;
     if (action.kind === "dialogue" || action.kind === "cinematic") {
       this.openDialogue(action);
     } else void this.apply(this.progress, [action]);
@@ -613,15 +767,113 @@ export class GameApp {
       action.kind === "cinematic"
         ? this.catalog.cinematics.get(action.id)
         : undefined;
+    if (cinematic && "steps" in cinematic) {
+      void this.playCinematic(cinematic);
+      return;
+    }
     const id = cinematic?.dialogueId ?? action.id;
     const first = this.catalog.dialogues.get(id);
     const next =
       first && meets(this.progress, first.conditions) ? id : action.repeatId;
-    if (next && this.dialogue.start(next, this.progress, cinematic?.actions)) {
+    if (next && this.dialogue.start(next, this.progress, cinematic?.actions))
       this.input.clear();
-      if (first?.id === next && first.presentation === "notification")
-        this.audio.cue();
+  }
+
+  private async playCinematic(
+    sequence: import("./game/story.ts").CinematicSequence,
+    progress = this.progress,
+    before: Action[] = [],
+  ) {
+    this.input.clear();
+    try {
+      this.get("#cinematic-pause").hidden = false;
+      const actions = await this.cinematic.play(sequence, (step, signal) =>
+        this.visitScene(step, signal),
+      );
+      if (actions) {
+        await this.apply(progress, [...before, ...actions]);
+        if (this.completedCheckpoint()) await this.showCompletion();
+      }
+    } catch {
+      this.notify("No se pudo abrir la secuencia. Puedes volver a intentarlo.");
+    } finally {
+      this.input.clear();
+      this.focusWorldIfClear();
     }
+  }
+
+  private async visitScene(step: VisitStep, signal: AbortSignal) {
+    const original = this.displayedScene;
+    const visit = this.catalog.scenes.get(step.sceneId);
+    const player = this.world.player;
+    const checkpoint = this.catalog.checkpoints.get(this.progress.checkpointId);
+    if (!original || !visit || !player || !checkpoint)
+      throw new Error("Escenario desconocido.");
+    const origin = { x: player.x, y: player.y, direction: player.direction };
+    const spawn = safeSpawn(original, origin) ? origin : checkpoint.spawn;
+    const outfit = this.outfit;
+    const mount = async (
+      scene: SceneDefinition,
+      position: Checkpoint["spawn"],
+      garment: Outfit,
+    ) => {
+      this.busy = true;
+      this.setLoading(true);
+      try {
+        await this.mountWorld(
+          scene,
+          position,
+          garment,
+          position.direction,
+          scene === visit,
+        );
+        this.get("#area").textContent = scene.title;
+      } finally {
+        this.busy = false;
+        this.setLoading(false);
+      }
+    };
+    try {
+      await mount(visit, step.spawn, step.outfitId);
+      if (signal.aborted) return;
+      await new Promise<void>((resolve) => {
+        const finish = () => {
+          signal.removeEventListener("abort", finish);
+          this.visitExit = undefined;
+          resolve();
+        };
+        signal.addEventListener("abort", finish, { once: true });
+        this.visitExit = { id: step.exitInteractionId, finish };
+        this.focusWorld();
+      });
+    } finally {
+      if (this.running && this.displayedScene === visit)
+        await mount(original, spawn, outfit);
+    }
+  }
+
+  private completedCheckpoint() {
+    return (
+      this.catalog.chapters.get(this.progress.chapterId)
+        ?.completionCheckpointId === this.progress.checkpointId
+    );
+  }
+
+  private async showCompletion() {
+    const summaryId = this.catalog.chapters.get(
+      this.progress.chapterId,
+    )?.completionSummaryId;
+    const summary = summaryId && this.catalog.cinematics.get(summaryId);
+    if (!summary || !("steps" in summary)) return;
+    this.get("#cinematic-pause").hidden = false;
+    const completed = await this.cinematic.play(summary);
+    if (completed) await this.returnToMenu();
+  }
+
+  private interactionRoute(entry: Interaction) {
+    return entry.routes?.find((route) =>
+      meets(this.progress, route.conditions),
+    );
   }
 
   private async apply(progress: Progress, actions: Action[]) {
@@ -654,7 +906,7 @@ export class GameApp {
       if (result.transition || checkpoint.sceneId !== this.progress.sceneId) {
         this.setLoading(true);
         await this.loadWorld(next);
-        this.playSceneMusic(true);
+        this.syncAudio();
       } else {
         if (next.player.outfitId !== this.outfit) {
           const walk = await this.assets.walk(next.player.outfitId);
@@ -666,7 +918,7 @@ export class GameApp {
         this.progress = next;
       }
       this.refreshHud();
-      if (result.fragmentId) this.audio.cue();
+      if (result.fragmentId && this.mode === "prototype") this.audio.cue();
       const fragment =
         this.mode === "story" && result.fragmentId
           ? this.catalog.fragments.get(result.fragmentId)
@@ -715,16 +967,50 @@ export class GameApp {
   }
 
   private describe(entry?: Interaction) {
+    const hint = this.displayedScene?.hints?.find((entry) =>
+      meets(this.progress, entry.conditions),
+    );
     const label = entry
-      ? `Interactuar · ${entry.label}${this.touchMedia.matches ? "" : " (E)"}`
-      : "Explora el escenario";
+      ? `Interactuar · ${this.interactionRoute(entry)?.label ?? entry.label}${this.touchMedia.matches ? "" : " (E)"}`
+      : (hint?.text ?? "Explora el escenario");
     if (this.targetLabel !== label) {
       this.targetLabel = label;
       this.get("#interaction-prompt").textContent = label;
+      const phone = this.catalog.scenes.get(this.progress.sceneId)?.phone;
+      const notification =
+        phone && this.catalog.dialogues.get(phone.notificationId);
+      this.get("#phone-history").hidden =
+        !phone?.historyId ||
+        entry?.id !== phone.interactionId ||
+        !notification ||
+        meets(this.progress, notification.conditions);
     }
   }
 
+  private syncPhone(exploring = false) {
+    const phone = this.catalog.scenes.get(this.progress.sceneId)?.phone;
+    const line = phone && this.catalog.dialogues.get(phone.notificationId);
+    this.phoneAlert.sync(
+      Boolean(line && meets(this.progress, line.conditions)),
+      exploring ? (phone?.delay ?? 0) : 0,
+    );
+  }
+
+  private playPhoneCue() {
+    if (
+      !this.queuedPhoneCue ||
+      this.dialogue.modal.open ||
+      this.pause.open ||
+      this.cinematic.active ||
+      document.hidden
+    )
+      return;
+    this.queuedPhoneCue = false;
+    this.audio.cue("notification");
+  }
+
   private refreshHud() {
+    this.syncPhone();
     this.world.refresh();
     const chapter = this.get("#chapter");
     chapter.hidden = this.mode === "prototype";
@@ -747,25 +1033,47 @@ export class GameApp {
       }, 3200);
   }
 
-  private playSceneMusic(active: boolean) {
-    const scene = this.catalog.scenes.get(this.progress.sceneId);
-    this.audio.playing(
-      active && !document.hidden && scene?.environment?.music !== "off",
-    );
+  private syncAudio() {
+    const environment = this.displayedScene?.environment;
+    const active =
+      (this.running || this.cinematic.active) &&
+      !this.pause.open &&
+      !this.settingsPanel.modal.open &&
+      !document.hidden &&
+      this.settings.master > 0 &&
+      (this.settings.music > 0 || this.settings.effects > 0);
+    const profile =
+      this.cinematicAudio ??
+      (this.dialogue.modal.open ? this.dialogueAudio : undefined) ??
+      environment?.audioProfile ??
+      (this.mode === "prototype" && environment?.music !== "off"
+        ? "prototype"
+        : undefined);
+    this.audio.playing(active ? profile : undefined);
   }
 
   private openPause() {
-    if (!this.canMove() || this.outfitBusy) return;
+    if (
+      !this.running ||
+      this.busy ||
+      this.outfitBusy ||
+      this.pause.open ||
+      this.dialogue.modal.open ||
+      this.settingsPanel.modal.open ||
+      this.confirm.open
+    )
+      return;
     this.input.clear();
     this.pause.showModal();
-    this.audio.playing(false);
+    this.audio.playing();
   }
 
   private closePause() {
     this.pause.close();
     this.input.clear();
-    this.playSceneMusic(this.running);
-    this.focusWorldIfClear();
+    this.syncAudio();
+    if (this.cinematic.modal.open) this.cinematic.focus();
+    else this.focusWorldIfClear();
   }
 
   private openSettings(fromPause: boolean) {
@@ -773,18 +1081,20 @@ export class GameApp {
     this.pause.close();
     this.input.clear();
     this.settingsPanel.open();
+    this.syncAudio();
   }
 
   private changeSetting(key: keyof Settings) {
     if (key === "touch") this.updateTouch();
+    if (key === "reducedMotion") this.cinematic.updateMotion();
+    if (key === "ambientEffects" || key === "reducedMotion") {
+      this.world.refreshAmbience();
+      this.world.phoneIndicator(!this.get("#phone-status").hidden);
+    }
     if (key === "master" || key === "music" || key === "effects") {
       this.audio.unlock(this.settings);
       if (key === "master" || key === "effects") this.audio.cue();
-      if (key === "music") {
-        if (this.settingsFromPause)
-          this.playSceneMusic(this.settings.music > 0);
-        else this.audio.playing(!document.hidden && this.settings.music > 0);
-      }
+      this.syncAudio();
     }
     try {
       this.storage.setItem(saveKeys.settings, JSON.stringify(this.settings));
@@ -796,7 +1106,7 @@ export class GameApp {
 
   private closeSettings() {
     this.settingsPanel.modal.close();
-    this.audio.playing(false);
+    this.audio.playing();
     if (this.settingsFromPause) this.openPause();
     else this.get("#menu-settings").focus();
   }
@@ -810,7 +1120,13 @@ export class GameApp {
   }
 
   private async changeOutfit(outfit: Outfit) {
-    if (!this.canMove() || this.outfitBusy || outfit === this.outfit) return;
+    if (
+      !this.canMove() ||
+      this.cinematic.active ||
+      this.outfitBusy ||
+      outfit === this.outfit
+    )
+      return;
     this.outfitBusy = true;
     try {
       const walk = await this.assets.walk(outfit);

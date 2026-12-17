@@ -56,6 +56,7 @@ export function mount(root: HTMLElement) {
           <div class="hud-progress">
             <span id="fragments"></span>
             <span id="checkpoint-status" hidden></span>
+            <span id="phone-status" role="status" hidden>Mensaje pendiente</span>
           </div>
           <div class="hud-controls">
             <button id="open-pause" class="secondary">Pausa</button>
@@ -73,7 +74,7 @@ export function mount(root: HTMLElement) {
           <div id="canvas"></div>
           <p id="loading" role="status" hidden>Cargando vestuario y escenario…</p>
         </div>
-        <p id="interaction-prompt" class="prompt">Explora el escenario</p>
+        <div class="prompt"><span id="interaction-prompt">Explora el escenario</span> <button id="phone-history" class="secondary" hidden>Historial</button></div>
         <div id="touch" class="touch" hidden>
           <div class="dpad" aria-label="Direcciones">
             <button class="up" data-move="up" aria-label="Mover arriba">↑</button>
@@ -112,6 +113,7 @@ export function mount(root: HTMLElement) {
         <label>Efectos de sonido <input id="effects" type="range" min="0" max="1" step="0.05"></label>
         <label>Velocidad del texto <input id="text-speed" type="range" min="0.5" max="2" step="0.25"></label>
         <label><input type="checkbox" id="reduced-motion"> Reducir movimiento</label>
+        <label><input type="checkbox" id="ambient-effects"> Efectos ambientales</label>
         <label>Controles táctiles
           <select id="touch-setting"><option value="auto">Automático</option><option value="on">Mostrar</option><option value="off">Ocultar</option></select>
         </label>
@@ -132,8 +134,27 @@ export function mount(root: HTMLElement) {
           <button id="confirm-new">Nueva partida</button>
         </div>
       </dialog>
+      <dialog id="cinematic" class="cinematic" aria-labelledby="cinematic-title">
+        <div class="cinematic-stage">
+          <div class="cinematic-art" aria-hidden="true"></div>
+          <h2 id="cinematic-title"></h2>
+          <p id="cinematic-text"></p>
+          <figure id="cinematic-picture" hidden></figure>
+        </div>
+        <div class="dialogue-actions">
+          <button id="cinematic-advance">Continuar</button>
+          <button id="cinematic-motion" class="secondary">Omitir animaciones</button>
+          <button id="cinematic-skip" class="secondary" hidden>Omitir introducción</button>
+          <button id="cinematic-pause" class="secondary" hidden>Pausa</button>
+          <button type="button" class="secondary compact-action" data-fullscreen hidden><span>Pantalla completa</span></button>
+        </div>
+      </dialog>
       <dialog id="dialogue" aria-labelledby="speaker" class="dialogue">
+        <header id="chat-header" hidden>
+          <strong>Daniel</strong><span id="chat-platform"></span>
+        </header>
         <p id="provisional" hidden>Texto provisional</p>
+        <p id="chat-separator" hidden></p>
         <ol id="chat-history" aria-label="Mensajes anteriores" hidden></ol>
         <div class="dialogue-layout">
           <div id="portrait"></div>
@@ -143,6 +164,7 @@ export function mount(root: HTMLElement) {
         <div class="dialogue-actions">
           <button id="advance">Continuar <span aria-hidden="true">▾</span></button>
           <button id="dismiss-notification" class="secondary" hidden>Ahora no</button>
+          <button type="button" class="secondary compact-action" data-fullscreen hidden><span>Pantalla completa</span></button>
         </div>
       </dialog>
     </div>

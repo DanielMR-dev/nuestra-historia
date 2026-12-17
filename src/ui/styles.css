@@ -517,3 +517,324 @@ dialog button.secondary {
     max-width: min(24vw, 20dvh);
   }
 }
+
+.cinematic {
+  width: min(42rem, calc(100% - 1.5rem));
+  max-height: calc(100dvh - 1.5rem);
+  padding: clamp(1rem, 5vw, 2.5rem);
+  background: #201b32;
+  color: #fff2ef;
+  border: 1px solid #a27d9b;
+  text-align: center;
+  overflow: auto;
+}
+
+.cinematic::backdrop {
+  background: rgb(15 12 24 / 82%);
+}
+
+.cinematic-stage {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  min-height: clamp(8rem, 30vh, 20rem);
+  position: relative;
+  isolation: isolate;
+}
+
+.cinematic-stage h2 {
+  color: #ffe0e6;
+  font-family: Georgia, serif;
+  font-size: clamp(1.6rem, 6vw, 3rem);
+}
+
+.cinematic-stage p {
+  max-width: 37ch;
+  line-height: 1.6;
+}
+
+.cinematic .dialogue-actions {
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.cinematic[data-motion="on"][open] {
+  animation: cinematic-appear 220ms ease-out;
+}
+
+@keyframes cinematic-appear {
+  from {
+    opacity: 0;
+  }
+}
+
+.cinematic-art {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 20% 22%, #ffe1d8 0 1px, transparent 2px),
+    radial-gradient(circle at 73% 24%, #cda6d9 0 1px, transparent 2px),
+    radial-gradient(circle at 91% 63%, #ffe1d8 0 1px, transparent 2px),
+    radial-gradient(circle at 8% 67%, #cda6d9 0 1px, transparent 2px),
+    radial-gradient(ellipse at center, #463147 0%, transparent 70%);
+}
+
+.cinematic[data-motion="on"] .cinematic-art {
+  animation: cinematic-stars 5s ease-in-out infinite alternate;
+}
+
+@keyframes cinematic-stars {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+#chat-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+  padding: 0 0.15rem 0.5rem;
+  border-bottom: 1px solid #c3a8b4;
+}
+
+#chat-platform,
+#chat-separator,
+#chat-history .chat-divider {
+  font-size: 0.8em;
+  color: #654c62;
+}
+
+#chat-separator,
+#chat-history .chat-divider {
+  text-align: center;
+}
+
+#chat-history .chat-divider {
+  width: auto;
+  background: transparent;
+  border-radius: 0;
+  padding: 0.15rem;
+}
+
+.dialogue[data-platform="instagram"] {
+  --chat-outgoing: #e7d7ed;
+  --chat-incoming: #f2e7df;
+  background: #fff7f8;
+}
+
+.dialogue[data-platform="whatsapp"] {
+  --chat-outgoing: #d6e5d2;
+  --chat-incoming: #f9efe2;
+  background: #f2f1e5;
+}
+
+.dialogue[data-platform] #chat-history li:not(.chat-divider),
+.dialogue[data-presentation="chat"][data-platform] .dialogue-layout {
+  background: var(--chat-incoming, #e8e2db);
+}
+
+.dialogue[data-platform] #chat-history li[data-message-side="outgoing"],
+.dialogue[data-presentation="chat"][data-platform][data-message-side="outgoing"]
+  .dialogue-layout {
+  background: var(--chat-outgoing, #dce8d9);
+}
+
+#cinematic-picture {
+  margin: 0 0 0.75rem;
+  display: grid;
+  place-items: center;
+}
+
+#cinematic-picture img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: 43dvh;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.video-call {
+  position: relative;
+  width: clamp(14rem, 65vw, 28rem);
+  max-width: 100%;
+  padding: 0.7rem;
+  background: #151626;
+  color: #f7e6ee;
+  border: 1px solid #8b7093;
+  border-radius: 0.5rem;
+  text-align: left;
+}
+
+.video-call p {
+  margin: 0 0 0.45rem;
+  font-size: 0.78rem;
+}
+
+.call-status span {
+  display: inline-block;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: #c9deb8;
+}
+
+.cinematic[data-motion="on"] .call-status span {
+  animation: cinematic-stars 900ms ease-in-out infinite alternate;
+}
+
+.call-daniel {
+  min-height: clamp(5.25rem, 26dvh, 12rem);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  background: #33344f;
+  padding-block: 0.3rem;
+}
+
+.call-daniel span {
+  color: #e4cce8;
+  font-size: 0.74rem;
+}
+
+.call-silhouette {
+  width: clamp(2rem, 8dvh, 4rem);
+  aspect-ratio: 1;
+  background: #a68fae;
+  clip-path: polygon(
+    32% 6%,
+    68% 6%,
+    68% 16%,
+    76% 16%,
+    76% 47%,
+    66% 47%,
+    66% 60%,
+    85% 60%,
+    85% 74%,
+    96% 74%,
+    96% 100%,
+    4% 100%,
+    4% 74%,
+    15% 74%,
+    15% 60%,
+    34% 60%,
+    34% 47%,
+    24% 47%,
+    24% 16%,
+    32% 16%
+  );
+}
+
+.call-paulina {
+  position: absolute;
+  right: 1rem;
+  bottom: 1rem;
+  width: clamp(2.8rem, 9vw, 6rem);
+  background: #463850;
+  border: 1px solid #ab88ab;
+  text-align: center;
+  font-size: 0.65rem;
+}
+
+#cinematic-picture .call-portrait img {
+  width: 100%;
+  height: auto;
+}
+
+.cinematic[data-theme="fragment"] .cinematic-stage {
+  background: radial-gradient(ellipse at center, #744169 0%, transparent 70%);
+}
+
+.fragment-crystal {
+  display: grid;
+  place-items: center;
+  position: relative;
+  isolation: isolate;
+  width: 9rem;
+  height: clamp(4rem, 24dvh, 9rem);
+}
+
+.fragment-crystal::before {
+  content: "";
+  position: absolute;
+  inset: 23%;
+  z-index: -1;
+  background: linear-gradient(130deg, #fab1ce, #a263cd);
+  clip-path: polygon(50% 0, 88% 31%, 81% 62%, 50% 100%, 19% 62%, 12% 31%);
+}
+
+.fragment-crystal::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 14% 60%, #f9c0e7 0 1px, transparent 2px),
+    radial-gradient(circle at 27% 20%, #f3c4ff 0 2px, transparent 3px),
+    radial-gradient(circle at 76% 27%, #fff3dd 0 1px, transparent 2px),
+    radial-gradient(circle at 88% 61%, #f0c2ff 0 2px, transparent 3px);
+}
+
+#cinematic-picture .fragment-crystal img {
+  width: min(7rem, 20dvh);
+  height: auto;
+  max-height: none;
+  filter: drop-shadow(0 0 0.65rem #d68cea);
+}
+
+#cinematic-picture figcaption {
+  max-width: 42ch;
+  margin: 0.4rem auto;
+  color: #efcfe9;
+  font-size: 0.88rem;
+}
+
+.cinematic[data-motion="on"] .fragment-crystal::after {
+  animation: cinematic-stars 1100ms ease-in-out infinite alternate;
+}
+
+.cinematic[data-theme="memory"] {
+  background: #302c3c;
+  border-color: #95848c;
+}
+
+.cinematic[data-theme="ending"] .cinematic-stage {
+  background: radial-gradient(ellipse at center, #594155, transparent 72%);
+}
+
+.compact-action,
+#cinematic-pause {
+  font-size: 0.82em;
+}
+
+#phone-history {
+  margin-inline-start: 0.25rem;
+  padding: 0 0.35rem;
+  min-height: 1.4rem;
+  font-size: inherit;
+}
+
+@media (max-height: 29rem) {
+  .cinematic {
+    padding: 0.7rem;
+  }
+
+  .cinematic-stage {
+    min-height: auto;
+  }
+
+  .cinematic-stage h2 {
+    margin: 0 0 0.35rem;
+  }
+
+  .cinematic-stage p {
+    margin-block: 0.3rem;
+  }
+}

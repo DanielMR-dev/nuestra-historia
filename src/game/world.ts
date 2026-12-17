@@ -1,4 +1,5 @@
 import Phaser from "phaser";
+import { SceneAmbience } from "./ambience.ts";
 import { sceneImageKey } from "./assets.ts";
 import type { WalkAssets } from "./assets.ts";
 import type { Input } from "./input.ts";
@@ -9,7 +10,8 @@ import type { Checkpoint, Interaction, SceneDefinition } from "./story.ts";
 
 export type WorldOptions = {
   scene: SceneDefinition;
-  checkpoint: Checkpoint;
+  spawn: Checkpoint["spawn"];
+  direction: Checkpoint["spawn"]["direction"];
   progress: () => Progress;
   walk: WalkAssets;
   input: Input;
@@ -21,11 +23,15 @@ export type WorldOptions = {
   ready: (player: Player) => void;
   zoom?: number;
   fadeIn?: boolean;
+  ambience: () => { enabled: boolean; motion: boolean };
 };
 
 export class WorldScene extends Phaser.Scene {
   player?: Player;
   private options?: WorldOptions;
+  private ambience?: SceneAmbience;
+  private phoneMark?: Phaser.GameObjects.Graphics;
+  private phonePulse?: Phaser.Tweens.Tween;
   private markers = new Map<
     string,
     {
@@ -45,7 +51,7 @@ export class WorldScene extends Phaser.Scene {
     this.options = options;
     this.currentTrigger = undefined;
     this.reportAt = 0;
-    const { scene, checkpoint, walk } = options;
+    const { scene, spawn, walk } = options;
     if (scene.background) {
       this.add
         .image(0, 0, sceneImageKey(scene.background))
@@ -59,12 +65,7 @@ export class WorldScene extends Phaser.Scene {
         .setDepth(layer.depth);
     }
     this.physics.world.setBounds(0, 0, scene.width, scene.height);
-    this.player = new Player(
-      this,
-      checkpoint.spawn,
-      options.progress().player.direction,
-      walk,
-    );
+    this.player = new Player(this, spawn, options.direction, walk);
     for (const solid of scene.solids) {
       const npc = solid.style === "npc";
       const shape = this.add
@@ -86,6 +87,7 @@ export class WorldScene extends Phaser.Scene {
       for (const entry of scene.interactions) this.addMarker(entry);
     this.outline = this.add.graphics().setDepth(scene.height + 2);
     this.refresh();
+    this.refreshAmbience();
     const camera = this.cameras.main;
     camera
       .setBounds(0, 0, scene.width, scene.height)
@@ -96,6 +98,9 @@ export class WorldScene extends Phaser.Scene {
     this.events.on(Phaser.Scenes.Events.POST_UPDATE, this.syncPlayer, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.events.off(Phaser.Scenes.Events.POST_UPDATE, this.syncPlayer, this);
+      this.phoneIndicator(false);
+      this.ambience?.destroy();
+      this.ambience = undefined;
       this.options = undefined;
       this.player = undefined;
       this.outline = undefined;
@@ -111,6 +116,47 @@ export class WorldScene extends Phaser.Scene {
         : { red: 61, green: 50, blue: 43 };
       camera.fadeIn(180, color.red, color.green, color.blue);
     } else options.ready(player);
+  }
+
+  phoneIndicator(active: boolean) {
+    this.phonePulse?.remove();
+    this.phonePulse = undefined;
+    this.phoneMark?.destroy();
+    this.phoneMark = undefined;
+    const point = this.options?.scene.phone;
+    if (!active || !point) return;
+    const { x, y } = point;
+    this.phoneMark = this.add
+      .graphics()
+      .setDepth((this.options?.scene.height ?? 0) + 1)
+      .fillStyle(0x49314d, 0.95)
+      .fillRect(x - 8, y - 8, 17, 14)
+      .fillStyle(0xf8bbcc)
+      .fillRect(x - 5, y - 5, 11, 8)
+      .lineStyle(1, 0x9a526e)
+      .beginPath()
+      .moveTo(x - 5, y - 5)
+      .lineTo(x, y - 1)
+      .lineTo(x + 5, y - 5)
+      .strokePath();
+    const settings = this.options?.ambience();
+    if (settings?.enabled && settings.motion)
+      this.phonePulse = this.tweens.add({
+        targets: this.phoneMark,
+        alpha: 0.55,
+        duration: 800,
+        yoyo: true,
+        repeat: -1,
+      });
+  }
+
+  refreshAmbience() {
+    this.ambience?.destroy();
+    this.ambience = undefined;
+    const settings = this.options?.ambience();
+    const lights = this.options?.scene.environment?.lights;
+    if (settings?.enabled && lights?.length)
+      this.ambience = new SceneAmbience(this, lights, settings.motion);
   }
 
   private drawPrototypeGround(scene: SceneDefinition) {

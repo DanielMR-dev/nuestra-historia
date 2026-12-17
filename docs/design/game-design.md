@@ -6,4 +6,4 @@ En el capítulo I, el fondo cálido y oscuro del Game Shell enmarca la habitaci�
 
 En el prototipo, el patio presenta una guía provisional, un objeto recogible, un obstáculo y un fragmento de prueba. Tras recogerlo se puede entrar al anexo. El inicio, el fragmento y la entrada al anexo son momentos de guardado. La pausa permite consultar ajustes y regresar al menú.
 
-El mundo se dibuja con primitivas y el audio usa una secuencia y un tono originales generados por Web Audio. La producción de Daniel, mapas, música, escenas narrativas y arte final queda en sus fases. [Diseño narrativo](narrative-design.md) · [Roadmap](../development/roadmap.md)
+El capítulo I alterna exploración, conversaciones a ritmo del jugador y planos cinematográficos. Brasil conserva su fondo aprobado y usa luces en coordenadas del mundo. El recuerdo permite caminar en Sport. Daniel se representa mediante una silueta provisional en Colombia y en la videollamada local. Un motivo procedural de Web Audio acompaña el capítulo con perfiles para cada ambiente. El gimnasio, Colombia y el cristal son recursos provisionales. [Diseño narrativo](narrative-design.md) · [Roadmap](../development/roadmap.md)

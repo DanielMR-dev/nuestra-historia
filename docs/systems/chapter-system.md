@@ -1,18 +1,22 @@
 # Capítulos y checkpoints
 
-Cada catálogo declara capítulos con ID, título, orden, escenario, vestuario, checkpoint inicial, objetivos, diálogos, fragmentos, eventos, condiciones y capítulo siguiente opcional. `production.json` abre el capítulo I y `prototype.json` conserva el patio y el anexo. Los dos catálogos usan los mismos tipos y motor narrativo.
+Cada catálogo declara capítulos con ID, título, escenario inicial, vestuario, objetivos, diálogos, fragmentos, eventos y condiciones. El capítulo puede declarar cinemáticas de inicio y resumen, checkpoints inicial y final y un capítulo siguiente. El patio y el anexo se mantienen en el catálogo del prototipo.
 
-Un escenario declara dimensiones lógicas, sólidos e interactuables. Puede declarar un fondo con ruta pública y dimensiones, además de capas opcionales con coordenadas y profundidad. La configuración ambiental permite seleccionar el color de cámara y la música. En la habitación, la noche forma parte del fondo, la música queda apagada y el celular usa un sonido breve de la aplicación. La geometría del borrador se trasladó al catálogo. El modo de depuración muestra los cuerpos invisibles y los radios de interacción.
+La escena declara dimensiones lógicas, fondo, capas, sólidos, interactuables y ambiente. Los datos de luces, teléfono, objetivos del HUD y rutas condicionadas se evalúan sobre el progreso. Las interacciones se seleccionan por distancia y desempate de ID. Los puntos de restauración y las visitas temporales usan coordenadas seguras separadas del arte.
 
-Un interactuable lleva ID, radio, orientación y condiciones opcionales, y una acción. Se selecciona por distancia y desempate de ID. Los triggers se activan al entrar en su radio.
+| Checkpoint                   | Momento de confirmación                           |
+| ---------------------------- | ------------------------------------------------- |
+| `chapter-01-bedroom-start`   | Habitación inicial cargada tras la introducción.  |
+| `chapter-01-first-message`   | Primera conversación y objetivo de lectura.       |
+| `chapter-01-boxing-memory`   | Regreso del recuerdo con vestuario previo.        |
+| `chapter-01-mutual-interest` | Conversación iniciada por Paulina.                |
+| `chapter-01-colombia`        | Fin de los planos nocturnos y regreso a Brasil.   |
+| `chapter-01-video-call`      | Propuesta y llamada simulada completadas.         |
+| `chapter-01-connection`      | Ceremonia completada y Conexión en el inventario. |
+| `chapter-01-completed`       | Reflexión final y finalización del capítulo I.    |
 
-Un checkpoint asocia un ID estable con capítulo, escenario, coordenadas de los pies, dirección, condiciones, vestuario opcional y acciones de entrada. El vestuario manual se captura en el siguiente checkpoint. La posición y orientación de restauración provienen de la definición del checkpoint.
+Una cinemática declara pasos y acciones finales. Estas acciones se confirman cuando termina la secuencia. La omisión visual mantiene las acciones necesarias. Cancelar o recargar conserva el checkpoint anterior en disco. La entrada con Sport y la salida del gimnasio son temporales. La habitación de Brasil se restaura antes de guardar ese recuerdo. El vestuario manual se captura en el siguiente checkpoint, y la posición de recarga proviene de su definición.
 
-| Checkpoint de producción   | Cuándo se guarda                     | Aparición                |
-| -------------------------- | ------------------------------------ | ------------------------ |
-| `chapter-01-bedroom-start` | Después de preparar la habitación    | (320, 290), hacia abajo  |
-| `chapter-01-connection`    | Al cerrar el chat y obtener Conexión | (526, 224), hacia arriba |
+Los títulos en `plannedChapters` pueden aparecer en el cierre. Los destinos jugables requieren una definición de capítulo, una escena y un checkpoint de entrada seguros. Para incorporar el capítulo II, trasladar su ID de `plannedChapters` a los capítulos jugables, condicionarlo a `completed-chapter` del capítulo I y ofrecer el avance desde el resumen con `advance-chapter`. Las partidas en `chapter-01-completed` abrirán ese resumen y conservarán el inventario y los hitos previos.
 
-Al conceder `connection`, sus acciones registran el evento `first-conversation-read` y el objetivo `read-first-conversation` antes de escribir el checkpoint. Los tres hitos son condiciones de restauración de ese checkpoint. Los fragmentos, eventos, objetos y objetivos son idempotentes.
-
-El prototipo conserva sus puntos `prototype-start`, `prototype-fragment` y `prototype-annex`, incluidos sus objetivos y cinemática de prueba. [Guardado local](save-system.md) · [Diálogos](dialogue-system.md)
+El catálogo valida referencias, condiciones y ciclos en diálogos, capítulos y efectos encadenados de fragmentos. El prototipo conserva `prototype-start`, `prototype-fragment` y `prototype-annex`. [Guardado local](save-system.md) · [Diálogos](dialogue-system.md)

@@ -8,7 +8,7 @@
       "sceneId": "brazil-bedroom",
       "outfitId": "home-denim",
       "initialCheckpointId": "chapter-01-bedroom-start",
-      "objectives": ["read-first-conversation"],
+      "objectives": ["read-first-conversation", "write-to-daniel"],
       "dialogues": [
         "chapter-01-look-window",
         "chapter-01-look-desk",
@@ -17,10 +17,37 @@
         "chapter-01-phone-notification",
         "chapter-01-chat-incoming",
         "chapter-01-chat-outgoing",
-        "chapter-01-phone-read"
+        "chapter-01-phone-read",
+        "chapter-01-look-bed",
+        "chapter-01-look-computer",
+        "chapter-01-look-wardrobe",
+        "chapter-01-chat-boxing",
+        "chapter-01-chat-surprise",
+        "chapter-01-chat-recall",
+        "chapter-01-chat-first-end",
+        "chapter-01-chat-mutual-1",
+        "chapter-01-chat-mutual-2",
+        "chapter-01-chat-mutual-3",
+        "chapter-01-chat-mutual-4",
+        "chapter-01-chat-mutual-5",
+        "chapter-01-call-proposal",
+        "chapter-01-call-reply"
       ],
       "fragments": ["connection"],
-      "events": ["first-conversation-read"]
+      "events": [
+        "first-conversation-read",
+        "connection-ceremony-completed",
+        "boxing-memory-completed",
+        "mutual-interest-established",
+        "colombia-sequence-completed",
+        "video-call-proposed",
+        "video-call-sequence-completed",
+        "chapter-01-completed"
+      ],
+      "nextChapterId": "chapter-02",
+      "introId": "chapter-01-intro",
+      "completionCheckpointId": "chapter-01-completed",
+      "completionSummaryId": "chapter-01-summary"
     }
   ],
   "scenes": [
@@ -36,7 +63,70 @@
       },
       "environment": {
         "backgroundColor": "#252332",
-        "music": "off"
+        "music": "off",
+        "lights": [
+          {
+            "kind": "glow",
+            "x": 249,
+            "y": 48,
+            "width": 142,
+            "height": 55,
+            "color": "#91c6e3",
+            "alpha": 0.19,
+            "period": 4100
+          },
+          {
+            "kind": "star",
+            "x": 268,
+            "y": 59,
+            "width": 2,
+            "height": 2,
+            "color": "#e9e9fa",
+            "alpha": 0.8,
+            "period": 1800
+          },
+          {
+            "kind": "star",
+            "x": 362,
+            "y": 62,
+            "width": 2,
+            "height": 2,
+            "color": "#f7e9f8",
+            "alpha": 0.7,
+            "period": 2400
+          },
+          {
+            "kind": "star",
+            "x": 341,
+            "y": 52,
+            "width": 1,
+            "height": 1,
+            "color": "#fcf4da",
+            "alpha": 0.65,
+            "period": 3100
+          },
+          {
+            "kind": "glow",
+            "x": 184,
+            "y": 108,
+            "width": 46,
+            "height": 47,
+            "color": "#ffcd82",
+            "alpha": 0.24,
+            "period": 3700
+          },
+          {
+            "kind": "glow",
+            "x": 444,
+            "y": 111,
+            "width": 40,
+            "height": 32,
+            "color": "#a0e2f2",
+            "alpha": 0.25,
+            "period": 2900
+          }
+        ],
+        "audioProfile": "brazil-bedroom-night"
       },
       "solids": [
         {
@@ -167,7 +257,125 @@
             "kind": "dialogue",
             "id": "chapter-01-phone-notification",
             "repeatId": "chapter-01-phone-read"
-          }
+          },
+          "routes": [
+            {
+              "conditions": [
+                {
+                  "kind": "event",
+                  "id": "first-conversation-read"
+                },
+                {
+                  "kind": "event",
+                  "id": "boxing-memory-completed"
+                },
+                {
+                  "kind": "event",
+                  "id": "mutual-interest-established",
+                  "absent": true
+                }
+              ],
+              "action": {
+                "kind": "dialogue",
+                "id": "chapter-01-chat-mutual-1"
+              },
+              "label": "Celular · Escribir a Daniel"
+            },
+            {
+              "conditions": [
+                {
+                  "kind": "event",
+                  "id": "first-conversation-read"
+                },
+                {
+                  "kind": "event",
+                  "id": "boxing-memory-completed"
+                },
+                {
+                  "kind": "event",
+                  "id": "mutual-interest-established"
+                },
+                {
+                  "kind": "event",
+                  "id": "colombia-sequence-completed",
+                  "absent": true
+                }
+              ],
+              "action": {
+                "kind": "cinematic",
+                "id": "chapter-01-colombia-sequence"
+              },
+              "label": "Celular · Al otro lado de la pantalla"
+            },
+            {
+              "conditions": [
+                {
+                  "kind": "event",
+                  "id": "first-conversation-read"
+                },
+                {
+                  "kind": "event",
+                  "id": "boxing-memory-completed"
+                },
+                {
+                  "kind": "event",
+                  "id": "mutual-interest-established"
+                },
+                {
+                  "kind": "event",
+                  "id": "colombia-sequence-completed"
+                },
+                {
+                  "kind": "event",
+                  "id": "video-call-sequence-completed",
+                  "absent": true
+                }
+              ],
+              "action": {
+                "kind": "dialogue",
+                "id": "chapter-01-call-proposal"
+              },
+              "label": "Celular · Proponer videollamada"
+            },
+            {
+              "conditions": [
+                {
+                  "kind": "event",
+                  "id": "first-conversation-read"
+                },
+                {
+                  "kind": "event",
+                  "id": "boxing-memory-completed"
+                },
+                {
+                  "kind": "event",
+                  "id": "mutual-interest-established"
+                },
+                {
+                  "kind": "event",
+                  "id": "colombia-sequence-completed"
+                },
+                {
+                  "kind": "event",
+                  "id": "video-call-proposed"
+                },
+                {
+                  "kind": "event",
+                  "id": "video-call-sequence-completed"
+                },
+                {
+                  "kind": "event",
+                  "id": "connection-ceremony-completed",
+                  "absent": true
+                }
+              ],
+              "action": {
+                "kind": "cinematic",
+                "id": "chapter-01-connection-ceremony"
+              },
+              "label": "Celular · Recordar la conexión"
+            }
+          ]
         },
         {
           "id": "chapter-01-bookcase",
@@ -179,7 +387,27 @@
           "action": {
             "kind": "dialogue",
             "id": "chapter-01-look-bookcase"
-          }
+          },
+          "routes": [
+            {
+              "conditions": [
+                {
+                  "kind": "event",
+                  "id": "first-conversation-read"
+                },
+                {
+                  "kind": "event",
+                  "id": "boxing-memory-completed",
+                  "absent": true
+                }
+              ],
+              "action": {
+                "kind": "cinematic",
+                "id": "chapter-01-boxing"
+              },
+              "label": "Biblioteca · Recuerdo de boxeo"
+            }
+          ]
         },
         {
           "id": "chapter-01-exit",
@@ -191,9 +419,361 @@
           "action": {
             "kind": "dialogue",
             "id": "chapter-01-look-exit"
+          },
+          "routes": [
+            {
+              "conditions": [
+                {
+                  "kind": "event",
+                  "id": "first-conversation-read"
+                },
+                {
+                  "kind": "event",
+                  "id": "boxing-memory-completed"
+                },
+                {
+                  "kind": "event",
+                  "id": "mutual-interest-established"
+                },
+                {
+                  "kind": "event",
+                  "id": "colombia-sequence-completed"
+                },
+                {
+                  "kind": "event",
+                  "id": "video-call-proposed"
+                },
+                {
+                  "kind": "event",
+                  "id": "video-call-sequence-completed"
+                },
+                {
+                  "kind": "event",
+                  "id": "connection-ceremony-completed"
+                },
+                {
+                  "kind": "fragment",
+                  "id": "connection"
+                },
+                {
+                  "kind": "event",
+                  "id": "chapter-01-completed",
+                  "absent": true
+                }
+              ],
+              "action": {
+                "kind": "cinematic",
+                "id": "chapter-01-ending"
+              },
+              "label": "Salida · Las ganas de encontrarnos"
+            }
+          ]
+        },
+        {
+          "id": "chapter-01-bed",
+          "kind": "memory",
+          "label": "Cama",
+          "x": 188,
+          "y": 270,
+          "radius": 16,
+          "action": {
+            "kind": "dialogue",
+            "id": "chapter-01-look-bed"
+          }
+        },
+        {
+          "id": "chapter-01-computer",
+          "kind": "memory",
+          "label": "Computador",
+          "x": 402,
+          "y": 250,
+          "radius": 15,
+          "action": {
+            "kind": "dialogue",
+            "id": "chapter-01-look-computer"
+          }
+        },
+        {
+          "id": "chapter-01-wardrobe",
+          "kind": "memory",
+          "label": "Armario",
+          "x": 577,
+          "y": 194,
+          "radius": 17,
+          "action": {
+            "kind": "dialogue",
+            "id": "chapter-01-look-wardrobe"
           }
         }
+      ],
+      "phone": {
+        "interactionId": "chapter-01-phone",
+        "notificationId": "chapter-01-phone-notification",
+        "delay": 4000,
+        "x": 511,
+        "y": 140,
+        "historyId": "chapter-01-phone-read"
+      },
+      "hints": [
+        {
+          "conditions": [
+            {
+              "kind": "event",
+              "id": "first-conversation-read"
+            },
+            {
+              "kind": "event",
+              "id": "boxing-memory-completed",
+              "absent": true
+            }
+          ],
+          "text": "Revisa la biblioteca para recordar dónde se cruzaron sus caminos."
+        },
+        {
+          "conditions": [
+            {
+              "kind": "event",
+              "id": "first-conversation-read"
+            },
+            {
+              "kind": "event",
+              "id": "boxing-memory-completed"
+            },
+            {
+              "kind": "event",
+              "id": "mutual-interest-established",
+              "absent": true
+            }
+          ],
+          "text": "Escríbele a Daniel desde el celular."
+        },
+        {
+          "conditions": [
+            {
+              "kind": "event",
+              "id": "first-conversation-read"
+            },
+            {
+              "kind": "event",
+              "id": "boxing-memory-completed"
+            },
+            {
+              "kind": "event",
+              "id": "mutual-interest-established"
+            },
+            {
+              "kind": "event",
+              "id": "colombia-sequence-completed",
+              "absent": true
+            }
+          ],
+          "text": "Abre el celular para ver el otro lado de la conversación."
+        },
+        {
+          "conditions": [
+            {
+              "kind": "event",
+              "id": "first-conversation-read"
+            },
+            {
+              "kind": "event",
+              "id": "boxing-memory-completed"
+            },
+            {
+              "kind": "event",
+              "id": "mutual-interest-established"
+            },
+            {
+              "kind": "event",
+              "id": "colombia-sequence-completed"
+            },
+            {
+              "kind": "event",
+              "id": "video-call-sequence-completed",
+              "absent": true
+            }
+          ],
+          "text": "Abre el celular para proponer una videollamada."
+        },
+        {
+          "conditions": [
+            {
+              "kind": "event",
+              "id": "first-conversation-read"
+            },
+            {
+              "kind": "event",
+              "id": "boxing-memory-completed"
+            },
+            {
+              "kind": "event",
+              "id": "mutual-interest-established"
+            },
+            {
+              "kind": "event",
+              "id": "colombia-sequence-completed"
+            },
+            {
+              "kind": "event",
+              "id": "video-call-proposed"
+            },
+            {
+              "kind": "event",
+              "id": "video-call-sequence-completed"
+            },
+            {
+              "kind": "event",
+              "id": "connection-ceremony-completed",
+              "absent": true
+            }
+          ],
+          "text": "Vuelve al celular para recordar la conexión."
+        },
+        {
+          "conditions": [
+            {
+              "kind": "event",
+              "id": "first-conversation-read"
+            },
+            {
+              "kind": "event",
+              "id": "boxing-memory-completed"
+            },
+            {
+              "kind": "event",
+              "id": "mutual-interest-established"
+            },
+            {
+              "kind": "event",
+              "id": "colombia-sequence-completed"
+            },
+            {
+              "kind": "event",
+              "id": "video-call-proposed"
+            },
+            {
+              "kind": "event",
+              "id": "video-call-sequence-completed"
+            },
+            {
+              "kind": "event",
+              "id": "connection-ceremony-completed"
+            },
+            {
+              "kind": "fragment",
+              "id": "connection"
+            },
+            {
+              "kind": "event",
+              "id": "chapter-01-completed",
+              "absent": true
+            }
+          ],
+          "text": "Acércate a la salida para cerrar este capítulo."
+        }
       ]
+    },
+    {
+      "id": "boxing-gym",
+      "title": "Gimnasio de boxeo · Recuerdo provisional",
+      "width": 640,
+      "height": 384,
+      "background": {
+        "path": "assets/environments/chapter-01/boxing-gym/background.webp",
+        "width": 640,
+        "height": 384
+      },
+      "environment": {
+        "backgroundColor": "#282632",
+        "music": "off",
+        "audioProfile": "boxing-memory"
+      },
+      "solids": [
+        {
+          "x": 0,
+          "y": 0,
+          "width": 640,
+          "height": 126
+        },
+        {
+          "x": 0,
+          "y": 125,
+          "width": 24,
+          "height": 259
+        },
+        {
+          "x": 616,
+          "y": 125,
+          "width": 24,
+          "height": 259
+        },
+        {
+          "x": 24,
+          "y": 363,
+          "width": 592,
+          "height": 21
+        },
+        {
+          "x": 64,
+          "y": 126,
+          "width": 323,
+          "height": 169
+        },
+        {
+          "x": 446,
+          "y": 143,
+          "width": 29,
+          "height": 57
+        },
+        {
+          "x": 524,
+          "y": 143,
+          "width": 29,
+          "height": 57
+        },
+        {
+          "x": 481,
+          "y": 241,
+          "width": 111,
+          "height": 27
+        }
+      ],
+      "interactions": [
+        {
+          "id": "boxing-exit",
+          "kind": "door",
+          "label": "Volver a la habitación",
+          "x": 522,
+          "y": 327,
+          "radius": 33,
+          "action": {
+            "kind": "end-visit",
+            "id": "chapter-01-boxing"
+          }
+        }
+      ],
+      "hints": [
+        {
+          "conditions": [],
+          "text": "Explora el gimnasio. El tapete del lado derecho marca el regreso."
+        }
+      ]
+    },
+    {
+      "id": "colombia-bedroom",
+      "title": "Habitación de Daniel · Colombia",
+      "width": 640,
+      "height": 384,
+      "background": {
+        "path": "assets/environments/chapter-01/colombia-bedroom/background.webp",
+        "width": 640,
+        "height": 384
+      },
+      "solids": [],
+      "interactions": [],
+      "environment": {
+        "audioProfile": "colombia-bedroom-night"
+      }
     }
   ],
   "checkpoints": [
@@ -206,6 +786,26 @@
         "y": 290,
         "direction": "down"
       }
+    },
+    {
+      "id": "chapter-01-first-message",
+      "sceneId": "brazil-bedroom",
+      "chapterId": "chapter-01",
+      "spawn": {
+        "x": 526,
+        "y": 224,
+        "direction": "up"
+      },
+      "conditions": [
+        {
+          "kind": "event",
+          "id": "first-conversation-read"
+        },
+        {
+          "kind": "objective",
+          "id": "read-first-conversation"
+        }
+      ]
     },
     {
       "id": "chapter-01-connection",
@@ -222,12 +822,200 @@
           "id": "first-conversation-read"
         },
         {
-          "kind": "objective",
-          "id": "read-first-conversation"
+          "kind": "event",
+          "id": "boxing-memory-completed"
+        },
+        {
+          "kind": "event",
+          "id": "mutual-interest-established"
+        },
+        {
+          "kind": "event",
+          "id": "colombia-sequence-completed"
+        },
+        {
+          "kind": "event",
+          "id": "video-call-proposed"
+        },
+        {
+          "kind": "event",
+          "id": "video-call-sequence-completed"
+        },
+        {
+          "kind": "event",
+          "id": "connection-ceremony-completed"
         },
         {
           "kind": "fragment",
           "id": "connection"
+        },
+        {
+          "kind": "objective",
+          "id": "read-first-conversation"
+        }
+      ]
+    },
+    {
+      "id": "chapter-01-boxing-memory",
+      "sceneId": "brazil-bedroom",
+      "chapterId": "chapter-01",
+      "spawn": {
+        "x": 156,
+        "y": 330,
+        "direction": "left"
+      },
+      "conditions": [
+        {
+          "kind": "event",
+          "id": "first-conversation-read"
+        },
+        {
+          "kind": "event",
+          "id": "boxing-memory-completed"
+        }
+      ]
+    },
+    {
+      "id": "chapter-01-mutual-interest",
+      "sceneId": "brazil-bedroom",
+      "chapterId": "chapter-01",
+      "spawn": {
+        "x": 526,
+        "y": 224,
+        "direction": "up"
+      },
+      "conditions": [
+        {
+          "kind": "event",
+          "id": "first-conversation-read"
+        },
+        {
+          "kind": "event",
+          "id": "boxing-memory-completed"
+        },
+        {
+          "kind": "event",
+          "id": "mutual-interest-established"
+        },
+        {
+          "kind": "objective",
+          "id": "write-to-daniel"
+        }
+      ]
+    },
+    {
+      "id": "chapter-01-colombia",
+      "sceneId": "brazil-bedroom",
+      "chapterId": "chapter-01",
+      "spawn": {
+        "x": 526,
+        "y": 224,
+        "direction": "up"
+      },
+      "conditions": [
+        {
+          "kind": "event",
+          "id": "first-conversation-read"
+        },
+        {
+          "kind": "event",
+          "id": "boxing-memory-completed"
+        },
+        {
+          "kind": "event",
+          "id": "mutual-interest-established"
+        },
+        {
+          "kind": "event",
+          "id": "colombia-sequence-completed"
+        }
+      ]
+    },
+    {
+      "id": "chapter-01-video-call",
+      "sceneId": "brazil-bedroom",
+      "chapterId": "chapter-01",
+      "spawn": {
+        "x": 526,
+        "y": 224,
+        "direction": "up"
+      },
+      "conditions": [
+        {
+          "kind": "event",
+          "id": "first-conversation-read"
+        },
+        {
+          "kind": "event",
+          "id": "boxing-memory-completed"
+        },
+        {
+          "kind": "event",
+          "id": "mutual-interest-established"
+        },
+        {
+          "kind": "event",
+          "id": "colombia-sequence-completed"
+        },
+        {
+          "kind": "event",
+          "id": "video-call-proposed"
+        },
+        {
+          "kind": "event",
+          "id": "video-call-sequence-completed"
+        }
+      ]
+    },
+    {
+      "id": "chapter-01-completed",
+      "sceneId": "brazil-bedroom",
+      "chapterId": "chapter-01",
+      "spawn": {
+        "x": 524,
+        "y": 346,
+        "direction": "down"
+      },
+      "conditions": [
+        {
+          "kind": "event",
+          "id": "first-conversation-read"
+        },
+        {
+          "kind": "event",
+          "id": "boxing-memory-completed"
+        },
+        {
+          "kind": "event",
+          "id": "mutual-interest-established"
+        },
+        {
+          "kind": "event",
+          "id": "colombia-sequence-completed"
+        },
+        {
+          "kind": "event",
+          "id": "video-call-proposed"
+        },
+        {
+          "kind": "event",
+          "id": "video-call-sequence-completed"
+        },
+        {
+          "kind": "event",
+          "id": "connection-ceremony-completed"
+        },
+        {
+          "kind": "fragment",
+          "id": "connection"
+        },
+        {
+          "kind": "event",
+          "id": "chapter-01-completed"
+        },
+        {
+          "kind": "completed-chapter",
+          "id": "chapter-01"
         }
       ]
     }
@@ -286,48 +1074,157 @@
       ]
     },
     {
+      "id": "chapter-01-phone-read",
+      "speaker": "phone",
+      "name": "Historial del celular",
+      "text": "Ya leíste este mensaje.",
+      "speed": 23,
+      "provisional": true,
+      "choices": [
+        {
+          "id": "review-first",
+          "label": "Primer intercambio",
+          "nextId": "chapter-01-chat-incoming",
+          "readOnly": true
+        },
+        {
+          "id": "review-mutual",
+          "label": "Tiempo después",
+          "nextId": "chapter-01-chat-mutual-1",
+          "readOnly": true,
+          "conditions": [
+            {
+              "kind": "event",
+              "id": "mutual-interest-established"
+            }
+          ]
+        },
+        {
+          "id": "review-call",
+          "label": "La propuesta de videollamada",
+          "nextId": "chapter-01-call-proposal",
+          "readOnly": true,
+          "conditions": [
+            {
+              "kind": "event",
+              "id": "video-call-sequence-completed"
+            }
+          ]
+        },
+        {
+          "id": "close-history",
+          "label": "Cerrar historial",
+          "readOnly": true
+        }
+      ]
+    },
+    {
+      "id": "chapter-01-look-bed",
+      "speaker": "paulina",
+      "name": "Paulina",
+      "text": "La cama ya está lista para esta noche.",
+      "speed": 23,
+      "provisional": true,
+      "expression": "neutral"
+    },
+    {
+      "id": "chapter-01-look-computer",
+      "speaker": "paulina",
+      "name": "Paulina",
+      "text": "La pantalla ilumina un rincón del escritorio.",
+      "speed": 23,
+      "provisional": true,
+      "expression": "neutral"
+    },
+    {
+      "id": "chapter-01-look-wardrobe",
+      "speaker": "paulina",
+      "name": "Paulina",
+      "text": "Dejé la ropa de casa a mano.",
+      "speed": 23,
+      "provisional": true,
+      "expression": "neutral"
+    },
+    {
       "id": "chapter-01-chat-incoming",
       "speaker": "daniel",
       "name": "Daniel",
-      "text": "[Mensaje pendiente de redacción.]",
+      "text": "Hola, Pau. ¿Cómo estás?",
       "speed": 23,
-      "provisional": true,
       "presentation": "chat",
+      "platform": "instagram",
+      "editorialSource": "recreation",
+      "provisional": true,
       "messageSide": "incoming",
+      "separator": "Primer intercambio",
       "nextId": "chapter-01-chat-outgoing"
     },
     {
       "id": "chapter-01-chat-outgoing",
       "speaker": "paulina",
       "name": "Paulina",
-      "text": "[Respuesta pendiente de redacción.]",
+      "text": "Holaa, muy bien. ¿Y tú?",
       "speed": 23,
-      "provisional": true,
       "presentation": "chat",
+      "platform": "instagram",
+      "editorialSource": "recreation",
+      "provisional": true,
       "messageSide": "outgoing",
-      "expression": "curious",
-      "actions": [
-        {
-          "kind": "fragment",
-          "id": "connection"
-        }
-      ]
+      "expression": "neutral",
+      "nextId": "chapter-01-chat-boxing"
     },
     {
-      "id": "chapter-01-phone-read",
-      "speaker": "phone",
-      "name": "Celular",
-      "text": "Ya leíste este mensaje.",
+      "id": "chapter-01-chat-boxing",
+      "speaker": "daniel",
+      "name": "Daniel",
+      "text": "Creo que nos habíamos visto antes, cuando entrenábamos boxeo.",
       "speed": 23,
-      "provisional": true
-    }
-  ],
-  "fragments": [
+      "presentation": "chat",
+      "platform": "instagram",
+      "editorialSource": "recreation",
+      "provisional": true,
+      "messageSide": "incoming",
+      "nextId": "chapter-01-chat-surprise"
+    },
     {
-      "id": "connection",
-      "name": "Conexión",
-      "description": "El recuerdo del primer intercambio de mensajes.",
-      "chapterId": "chapter-01",
+      "id": "chapter-01-chat-surprise",
+      "speaker": "paulina",
+      "name": "Paulina",
+      "text": "¿En serio? Jajaja.",
+      "speed": 23,
+      "presentation": "chat",
+      "platform": "instagram",
+      "editorialSource": "recreation",
+      "provisional": true,
+      "messageSide": "outgoing",
+      "expression": "curious",
+      "nextId": "chapter-01-chat-recall"
+    },
+    {
+      "id": "chapter-01-chat-recall",
+      "speaker": "daniel",
+      "name": "Daniel",
+      "text": "Sí, pero nunca habíamos tenido la oportunidad de hablar.",
+      "speed": 23,
+      "presentation": "chat",
+      "platform": "instagram",
+      "editorialSource": "recreation",
+      "provisional": true,
+      "messageSide": "incoming",
+      "nextId": "chapter-01-chat-first-end"
+    },
+    {
+      "id": "chapter-01-chat-first-end",
+      "speaker": "paulina",
+      "name": "Paulina",
+      "text": "Bueno, ahora sí estamos hablando.",
+      "speed": 23,
+      "presentation": "chat",
+      "platform": "instagram",
+      "editorialSource": "recreation",
+      "provisional": true,
+      "messageSide": "outgoing",
+      "expression": "happy",
       "actions": [
         {
           "kind": "event",
@@ -339,10 +1236,409 @@
         },
         {
           "kind": "checkpoint",
-          "id": "chapter-01-connection"
+          "id": "chapter-01-first-message"
         }
       ]
+    },
+    {
+      "id": "chapter-01-chat-mutual-1",
+      "speaker": "paulina",
+      "name": "Paulina",
+      "text": "Holaaa, ¿qué estás haciendo?",
+      "speed": 23,
+      "presentation": "chat",
+      "platform": "whatsapp",
+      "editorialSource": "recreation",
+      "provisional": true,
+      "messageSide": "outgoing",
+      "expression": "happy",
+      "separator": "Tiempo después…",
+      "conditions": [
+        {
+          "kind": "event",
+          "id": "first-conversation-read"
+        },
+        {
+          "kind": "event",
+          "id": "boxing-memory-completed"
+        }
+      ],
+      "nextId": "chapter-01-chat-mutual-2",
+      "audioProfile": "mutual-interest"
+    },
+    {
+      "id": "chapter-01-chat-mutual-2",
+      "speaker": "daniel",
+      "name": "Daniel",
+      "text": "Hola, Pau. ¿Cómo va todo por allá?",
+      "speed": 23,
+      "presentation": "chat",
+      "platform": "whatsapp",
+      "editorialSource": "recreation",
+      "provisional": true,
+      "messageSide": "incoming",
+      "nextId": "chapter-01-chat-mutual-3",
+      "audioProfile": "mutual-interest"
+    },
+    {
+      "id": "chapter-01-chat-mutual-3",
+      "speaker": "paulina",
+      "name": "Paulina",
+      "text": "Bien, quería hablar contigo.",
+      "speed": 23,
+      "presentation": "chat",
+      "platform": "whatsapp",
+      "editorialSource": "recreation",
+      "provisional": true,
+      "messageSide": "outgoing",
+      "expression": "curious",
+      "nextId": "chapter-01-chat-mutual-4",
+      "audioProfile": "mutual-interest"
+    },
+    {
+      "id": "chapter-01-chat-mutual-4",
+      "speaker": "paulina",
+      "name": "Paulina",
+      "text": "Me gusta mucho hablar contigo, ¿sabías?",
+      "speed": 23,
+      "presentation": "chat",
+      "platform": "whatsapp",
+      "editorialSource": "recreation",
+      "provisional": true,
+      "messageSide": "outgoing",
+      "expression": "thoughtful",
+      "nextId": "chapter-01-chat-mutual-5",
+      "audioProfile": "mutual-interest"
+    },
+    {
+      "id": "chapter-01-chat-mutual-5",
+      "speaker": "daniel",
+      "name": "Daniel",
+      "text": "A mí también me gusta hablar contigo.",
+      "speed": 23,
+      "presentation": "chat",
+      "platform": "whatsapp",
+      "editorialSource": "recreation",
+      "provisional": true,
+      "messageSide": "incoming",
+      "actions": [
+        {
+          "kind": "event",
+          "id": "mutual-interest-established"
+        },
+        {
+          "kind": "objective",
+          "id": "write-to-daniel"
+        },
+        {
+          "kind": "checkpoint",
+          "id": "chapter-01-mutual-interest"
+        }
+      ],
+      "audioProfile": "mutual-interest"
+    },
+    {
+      "id": "chapter-01-call-proposal",
+      "speaker": "paulina",
+      "name": "Paulina",
+      "text": "Deberíamos hacer una videollamada.",
+      "speed": 23,
+      "presentation": "chat",
+      "platform": "whatsapp",
+      "editorialSource": "recreation",
+      "provisional": true,
+      "messageSide": "outgoing",
+      "expression": "thoughtful",
+      "nextId": "chapter-01-call-reply",
+      "conditions": [
+        {
+          "kind": "event",
+          "id": "first-conversation-read"
+        },
+        {
+          "kind": "event",
+          "id": "boxing-memory-completed"
+        },
+        {
+          "kind": "event",
+          "id": "mutual-interest-established"
+        },
+        {
+          "kind": "event",
+          "id": "colombia-sequence-completed"
+        }
+      ]
+    },
+    {
+      "id": "chapter-01-call-reply",
+      "speaker": "daniel",
+      "name": "Daniel",
+      "text": "Me encantaría verte.",
+      "speed": 23,
+      "presentation": "chat",
+      "platform": "whatsapp",
+      "editorialSource": "recreation",
+      "provisional": true,
+      "messageSide": "incoming",
+      "cinematicId": "chapter-01-call"
     }
   ],
-  "cinematics": []
+  "fragments": [
+    {
+      "id": "connection",
+      "name": "Conexión",
+      "description": "El recuerdo de dos personas que, aun estando en países diferentes, comenzaron a acercarse mediante palabras, interés y ganas de conocerse.",
+      "chapterId": "chapter-01",
+      "actions": [],
+      "conditions": [
+        {
+          "kind": "event",
+          "id": "first-conversation-read"
+        },
+        {
+          "kind": "event",
+          "id": "boxing-memory-completed"
+        },
+        {
+          "kind": "event",
+          "id": "mutual-interest-established"
+        },
+        {
+          "kind": "event",
+          "id": "colombia-sequence-completed"
+        },
+        {
+          "kind": "event",
+          "id": "video-call-proposed"
+        },
+        {
+          "kind": "event",
+          "id": "video-call-sequence-completed"
+        }
+      ],
+      "artwork": {
+        "path": "assets/items/fragments/connection.webp",
+        "width": 48,
+        "height": 48
+      }
+    }
+  ],
+  "cinematics": [
+    {
+      "id": "chapter-01-intro",
+      "allowSkip": true,
+      "steps": [
+        {
+          "kind": "text",
+          "title": "NUESTRA HISTORIA"
+        },
+        {
+          "kind": "text",
+          "title": "CAPÍTULO I",
+          "text": "Brasil · Colombia"
+        },
+        {
+          "kind": "text",
+          "title": "Dos países, una conexión",
+          "text": "Dos personas. Dos países. Una historia que todavía no sabía que estaba comenzando.",
+          "label": "Entrar a la habitación"
+        }
+      ],
+      "audioProfile": "chapter-01-intro"
+    },
+    {
+      "id": "chapter-01-boxing",
+      "steps": [
+        {
+          "kind": "text",
+          "theme": "memory",
+          "title": "Antes de conocernos",
+          "text": "Nuestros caminos ya se habían cruzado, mucho antes de que decidiéramos conocernos.",
+          "label": "Entrar al recuerdo"
+        },
+        {
+          "kind": "visit",
+          "sceneId": "boxing-gym",
+          "spawn": {
+            "x": 413,
+            "y": 274,
+            "direction": "up"
+          },
+          "outfitId": "sport",
+          "exitInteractionId": "boxing-exit"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "event",
+          "id": "boxing-memory-completed"
+        },
+        {
+          "kind": "checkpoint",
+          "id": "chapter-01-boxing-memory"
+        }
+      ],
+      "audioProfile": "boxing-memory"
+    },
+    {
+      "id": "chapter-01-colombia-sequence",
+      "steps": [
+        {
+          "kind": "text",
+          "title": "Al otro lado de la pantalla",
+          "text": "En Brasil, Paulina seguía la conversación desde su habitación.",
+          "sceneId": "brazil-bedroom",
+          "label": "Ver Colombia"
+        },
+        {
+          "kind": "text",
+          "title": "Habitación de Daniel · Colombia",
+          "text": "Daniel leía los mensajes desde Colombia. Habitación y silueta provisionales.",
+          "sceneId": "colombia-bedroom",
+          "label": "Volver a Brasil"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "event",
+          "id": "colombia-sequence-completed"
+        },
+        {
+          "kind": "checkpoint",
+          "id": "chapter-01-colombia"
+        }
+      ]
+    },
+    {
+      "id": "chapter-01-call",
+      "steps": [
+        {
+          "kind": "call",
+          "title": "Videollamada",
+          "text": "Representación simbólica de la conexión.",
+          "expression": "happy",
+          "label": "Terminar videollamada"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "event",
+          "id": "video-call-proposed"
+        },
+        {
+          "kind": "event",
+          "id": "video-call-sequence-completed"
+        },
+        {
+          "kind": "checkpoint",
+          "id": "chapter-01-video-call"
+        }
+      ],
+      "audioProfile": "video-call"
+    },
+    {
+      "id": "chapter-01-connection-ceremony",
+      "steps": [
+        {
+          "kind": "fragment",
+          "fragmentId": "connection",
+          "title": "Conexión",
+          "text": "A veces, una conexión comienza mucho antes de que podamos estar cerca.",
+          "label": "Guardar recuerdo"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "fragment",
+          "id": "connection"
+        },
+        {
+          "kind": "event",
+          "id": "connection-ceremony-completed"
+        },
+        {
+          "kind": "checkpoint",
+          "id": "chapter-01-connection"
+        }
+      ],
+      "audioProfile": "connection-fragment"
+    },
+    {
+      "id": "chapter-01-ending",
+      "steps": [
+        {
+          "kind": "text",
+          "theme": "ending",
+          "title": "Las ganas de encontrarnos",
+          "text": "Todo comenzó con un mensaje. Y después de tantas conversaciones, llegaría el momento de encontrarnos.",
+          "label": "Completar capítulo"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "event",
+          "id": "chapter-01-completed"
+        },
+        {
+          "kind": "complete-chapter",
+          "id": "chapter-01"
+        },
+        {
+          "kind": "checkpoint",
+          "id": "chapter-01-completed"
+        }
+      ],
+      "audioProfile": "chapter-01-ending"
+    },
+    {
+      "id": "chapter-01-summary",
+      "steps": [
+        {
+          "kind": "text",
+          "theme": "ending",
+          "title": "CAPÍTULO I COMPLETADO",
+          "text": "Fragmento obtenido: Conexión",
+          "label": "Continuar"
+        },
+        {
+          "kind": "text",
+          "theme": "ending",
+          "title": "CAPÍTULO II",
+          "text": "Ahora sí, frente a frente",
+          "label": "Menú principal"
+        }
+      ],
+      "audioProfile": "chapter-01-ending"
+    }
+  ],
+  "plannedChapters": [
+    {
+      "id": "chapter-02",
+      "title": "CAPÍTULO II — Ahora sí, frente a frente."
+    },
+    {
+      "id": "chapter-03",
+      "title": "CAPÍTULO III — Pequeños grandes momentos."
+    },
+    {
+      "id": "chapter-04",
+      "title": "CAPÍTULO IV — El miedo a sentir."
+    },
+    {
+      "id": "chapter-05",
+      "title": "CAPÍTULO V — Un lugar seguro."
+    },
+    {
+      "id": "chapter-06",
+      "title": "CAPÍTULO VI — Una tarde que no quería terminar."
+    },
+    {
+      "id": "chapter-07",
+      "title": "CAPÍTULO VII — La distancia no es el final."
+    },
+    {
+      "id": "chapter-final",
+      "title": "CAPÍTULO FINAL — Nuestro siguiente capítulo."
+    }
+  ]
 }

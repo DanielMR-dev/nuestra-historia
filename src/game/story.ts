@@ -1,10 +1,18 @@
 import prototype from "./prototype.json" with { type: "json" };
 import production from "./production.json" with { type: "json" };
+import type { AudioProfileId } from "./audio-profiles.ts";
 import type { Direction, Expression, Outfit } from "./catalog.ts";
 
 export type Condition = {
   kind:
-    "fragment" | "event" | "objective" | "item" | "flag" | "chapter" | "choice";
+    | "fragment"
+    | "event"
+    | "objective"
+    | "item"
+    | "flag"
+    | "chapter"
+    | "completed-chapter"
+    | "choice";
   id: string;
   value?: string;
   absent?: boolean;
@@ -23,7 +31,8 @@ export type Action = {
     | "checkpoint"
     | "transition"
     | "dialogue"
-    | "cinematic";
+    | "cinematic"
+    | "end-visit";
   id: string;
   repeatId?: string;
 };
@@ -44,6 +53,7 @@ export type Interaction = Point & {
   facing?: boolean;
   conditions?: Condition[];
   action: Action;
+  routes?: { conditions: Condition[]; action: Action; label?: string }[];
 };
 export type Chapter = {
   id: string;
@@ -52,6 +62,9 @@ export type Chapter = {
   sceneId: string;
   outfitId: Outfit;
   initialCheckpointId: string;
+  completionCheckpointId?: string;
+  completionSummaryId?: string;
+  introId?: string;
   objectives: string[];
   dialogues: string[];
   fragments: string[];
@@ -60,14 +73,34 @@ export type Chapter = {
   nextChapterId?: string;
 };
 export type SceneImage = { path: string; width: number; height: number };
+export type AmbientLight = Point & {
+  kind: "glow" | "star";
+  width: number;
+  height: number;
+  color: string;
+  alpha: number;
+  period: number;
+};
 export type SceneDefinition = {
   id: string;
   title: string;
   width: number;
   height: number;
   background?: SceneImage;
+  phone?: Point & {
+    interactionId: string;
+    notificationId: string;
+    historyId?: string;
+    delay: number;
+  };
   layers?: (SceneImage & Point & { depth: number })[];
-  environment?: { backgroundColor?: string; music?: "prototype" | "off" };
+  environment?: {
+    backgroundColor?: string;
+    music?: "prototype" | "off";
+    audioProfile?: AudioProfileId;
+    lights?: AmbientLight[];
+  };
+  hints?: { conditions: Condition[]; text: string }[];
   solids: Solid[];
   interactions: Interaction[];
 };
@@ -87,6 +120,12 @@ export type Dialogue = {
   text: string;
   presentation?: "notification" | "chat";
   messageSide?: "incoming" | "outgoing";
+  platform?: "instagram" | "whatsapp";
+  editorialSource?:
+    "recreation" | "authorized-original" | "placeholder" | "cinematic";
+  separator?: string;
+  cinematicId?: string;
+  audioProfile?: AudioProfileId;
   provisional?: boolean;
   expression?: Expression;
   outfitId?: Outfit;
@@ -98,6 +137,7 @@ export type Dialogue = {
     id: string;
     label: string;
     nextId?: string;
+    readOnly?: boolean;
     conditions?: Condition[];
   }[];
 };
@@ -106,11 +146,37 @@ export type Fragment = {
   name: string;
   description: string;
   chapterId: string;
+  artwork?: SceneImage;
+  conditions?: Condition[];
   actions: Action[];
 };
-export type Cinematic = { id: string; dialogueId: string; actions?: Action[] };
+export type CinematicCard = {
+  title: string;
+  text?: string;
+  label?: string;
+  theme?: "night" | "memory" | "ending";
+} & (
+  | { kind: "text"; sceneId?: string }
+  | { kind: "call"; expression: Expression }
+  | { kind: "fragment"; fragmentId: string }
+);
+export type VisitStep = {
+  kind: "visit";
+  sceneId: string;
+  spawn: Checkpoint["spawn"];
+  outfitId: Outfit;
+  exitInteractionId: string;
+};
+export type CinematicStep = CinematicCard | VisitStep;
+export type Cinematic = {
+  id: string;
+  actions?: Action[];
+  audioProfile?: AudioProfileId;
+} & ({ dialogueId: string } | { steps: CinematicStep[]; allowSkip?: boolean });
+export type CinematicSequence = Extract<Cinematic, { steps: CinematicStep[] }>;
 export type StorySource = {
   initialChapterId: string;
+  plannedChapters?: Pick<Chapter, "id" | "title">[];
   chapters: Chapter[];
   scenes: SceneDefinition[];
   checkpoints: Checkpoint[];
@@ -125,9 +191,10 @@ function index<T extends { id: string }>(items: T[]) {
   return result;
 }
 
-function createStory(data: StorySource) {
+export function createStory(data: StorySource) {
   const story = {
     chapters: index(data.chapters),
+    plannedChapters: index(data.plannedChapters ?? []),
     scenes: index(data.scenes),
     checkpoints: index(data.checkpoints),
     fragments: index(data.fragments),
@@ -176,7 +243,17 @@ function validateStory(story: StoryCatalog) {
   const scenes = Array.from(story.scenes.values());
   index(scenes.flatMap((scene) => scene.interactions));
   for (const scene of scenes) {
-    const { background } = scene;
+    const { background, phone } = scene;
+    if (
+      phone &&
+      (!scene.interactions.some((entry) => entry.id === phone.interactionId) ||
+        (phone.historyId && !story.dialogues.has(phone.historyId)) ||
+        story.dialogues.get(phone.notificationId)?.presentation !==
+          "notification" ||
+        !Number.isFinite(phone.delay) ||
+        phone.delay < 0)
+    )
+      throw new Error(`Notificación inválida: ${scene.id}`);
     if (
       background &&
       (background.width !== scene.width || background.height !== scene.height)
@@ -185,16 +262,32 @@ function validateStory(story: StoryCatalog) {
         `El fondo debe coincidir con las dimensiones de la escena: ${scene.id}`,
       );
   }
+  for (const id of story.plannedChapters.keys()) {
+    if (story.chapters.has(id)) throw new Error(`Capítulo duplicado: ${id}`);
+  }
   for (const chapter of story.chapters.values()) {
     if (
       !story.scenes.has(chapter.sceneId) ||
+      (chapter.introId &&
+        !("steps" in (story.cinematics.get(chapter.introId) ?? {}))) ||
       story.checkpoints.get(chapter.initialCheckpointId)?.chapterId !==
         chapter.id ||
+      story.checkpoints.get(chapter.initialCheckpointId)?.sceneId !==
+        chapter.sceneId ||
+      (chapter.completionSummaryId &&
+        !(
+          "steps" in (story.cinematics.get(chapter.completionSummaryId) ?? {})
+        )) ||
+      (chapter.completionCheckpointId &&
+        story.checkpoints.get(chapter.completionCheckpointId)?.chapterId !==
+          chapter.id) ||
       chapter.fragments.some(
         (id) => story.fragments.get(id)?.chapterId !== chapter.id,
       ) ||
       chapter.dialogues.some((id) => !story.dialogues.has(id)) ||
-      (chapter.nextChapterId && !story.chapters.has(chapter.nextChapterId))
+      (chapter.nextChapterId &&
+        !story.chapters.has(chapter.nextChapterId) &&
+        !story.plannedChapters.has(chapter.nextChapterId))
     )
       throw new Error(`Capítulo inválido: ${chapter.id}`);
   }
@@ -220,10 +313,14 @@ function validateStory(story: StoryCatalog) {
     transition: story.checkpoints,
     dialogue: story.dialogues,
     cinematic: story.cinematics,
+    "end-visit": story.cinematics,
   };
   const actions = [
     ...scenes.flatMap((scene) =>
-      scene.interactions.map((entry) => entry.action),
+      scene.interactions.flatMap((entry) => [
+        entry.action,
+        ...(entry.routes ?? []).map((route) => route.action),
+      ]),
     ),
     ...Array.from(story.fragments.values()).flatMap((entry) => entry.actions),
     ...Array.from(story.dialogues.values()).flatMap(
@@ -247,18 +344,127 @@ function validateStory(story: StoryCatalog) {
     if (action.repeatId && !story.dialogues.has(action.repeatId))
       throw new Error(`Diálogo inválido: ${action.repeatId}`);
   }
+  const conditions = [
+    ...Array.from(story.fragments.values()).flatMap(
+      (fragment) => fragment.conditions ?? [],
+    ),
+    ...Array.from(story.chapters.values()).flatMap(
+      (entry) => entry.conditions ?? [],
+    ),
+    ...Array.from(story.checkpoints.values()).flatMap(
+      (entry) => entry.conditions ?? [],
+    ),
+    ...scenes.flatMap((scene) => [
+      ...(scene.hints ?? []).flatMap((hint) => hint.conditions),
+      ...scene.interactions.flatMap((entry) => [
+        ...(entry.conditions ?? []),
+        ...(entry.routes ?? []).flatMap((route) => route.conditions),
+      ]),
+    ]),
+    ...Array.from(story.dialogues.values()).flatMap((entry) => [
+      ...(entry.conditions ?? []),
+      ...(entry.choices ?? []).flatMap((choice) => choice.conditions ?? []),
+    ]),
+  ];
+  const conditionTargets = {
+    item: story.items,
+    event: story.events,
+    objective: story.objectives,
+    fragment: story.fragments,
+    chapter: story.chapters,
+    "completed-chapter": story.chapters,
+  };
+  for (const condition of conditions) {
+    if (condition.kind === "flag") continue;
+    if (condition.kind === "choice") {
+      const choices = story.dialogues.get(condition.id)?.choices;
+      if (
+        choices?.some(
+          (choice) =>
+            condition.value === undefined || choice.id === condition.value,
+        )
+      )
+        continue;
+    } else if (conditionTargets[condition.kind]?.has(condition.id)) continue;
+    throw new Error(`Condición narrativa inválida: ${condition.id}`);
+  }
+  const dialogueNext = (dialogue: Dialogue) => [
+    dialogue.nextId,
+    ...(dialogue.choices ?? []).map((choice) => choice.nextId),
+  ];
   for (const dialogue of story.dialogues.values()) {
-    const nextIds = [
-      dialogue.nextId,
-      ...(dialogue.choices ?? []).map((choice) => choice.nextId),
-    ];
+    index(dialogue.choices ?? []);
+    if (
+      dialogue.cinematicId &&
+      (!("steps" in (story.cinematics.get(dialogue.cinematicId) ?? {})) ||
+        dialogue.nextId ||
+        dialogue.choices?.length)
+    )
+      throw new Error(`Cierre de diálogo inválido: ${dialogue.id}`);
+    const nextIds = dialogueNext(dialogue);
     if (nextIds.some((id) => id && !story.dialogues.has(id)))
       throw new Error(`Destino de diálogo inválido: ${dialogue.id}`);
   }
+  validateAcyclic(story.dialogues, dialogueNext);
+  validateAcyclic(story.chapters, (chapter) => [chapter.nextChapterId]);
+  validateAcyclic(story.fragments, (fragment) =>
+    fragment.actions
+      .filter((action) => action.kind === "fragment")
+      .map((action) => action.id),
+  );
   for (const cinematic of story.cinematics.values()) {
-    if (!story.dialogues.has(cinematic.dialogueId))
+    if (
+      "steps" in cinematic
+        ? !cinematic.steps.length
+        : !story.dialogues.has(cinematic.dialogueId)
+    )
       throw new Error(`Cinemática inválida: ${cinematic.id}`);
+    if ("steps" in cinematic)
+      for (const step of cinematic.steps) {
+        if (
+          step.kind === "text" &&
+          step.sceneId &&
+          !story.scenes.get(step.sceneId)?.background
+        )
+          throw new Error(`Imagen cinematográfica inválida: ${cinematic.id}`);
+        if (step.kind === "fragment" && !story.fragments.has(step.fragmentId))
+          throw new Error(
+            `Fragmento cinematográfico inválido: ${cinematic.id}`,
+          );
+        if (step.kind !== "visit") continue;
+        const scene = story.scenes.get(step.sceneId);
+        const exit = scene?.interactions.find(
+          (entry) => entry.id === step.exitInteractionId,
+        );
+        if (
+          !scene ||
+          !safeSpawn(scene, step.spawn) ||
+          !exit ||
+          !safeSpawn(scene, exit) ||
+          exit.action.kind !== "end-visit" ||
+          exit.action.id !== cinematic.id
+        )
+          throw new Error(`Visita inválida: ${cinematic.id}`);
+      }
   }
+}
+
+function validateAcyclic<T>(
+  nodes: ReadonlyMap<string, T>,
+  next: (node: T) => (string | undefined)[],
+) {
+  const visited = new Set<string>();
+  const active = new Set<string>();
+  const visit = (id: string) => {
+    if (active.has(id)) throw new Error(`Ciclo narrativo: ${id}`);
+    const node = nodes.get(id);
+    if (!node || visited.has(id)) return;
+    active.add(id);
+    for (const target of next(node)) if (target) visit(target);
+    active.delete(id);
+    visited.add(id);
+  };
+  for (const id of nodes.keys()) visit(id);
 }
 
 // JSON imports widen string literals. The catalog checks the reference graph at startup.

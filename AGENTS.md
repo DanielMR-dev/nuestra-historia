@@ -32,3 +32,6 @@
 - Declarar fondos, capas, colisiones e interacciones en el catálogo del escenario. Mantener la geometría separada de las imágenes. Usar los bocetos de art-source como referencia para adaptar la geometría al contrato de ejecución.
 - Conservar las claves originales del prototipo y usar la ranura narrativa para producción. Validar cada guardado contra su catálogo, compartir preferencias y confirmar los reinicios en la ranura seleccionada.
 - Marcar el texto narrativo provisional en la interfaz. Verificar que cada nuevo checkpoint se pueda restaurar y que los fragmentos se concedan una sola vez.
+
+- En Chapter I: Narrative & Atmosphere, probar la lectura de guardados de v0.2.0 y v0.2.1 con Conexión mediante fixtures sintéticos. Conservar el respaldo hasta el siguiente guardado válido y conceder el fragmento una sola vez, incluso al presentar la ceremonia en una partida antigua.
+- Documentar por incremento la verificación, los recursos provisionales y las decisiones. Verificar los cambios antes de confirmar cada responsabilidad con Conventional Commits. Registrar el hash después de crear el commit.

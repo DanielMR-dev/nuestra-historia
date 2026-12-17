@@ -105,3 +105,40 @@ it("decodifica el fondo de producción a sus dimensiones lógicas", async () => 
   const { info } = await decoder.raw().toBuffer({ resolveWithObject: true });
   expect(info).toMatchObject({ width: 640, height: 384 });
 });
+
+it.each(["boxing-gym", "colombia-bedroom"])(
+  "conserva el fondo provisional de %s sin pérdida en el build",
+  async (id) => {
+    const background = productionStory.scenes.get(id)?.background;
+    if (!background) throw new Error(`Falta el fondo de ${id}`);
+    const { path, width, height } = background;
+    const image = sharp(`public/${path}`, { failOn: "warning" });
+    expect(await image.metadata()).toMatchObject({
+      format: "webp",
+      width,
+      height,
+    });
+    const source = sharp(
+      `art-source/environments/chapter-01/${id}/background-master.png`,
+    );
+    expect(
+      (await image.raw().toBuffer()).equals(await source.raw().toBuffer()),
+    ).toBe(true);
+  },
+);
+
+it("conserva el cristal provisional en WebP sin pérdida con alfa", async () => {
+  const artwork = productionStory.fragments.get("connection")?.artwork;
+  if (!artwork) throw new Error("Falta el cristal");
+  const image = sharp(`public/${artwork.path}`);
+  expect(await image.metadata()).toMatchObject({
+    format: "webp",
+    width: 48,
+    height: 48,
+    hasAlpha: true,
+  });
+  const source = sharp("art-source/items/fragments/connection-master.png");
+  expect(
+    (await image.raw().toBuffer()).equals(await source.raw().toBuffer()),
+  ).toBe(true);
+});

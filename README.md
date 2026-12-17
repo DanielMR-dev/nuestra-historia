@@ -1,6 +1,6 @@
 # Nuestra Historia
 
-Videojuego narrativo 2D. **Immersive Viewport Update v0.2.1** amplía la presentación del **Capítulo I — Dos países, una conexión** en la habitación de Paulina en Brasil, durante la noche.
+Videojuego narrativo 2D. **v0.3.0 — Chapter I: Narrative & Atmosphere** recorre el comienzo de la relación entre Daniel y Paulina en **CAPÍTULO I — Dos países, una conexión.**
 
 ## Ejecutar en WSL
 
@@ -19,7 +19,7 @@ El escenario conserva su proporción y aprovecha el espacio que dejan el HUD y l
 
 **Pantalla completa** amplía el contenedor del juego junto con el HUD, los mandos y los diálogos. El botón aparece si el navegador admite la Fullscreen API para elementos. **F11** activa el modo de pantalla completa del navegador en escritorios compatibles. La sugerencia inicial se puede cerrar o esperar a que desaparezca. El juego recuerda que ya se mostró mediante una preferencia de interfaz independiente de la partida. En móvil la sugerencia menciona la orientación horizontal y el juego admite ambas orientaciones. La disponibilidad de la API depende del navegador y del dispositivo.
 
-Elige **Nueva partida** para entrar en la habitación. Acércate al celular, interactúa y elige **Abrir mensaje**. Termina la conversación provisional para obtener el fragmento **Conexión**. Al recargar, **Continuar** recupera el último checkpoint, el vestuario y los hitos guardados.
+Elige **Nueva partida** para ver u omitir la introducción. Explora la habitación, revisa el celular y sigue las indicaciones del HUD. Los chats son recreaciones identificadas en la interfaz. Conexión se obtiene después de la videollamada simulada. **Continuar** vuelve al último checkpoint y abre el resumen si el capítulo ya terminó. El capítulo II se anticipa en el cierre. [Diseño del capítulo I](docs/design/chapters/chapter-01.md)
 
 El menú **Prototipo técnico** conserva el patio y el anexo para pruebas. Si ya jugaste v0.1.0 en el mismo origen web, selecciona **Prototipo técnico** y luego **Continuar**. Puedes volver al menú principal para jugar el capítulo en su propia ranura. Cada opción de nueva partida confirma antes de reemplazar su propio progreso. Las preferencias se comparten. [Guardado](docs/systems/save-system.md)
 
@@ -45,7 +45,7 @@ Para preparar Chromium en WSL ejecuta `npx playwright install --with-deps chromi
 
 Phaser 3, TypeScript estricto y Vite sirven una aplicación estática. Arcade Physics usa unidades lógicas. LocalStorage guarda checkpoints versionados, una copia de respaldo y las preferencias. La aplicación funciona en memoria cuando el almacenamiento está bloqueado. [Arquitectura](docs/architecture/architecture.md) · [Guardado](docs/systems/save-system.md)
 
-`public/assets` contiene el fondo de la habitación, las seis hojas de producción, los 30 retratos y sus 12 manifiestos. Las fuentes y versiones alternativas están en `art-source`. Todos los vestuarios usan celdas lógicas de 64 × 64 y retratos lógicos de 96 × 96. Las resoluciones físicas se leen de los manifiestos. Conserva las imágenes aprobadas y consulta el contrato antes de incorporar recursos. [Especificación gráfica](docs/design/sprite-specification.md)
+`public/assets` contiene el fondo aprobado de Brasil, las seis hojas de producción, los 30 retratos, sus 12 manifiestos y tres recursos provisionales para el gimnasio, Colombia y Conexión. [Inventario del capítulo](docs/design/chapters/chapter-01-asset-checklist.md) Las fuentes y versiones alternativas están en `art-source`. Todos los vestuarios usan celdas lógicas de 64 × 64 y retratos lógicos de 96 × 96. Las resoluciones físicas se leen de los manifiestos. Conserva las imágenes aprobadas y consulta el contrato antes de incorporar recursos. [Especificación gráfica](docs/design/sprite-specification.md)
 
 ## Publicación estática en Render
 
@@ -53,4 +53,4 @@ Crea un **Static Site** en Render a partir del repositorio y selecciona la rama 
 
 ## Seguimiento
 
-[Progreso](docs/development/progress.md) · [Roadmap](docs/development/roadmap.md) · [Backlog](docs/development/technical-backlog.md) · [Diseño](docs/design/game-design.md)
+[Registro por incremento](docs/development/chapter-01-development-log.md) · [Progreso](docs/development/progress.md) · [Roadmap](docs/development/roadmap.md) · [Backlog](docs/development/technical-backlog.md) · [Diseño](docs/design/game-design.md)
