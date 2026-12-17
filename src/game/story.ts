@@ -52,6 +52,7 @@ export type Chapter = {
   sceneId: string;
   outfitId: Outfit;
   initialCheckpointId: string;
+  completionCheckpointId?: string;
   objectives: string[];
   dialogues: string[];
   fragments: string[];
@@ -111,6 +112,7 @@ export type Fragment = {
 export type Cinematic = { id: string; dialogueId: string; actions?: Action[] };
 export type StorySource = {
   initialChapterId: string;
+  plannedChapters?: Pick<Chapter, "id" | "title">[];
   chapters: Chapter[];
   scenes: SceneDefinition[];
   checkpoints: Checkpoint[];
@@ -125,9 +127,10 @@ function index<T extends { id: string }>(items: T[]) {
   return result;
 }
 
-function createStory(data: StorySource) {
+export function createStory(data: StorySource) {
   const story = {
     chapters: index(data.chapters),
+    plannedChapters: index(data.plannedChapters ?? []),
     scenes: index(data.scenes),
     checkpoints: index(data.checkpoints),
     fragments: index(data.fragments),
@@ -185,16 +188,26 @@ function validateStory(story: StoryCatalog) {
         `El fondo debe coincidir con las dimensiones de la escena: ${scene.id}`,
       );
   }
+  for (const id of story.plannedChapters.keys()) {
+    if (story.chapters.has(id)) throw new Error(`Capítulo duplicado: ${id}`);
+  }
   for (const chapter of story.chapters.values()) {
     if (
       !story.scenes.has(chapter.sceneId) ||
       story.checkpoints.get(chapter.initialCheckpointId)?.chapterId !==
         chapter.id ||
+      story.checkpoints.get(chapter.initialCheckpointId)?.sceneId !==
+        chapter.sceneId ||
+      (chapter.completionCheckpointId &&
+        story.checkpoints.get(chapter.completionCheckpointId)?.chapterId !==
+          chapter.id) ||
       chapter.fragments.some(
         (id) => story.fragments.get(id)?.chapterId !== chapter.id,
       ) ||
       chapter.dialogues.some((id) => !story.dialogues.has(id)) ||
-      (chapter.nextChapterId && !story.chapters.has(chapter.nextChapterId))
+      (chapter.nextChapterId &&
+        !story.chapters.has(chapter.nextChapterId) &&
+        !story.plannedChapters.has(chapter.nextChapterId))
     )
       throw new Error(`Capítulo inválido: ${chapter.id}`);
   }
@@ -247,18 +260,81 @@ function validateStory(story: StoryCatalog) {
     if (action.repeatId && !story.dialogues.has(action.repeatId))
       throw new Error(`Diálogo inválido: ${action.repeatId}`);
   }
+  const conditions = [
+    ...Array.from(story.chapters.values()).flatMap(
+      (entry) => entry.conditions ?? [],
+    ),
+    ...Array.from(story.checkpoints.values()).flatMap(
+      (entry) => entry.conditions ?? [],
+    ),
+    ...scenes.flatMap((scene) =>
+      scene.interactions.flatMap((entry) => entry.conditions ?? []),
+    ),
+    ...Array.from(story.dialogues.values()).flatMap((entry) => [
+      ...(entry.conditions ?? []),
+      ...(entry.choices ?? []).flatMap((choice) => choice.conditions ?? []),
+    ]),
+  ];
+  const conditionTargets = {
+    item: story.items,
+    event: story.events,
+    objective: story.objectives,
+    fragment: story.fragments,
+    chapter: story.chapters,
+  };
+  for (const condition of conditions) {
+    if (condition.kind === "flag") continue;
+    if (condition.kind === "choice") {
+      const choices = story.dialogues.get(condition.id)?.choices;
+      if (
+        choices?.some(
+          (choice) =>
+            condition.value === undefined || choice.id === condition.value,
+        )
+      )
+        continue;
+    } else if (conditionTargets[condition.kind]?.has(condition.id)) continue;
+    throw new Error(`Condición narrativa inválida: ${condition.id}`);
+  }
+  const dialogueNext = (dialogue: Dialogue) => [
+    dialogue.nextId,
+    ...(dialogue.choices ?? []).map((choice) => choice.nextId),
+  ];
   for (const dialogue of story.dialogues.values()) {
-    const nextIds = [
-      dialogue.nextId,
-      ...(dialogue.choices ?? []).map((choice) => choice.nextId),
-    ];
+    index(dialogue.choices ?? []);
+    const nextIds = dialogueNext(dialogue);
     if (nextIds.some((id) => id && !story.dialogues.has(id)))
       throw new Error(`Destino de diálogo inválido: ${dialogue.id}`);
   }
+  validateAcyclic(story.dialogues, dialogueNext);
+  validateAcyclic(story.chapters, (chapter) => [chapter.nextChapterId]);
+  validateAcyclic(story.fragments, (fragment) =>
+    fragment.actions
+      .filter((action) => action.kind === "fragment")
+      .map((action) => action.id),
+  );
   for (const cinematic of story.cinematics.values()) {
     if (!story.dialogues.has(cinematic.dialogueId))
       throw new Error(`Cinemática inválida: ${cinematic.id}`);
   }
+}
+
+function validateAcyclic<T>(
+  nodes: ReadonlyMap<string, T>,
+  next: (node: T) => (string | undefined)[],
+) {
+  const visited = new Set<string>();
+  const active = new Set<string>();
+  const visit = (id: string) => {
+    if (active.has(id)) throw new Error(`Ciclo narrativo: ${id}`);
+    const node = nodes.get(id);
+    if (!node || visited.has(id)) return;
+    active.add(id);
+    for (const target of next(node)) if (target) visit(target);
+    active.delete(id);
+    visited.add(id);
+  };
+  for (const id of nodes.keys()) visit(id);
 }
 
 // JSON imports widen string literals. The catalog checks the reference graph at startup.

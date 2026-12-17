@@ -20,7 +20,8 @@
         "chapter-01-phone-read"
       ],
       "fragments": ["connection"],
-      "events": ["first-conversation-read"]
+      "events": ["first-conversation-read"],
+      "nextChapterId": "chapter-02"
     }
   ],
   "scenes": [
@@ -344,5 +345,35 @@
       ]
     }
   ],
-  "cinematics": []
+  "cinematics": [],
+  "plannedChapters": [
+    {
+      "id": "chapter-02",
+      "title": "CAPÍTULO II — Ahora sí, frente a frente."
+    },
+    {
+      "id": "chapter-03",
+      "title": "CAPÍTULO III — Pequeños grandes momentos."
+    },
+    {
+      "id": "chapter-04",
+      "title": "CAPÍTULO IV — El miedo a sentir."
+    },
+    {
+      "id": "chapter-05",
+      "title": "CAPÍTULO V — Un lugar seguro."
+    },
+    {
+      "id": "chapter-06",
+      "title": "CAPÍTULO VI — Una tarde que no quería terminar."
+    },
+    {
+      "id": "chapter-07",
+      "title": "CAPÍTULO VII — La distancia no es el final."
+    },
+    {
+      "id": "chapter-final",
+      "title": "CAPÍTULO FINAL — Nuestro siguiente capítulo."
+    }
+  ]
 }

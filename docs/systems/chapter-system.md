@@ -16,3 +16,5 @@ Un checkpoint asocia un ID estable con capítulo, escenario, coordenadas de los 
 Al conceder `connection`, sus acciones registran el evento `first-conversation-read` y el objetivo `read-first-conversation` antes de escribir el checkpoint. Los tres hitos son condiciones de restauración de ese checkpoint. Los fragmentos, eventos, objetos y objetivos son idempotentes.
 
 El prototipo conserva sus puntos `prototype-start`, `prototype-fragment` y `prototype-annex`, incluidos sus objetivos y cinemática de prueba. [Guardado local](save-system.md) · [Diálogos](dialogue-system.md)
+
+Los títulos en `plannedChapters` pueden aparecer en el cierre. Para habilitar un destino, trasladar su ID a un capítulo jugable con escena y checkpoint inicial válidos. El catálogo valida los destinos de acciones, las condiciones y los ciclos en diálogos, capítulos y efectos encadenados de fragmentos.
