@@ -159,7 +159,7 @@ export class GameApp {
     this.assets = new AssetManager(this.game, import.meta.env.BASE_URL);
     this.input = new Input(
       root,
-      () => this.running,
+      () => this.running || this.cinematic.active,
       (action) => this.onInput(action),
     );
     this.fullscreen = new FullscreenControls(
@@ -426,6 +426,14 @@ export class GameApp {
     this.setLoading(true);
     this.scheduleViewport();
     try {
+      const introId = this.catalog.chapters.get(progress.chapterId)?.introId;
+      const intro =
+        replace && introId ? this.catalog.cinematics.get(introId) : undefined;
+      if (intro && "steps" in intro) {
+        this.setLoading(false);
+        await this.cinematic.play(intro);
+        this.setLoading(true);
+      }
       await this.loadWorld(progress);
       this.running = true;
       if (replace) await this.persist(progress, true);

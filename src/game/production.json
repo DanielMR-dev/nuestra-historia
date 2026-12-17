@@ -21,7 +21,8 @@
       ],
       "fragments": ["connection"],
       "events": ["first-conversation-read"],
-      "nextChapterId": "chapter-02"
+      "nextChapterId": "chapter-02",
+      "introId": "chapter-01-intro"
     }
   ],
   "scenes": [
@@ -365,7 +366,29 @@
       ]
     }
   ],
-  "cinematics": [],
+  "cinematics": [
+    {
+      "id": "chapter-01-intro",
+      "allowSkip": true,
+      "steps": [
+        {
+          "kind": "text",
+          "title": "NUESTRA HISTORIA"
+        },
+        {
+          "kind": "text",
+          "title": "CAPÍTULO I",
+          "text": "Brasil · Colombia"
+        },
+        {
+          "kind": "text",
+          "title": "Dos países, una conexión",
+          "text": "Dos personas. Dos países. Una historia que todavía no sabía que estaba comenzando.",
+          "label": "Entrar a la habitación"
+        }
+      ]
+    }
+  ],
   "plannedChapters": [
     {
       "id": "chapter-02",

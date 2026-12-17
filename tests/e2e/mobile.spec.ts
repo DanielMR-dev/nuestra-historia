@@ -15,6 +15,7 @@ test("adapta el HUD, el lienzo y los mandos a teléfonos y tabletas en ambas ori
   await expect(hint).toContainText("puedes jugar en horizontal");
   await expect(hint).not.toContainText("F11");
   await page.getByRole("button", { name: "Nueva partida", exact: true }).tap();
+  await page.getByRole("button", { name: "Omitir introducción" }).tap();
   await expect(hint).toBeHidden();
   await expect(
     page.getByRole("button", { name: "Pantalla completa" }),
@@ -149,6 +150,7 @@ test("abre la notificación y el chat del celular usando solo controles táctile
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await page.getByRole("button", { name: "Nueva partida", exact: true }).tap();
+  await page.getByRole("button", { name: "Omitir introducción" }).tap();
   await expect(
     page.getByText("Recuerdo guardado.", { exact: true }),
   ).toBeVisible();

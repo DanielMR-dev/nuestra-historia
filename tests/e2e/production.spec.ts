@@ -23,6 +23,7 @@ test("produce un juego estático en una subruta y excluye herramientas de depura
   await page
     .getByRole("button", { name: "Nueva partida", exact: true })
     .click();
+  await page.getByRole("button", { name: "Omitir introducción" }).click();
   const room = await background;
   expect(new URL(room.url()).pathname).toBe(
     "/prototipo/assets/environments/chapter-01/brazil-bedroom/background.webp",
@@ -86,6 +87,7 @@ test("permite reintentar el escenario cuando falla el fondo sin crear antes un g
     exact: true,
   });
   await newGame.click();
+  await page.getByRole("button", { name: "Omitir introducción" }).click();
   await expect(page.locator("#notice")).toContainText(
     "No se pudo cargar el escenario",
   );
@@ -95,10 +97,45 @@ test("permite reintentar el escenario cuando falla el fondo sin crear antes un g
   await expect(page.locator("#play")).toBeHidden();
   await page.unroute(url);
   await newGame.click();
+  await page.getByRole("button", { name: "Omitir introducción" }).click();
   await expect(page.locator("#area")).toHaveText(
     "Habitación de Paulina · Brasil",
   );
   await expect(
     page.getByText("Recuerdo guardado.", { exact: true }),
   ).toBeVisible();
+});
+
+test("presenta la introducción con teclado y guarda al entrar a la habitación", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("./");
+  await page
+    .getByRole("button", { name: "Nueva partida", exact: true })
+    .click();
+  const sequence = page.locator("#cinematic");
+  await expect(sequence).toHaveAttribute("data-motion", "off");
+  await expect(
+    sequence.getByRole("heading", { name: "NUESTRA HISTORIA" }),
+  ).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect(
+    sequence.getByRole("heading", { name: "CAPÍTULO I" }),
+  ).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect(
+    sequence.getByRole("heading", { name: "Dos países, una conexión" }),
+  ).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#area")).toHaveText(
+    "Habitación de Paulina · Brasil",
+  );
+  await expect(page.locator("#notice")).toContainText("Recuerdo guardado");
+  await page.reload();
+  await page.getByRole("button", { name: "Continuar", exact: true }).click();
+  await expect(page.locator("#area")).toHaveText(
+    "Habitación de Paulina · Brasil",
+  );
+  await expect(sequence).toBeHidden();
 });

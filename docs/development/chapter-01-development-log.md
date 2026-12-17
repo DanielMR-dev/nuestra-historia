@@ -17,3 +17,7 @@ El build de referencia informa del tamaño del bundle de Phaser. Playwright requ
 ## Cinemáticas
 
 2026-12-17 · Tested · Controlador de secuencias, diálogo del Game Shell y catálogo. Pruebas de avance, omisión y cancelación con `npm run check`. Siguiente incremento, introducción.
+
+## Introducción
+
+2026-12-17 · Tested · Catálogo, Game Shell y arranque. La introducción se puede avanzar u omitir y el punto inicial se guarda después de cargar Brasil. Verificación estática, unitaria y Playwright en producción. Siguiente incremento, ambientación.

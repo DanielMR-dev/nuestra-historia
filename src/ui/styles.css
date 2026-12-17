@@ -567,3 +567,29 @@ dialog button.secondary {
     opacity: 0;
   }
 }
+
+.cinematic-art {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 20% 22%, #ffe1d8 0 1px, transparent 2px),
+    radial-gradient(circle at 73% 24%, #cda6d9 0 1px, transparent 2px),
+    radial-gradient(circle at 91% 63%, #ffe1d8 0 1px, transparent 2px),
+    radial-gradient(circle at 8% 67%, #cda6d9 0 1px, transparent 2px),
+    radial-gradient(ellipse at center, #463147 0%, transparent 70%);
+}
+
+.cinematic[data-motion="on"] .cinematic-art {
+  animation: cinematic-stars 5s ease-in-out infinite alternate;
+}
+
+@keyframes cinematic-stars {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}

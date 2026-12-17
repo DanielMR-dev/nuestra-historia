@@ -53,6 +53,7 @@ export type Chapter = {
   outfitId: Outfit;
   initialCheckpointId: string;
   completionCheckpointId?: string;
+  introId?: string;
   objectives: string[];
   dialogues: string[];
   fragments: string[];
@@ -204,6 +205,8 @@ function validateStory(story: StoryCatalog) {
   for (const chapter of story.chapters.values()) {
     if (
       !story.scenes.has(chapter.sceneId) ||
+      (chapter.introId &&
+        !("steps" in (story.cinematics.get(chapter.introId) ?? {}))) ||
       story.checkpoints.get(chapter.initialCheckpointId)?.chapterId !==
         chapter.id ||
       story.checkpoints.get(chapter.initialCheckpointId)?.sceneId !==

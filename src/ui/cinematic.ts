@@ -11,6 +11,7 @@ export class CinematicView {
   private readonly motion: HTMLButtonElement;
   private finish?: (result: "advance" | "skip" | "cancel") => void;
   private controller?: AbortController;
+  private transition?: Animation;
 
   constructor(
     root: HTMLElement,
@@ -26,6 +27,7 @@ export class CinematicView {
     this.skip.onclick = () => this.finish?.("skip");
     this.motion.onclick = () => {
       this.modal.dataset.motion = "off";
+      this.transition?.cancel();
       this.motion.hidden = true;
       this.next.focus({ preventScroll: true });
     };
@@ -51,6 +53,8 @@ export class CinematicView {
       );
     } finally {
       this.finish = undefined;
+      this.transition?.cancel();
+      this.transition = undefined;
       this.controller = undefined;
       if (this.modal.open) this.modal.close();
     }
@@ -63,6 +67,12 @@ export class CinematicView {
     this.text.hidden = !step.text;
     this.next.textContent = step.label ?? "Continuar";
     if (!this.modal.open) this.modal.showModal();
+    this.transition?.cancel();
+    if (this.modal.dataset.motion === "on")
+      this.transition = this.title.animate([{ opacity: 0 }, { opacity: 1 }], {
+        duration: 260,
+        easing: "ease-out",
+      });
     this.next.focus({ preventScroll: true });
     return new Promise<"advance" | "skip" | "cancel">((resolve) => {
       this.finish = (result) => {

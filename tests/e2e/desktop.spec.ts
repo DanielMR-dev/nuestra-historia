@@ -76,6 +76,7 @@ test("amplía el escenario en escritorio y conserva la partida y la instancia al
   await page
     .getByRole("button", { name: "Nueva partida", exact: true })
     .click();
+  await page.getByRole("button", { name: "Omitir introducción" }).click();
   await expect(page.locator("#checkpoint-status")).toHaveText("Guardado");
   await expectRoomToFit(page);
   const at720p = await roomLayout(page);
@@ -169,6 +170,7 @@ test("presenta una sugerencia de F11 descartable e independiente del progreso", 
   await page
     .getByRole("button", { name: "Nueva partida", exact: true })
     .click();
+  await page.getByRole("button", { name: "Omitir introducción" }).click();
   await expectRoomToFit(page);
 });
 
@@ -191,6 +193,7 @@ test("permite jugar con almacenamiento bloqueado aunque expire la sugerencia", a
   await page
     .getByRole("button", { name: "Nueva partida", exact: true })
     .click();
+  await page.getByRole("button", { name: "Omitir introducción" }).click();
   await expect(page.locator("#checkpoint-status")).toHaveText("En sesión");
   await expectRoomToFit(page);
 });
@@ -654,6 +657,7 @@ test("explora la habitación y restaura el primer chat y el fragmento desde sus 
   await page
     .getByRole("button", { name: "Nueva partida", exact: true })
     .click();
+  await page.getByRole("button", { name: "Omitir introducción" }).click();
   await expect(page.locator("#chapter")).toHaveText(
     "CAPÍTULO I — Dos países, una conexión.",
   );
@@ -816,6 +820,7 @@ test("conserva las claves de v0.1.0 al iniciar producción y reanuda el prototip
   await page
     .getByRole("button", { name: "Nueva partida", exact: true })
     .click();
+  await page.getByRole("button", { name: "Omitir introducción" }).click();
   await expect(page.locator("#area")).toHaveText(
     "Habitación de Paulina · Brasil",
   );
