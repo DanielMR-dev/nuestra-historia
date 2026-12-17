@@ -5,6 +5,7 @@ import type {
   Fragment,
   VisitStep,
 } from "../game/story.ts";
+import type { AudioProfileId } from "../game/audio-profiles.ts";
 import type { Portrait } from "../game/assets.ts";
 import type { Expression } from "../game/catalog.ts";
 import { renderVideoCall } from "./video-call.ts";
@@ -37,6 +38,10 @@ export class CinematicView {
       fragment: Fragment,
     ) => Promise<HTMLImageElement | undefined>,
     private readonly fragmentCue: () => void,
+    private readonly setProfile: (
+      profile?: AudioProfileId,
+      sceneId?: string,
+    ) => void,
   ) {
     this.modal = element(root, "#cinematic");
     this.title = element(root, "#cinematic-title");
@@ -67,6 +72,7 @@ export class CinematicView {
     if (this.active) return;
     const controller = new AbortController();
     this.controller = controller;
+    this.setProfile(sequence.audioProfile);
     this.skip.hidden = !sequence.allowSkip;
     this.motion.hidden = this.reducedMotion();
     this.modal.dataset.motion = this.motion.hidden ? "off" : "on";
@@ -74,6 +80,13 @@ export class CinematicView {
       return await runSequence(
         sequence,
         async (step) => {
+          if (!sequence.audioProfile)
+            this.setProfile(
+              undefined,
+              step.kind === "text" || step.kind === "visit"
+                ? step.sceneId
+                : undefined,
+            );
           if (step.kind !== "visit")
             return this.present(step, controller.signal);
           if (this.modal.open) this.modal.close();
@@ -88,6 +101,7 @@ export class CinematicView {
       this.transition?.cancel();
       this.transition = undefined;
       this.controller = undefined;
+      this.setProfile();
       this.picture.replaceChildren();
       this.picture.hidden = true;
       if (this.modal.open) this.modal.close();

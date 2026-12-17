@@ -61,3 +61,7 @@ El build de referencia informa del tamaño del bundle de Phaser. Playwright requ
 ## Cierre
 
 2026-12-17 · Tested · La salida presenta la reflexión, registra `chapter-01-completed` y abre el resumen con el título del capítulo II. La restauración abre el resumen desde Brasil. Se verificó con `npm run check`. Siguiente incremento, audio.
+
+## Audio procedural
+
+2026-12-17 · Tested · Ocho perfiles narrativos y perfil de prototipo, motivo compartido, señales de mensajes y mezcla con tres buses. El planificador se detiene en pausa o pestaña oculta. La síntesis se considera provisional. Siguiente incremento, pulido y regresión integral.

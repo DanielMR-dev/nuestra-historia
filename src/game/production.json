@@ -125,7 +125,8 @@
             "alpha": 0.25,
             "period": 2900
           }
-        ]
+        ],
+        "audioProfile": "brazil-bedroom-night"
       },
       "solids": [
         {
@@ -684,7 +685,8 @@
       },
       "environment": {
         "backgroundColor": "#282632",
-        "music": "off"
+        "music": "off",
+        "audioProfile": "boxing-memory"
       },
       "solids": [
         {
@@ -768,7 +770,10 @@
         "height": 384
       },
       "solids": [],
-      "interactions": []
+      "interactions": [],
+      "environment": {
+        "audioProfile": "colombia-bedroom-night"
+      }
     }
   ],
   "checkpoints": [
@@ -1258,7 +1263,8 @@
           "id": "boxing-memory-completed"
         }
       ],
-      "nextId": "chapter-01-chat-mutual-2"
+      "nextId": "chapter-01-chat-mutual-2",
+      "audioProfile": "mutual-interest"
     },
     {
       "id": "chapter-01-chat-mutual-2",
@@ -1271,7 +1277,8 @@
       "editorialSource": "recreation",
       "provisional": true,
       "messageSide": "incoming",
-      "nextId": "chapter-01-chat-mutual-3"
+      "nextId": "chapter-01-chat-mutual-3",
+      "audioProfile": "mutual-interest"
     },
     {
       "id": "chapter-01-chat-mutual-3",
@@ -1285,7 +1292,8 @@
       "provisional": true,
       "messageSide": "outgoing",
       "expression": "curious",
-      "nextId": "chapter-01-chat-mutual-4"
+      "nextId": "chapter-01-chat-mutual-4",
+      "audioProfile": "mutual-interest"
     },
     {
       "id": "chapter-01-chat-mutual-4",
@@ -1299,7 +1307,8 @@
       "provisional": true,
       "messageSide": "outgoing",
       "expression": "thoughtful",
-      "nextId": "chapter-01-chat-mutual-5"
+      "nextId": "chapter-01-chat-mutual-5",
+      "audioProfile": "mutual-interest"
     },
     {
       "id": "chapter-01-chat-mutual-5",
@@ -1325,7 +1334,8 @@
           "kind": "checkpoint",
           "id": "chapter-01-mutual-interest"
         }
-      ]
+      ],
+      "audioProfile": "mutual-interest"
     },
     {
       "id": "chapter-01-call-proposal",
@@ -1433,7 +1443,8 @@
           "text": "Dos personas. Dos países. Una historia que todavía no sabía que estaba comenzando.",
           "label": "Entrar a la habitación"
         }
-      ]
+      ],
+      "audioProfile": "chapter-01-intro"
     },
     {
       "id": "chapter-01-boxing",
@@ -1466,7 +1477,8 @@
           "kind": "checkpoint",
           "id": "chapter-01-boxing-memory"
         }
-      ]
+      ],
+      "audioProfile": "boxing-memory"
     },
     {
       "id": "chapter-01-colombia-sequence",
@@ -1521,7 +1533,8 @@
           "kind": "checkpoint",
           "id": "chapter-01-video-call"
         }
-      ]
+      ],
+      "audioProfile": "video-call"
     },
     {
       "id": "chapter-01-connection-ceremony",
@@ -1547,7 +1560,8 @@
           "kind": "checkpoint",
           "id": "chapter-01-connection"
         }
-      ]
+      ],
+      "audioProfile": "connection-fragment"
     },
     {
       "id": "chapter-01-ending",
@@ -1573,7 +1587,8 @@
           "kind": "checkpoint",
           "id": "chapter-01-completed"
         }
-      ]
+      ],
+      "audioProfile": "chapter-01-ending"
     },
     {
       "id": "chapter-01-summary",
@@ -1592,7 +1607,8 @@
           "text": "Ahora sí, frente a frente",
           "label": "Menú principal"
         }
-      ]
+      ],
+      "audioProfile": "chapter-01-ending"
     }
   ],
   "plannedChapters": [

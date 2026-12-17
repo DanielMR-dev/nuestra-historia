@@ -1,4 +1,5 @@
 import Phaser from "phaser";
+import type { AudioProfileId } from "./game/audio-profiles.ts";
 import { AssetManager } from "./game/assets.ts";
 import type { WalkAssets } from "./game/assets.ts";
 import type { Direction, Outfit } from "./game/catalog.ts";
@@ -40,7 +41,7 @@ import {
 } from "./game/world.ts";
 import { PhoneAlert } from "./game/phone.ts";
 import { CinematicView } from "./ui/cinematic.ts";
-import { PrototypeAudio } from "./ui/audio.ts";
+import { GameAudio } from "./ui/audio.ts";
 import { DialogueView } from "./ui/dialogue.ts";
 import { element, mount } from "./ui/interface.ts";
 import { DebugPanel } from "./ui/debug-panel.ts";
@@ -70,7 +71,9 @@ export class GameApp {
   private readonly storage = new LocalStorageAdapter();
   private readonly saves: Record<Mode, SaveService>;
   private mode: Mode = "story";
-  private readonly audio = new PrototypeAudio();
+  private readonly audio = new GameAudio();
+  private cinematicAudio?: AudioProfileId;
+  private dialogueAudio?: AudioProfileId;
   private readonly touchMedia = matchMedia("(pointer: coarse)");
   private settings = loadSettings(
     this.storage,
@@ -202,11 +205,19 @@ export class GameApp {
         return this.assets.picture(picture);
       },
       (expression) => this.assets.portrait(this.outfit, expression),
-      () => this.audio.cue(),
+      () => this.audio.cue("connection"),
       (id) => this.catalog.fragments.get(id),
       async (fragment) =>
         fragment.artwork && this.assets.picture(fragment.artwork),
-      () => this.audio.cue(),
+      () => this.audio.cue("fragment"),
+      (profile, sceneId) => {
+        this.cinematicAudio =
+          profile ??
+          (sceneId
+            ? this.catalog.scenes.get(sceneId)?.environment?.audioProfile
+            : undefined);
+        this.syncAudio();
+      },
     );
     this.dialogue = new DialogueView(
       root,
@@ -222,8 +233,33 @@ export class GameApp {
         else void this.apply(progress, actions);
       },
       () => this.notify("No se pudo mostrar el retrato."),
-      () => this.audio.cue(),
+      (node) => {
+        this.dialogueAudio = node.audioProfile;
+        this.syncAudio();
+        this.audio.cue("message");
+      },
     );
+    this.dialogue.modal.addEventListener(
+      "close",
+      () => {
+        if (!this.dialogue.modal.open) {
+          this.dialogueAudio = undefined;
+          this.syncAudio();
+        }
+      },
+      { signal: this.events.signal },
+    );
+    window.addEventListener(
+      "pagehide",
+      (event) => {
+        if (event.persisted) this.audio.playing();
+        else this.audio.destroy();
+      },
+      { signal: this.events.signal },
+    );
+    window.addEventListener("pageshow", () => this.syncAudio(), {
+      signal: this.events.signal,
+    });
     this.listenControls();
     if (import.meta.env.DEV) {
       this.debug = new DebugPanel(root, this.assets, {
@@ -345,7 +381,7 @@ export class GameApp {
     document.addEventListener(
       "visibilitychange",
       () => {
-        this.playSceneMusic(this.canMove());
+        this.syncAudio();
         this.playPhoneCue();
       },
       { signal },
@@ -500,7 +536,7 @@ export class GameApp {
       }
       this.syncPhone(replace);
       this.refreshHud();
-      this.playSceneMusic(true);
+      this.syncAudio();
     } catch {
       this.notify("No se pudo cargar el escenario. Vuelve a intentarlo.");
       if (!this.running) {
@@ -629,7 +665,7 @@ export class GameApp {
     this.dialogue.cancel();
     this.pause.close();
     this.settingsPanel.modal.close();
-    this.audio.playing(false);
+    this.audio.playing();
     this.game.scene.stop("world");
     this.game.scene.start("main-menu");
     this.walk = undefined;
@@ -859,7 +895,7 @@ export class GameApp {
       if (result.transition || checkpoint.sceneId !== this.progress.sceneId) {
         this.setLoading(true);
         await this.loadWorld(next);
-        this.playSceneMusic(true);
+        this.syncAudio();
       } else {
         if (next.player.outfitId !== this.outfit) {
           const walk = await this.assets.walk(next.player.outfitId);
@@ -959,7 +995,7 @@ export class GameApp {
     )
       return;
     this.queuedPhoneCue = false;
-    this.audio.cue();
+    this.audio.cue("notification");
   }
 
   private refreshHud() {
@@ -986,24 +1022,36 @@ export class GameApp {
       }, 3200);
   }
 
-  private playSceneMusic(active: boolean) {
-    const scene = this.catalog.scenes.get(this.progress.sceneId);
-    this.audio.playing(
-      active && !document.hidden && scene?.environment?.music !== "off",
-    );
+  private syncAudio() {
+    const environment = this.displayedScene?.environment;
+    const active =
+      (this.running || this.cinematic.active) &&
+      !this.pause.open &&
+      !this.settingsPanel.modal.open &&
+      !document.hidden &&
+      this.settings.master > 0 &&
+      (this.settings.music > 0 || this.settings.effects > 0);
+    const profile =
+      this.cinematicAudio ??
+      (this.dialogue.modal.open ? this.dialogueAudio : undefined) ??
+      environment?.audioProfile ??
+      (this.mode === "prototype" && environment?.music !== "off"
+        ? "prototype"
+        : undefined);
+    this.audio.playing(active ? profile : undefined);
   }
 
   private openPause() {
     if (!this.canMove() || this.outfitBusy) return;
     this.input.clear();
     this.pause.showModal();
-    this.audio.playing(false);
+    this.audio.playing();
   }
 
   private closePause() {
     this.pause.close();
     this.input.clear();
-    this.playSceneMusic(this.running);
+    this.syncAudio();
     this.focusWorldIfClear();
   }
 
@@ -1012,6 +1060,7 @@ export class GameApp {
     this.pause.close();
     this.input.clear();
     this.settingsPanel.open();
+    this.syncAudio();
   }
 
   private changeSetting(key: keyof Settings) {
@@ -1023,11 +1072,7 @@ export class GameApp {
     if (key === "master" || key === "music" || key === "effects") {
       this.audio.unlock(this.settings);
       if (key === "master" || key === "effects") this.audio.cue();
-      if (key === "music") {
-        if (this.settingsFromPause)
-          this.playSceneMusic(this.settings.music > 0);
-        else this.audio.playing(!document.hidden && this.settings.music > 0);
-      }
+      this.syncAudio();
     }
     try {
       this.storage.setItem(saveKeys.settings, JSON.stringify(this.settings));
@@ -1039,7 +1084,7 @@ export class GameApp {
 
   private closeSettings() {
     this.settingsPanel.modal.close();
-    this.audio.playing(false);
+    this.audio.playing();
     if (this.settingsFromPause) this.openPause();
     else this.get("#menu-settings").focus();
   }

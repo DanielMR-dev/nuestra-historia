@@ -40,7 +40,7 @@ export class DialogueView {
       cinematicId?: string,
     ) => void,
     private readonly onError: () => void,
-    private readonly onMessage: () => void,
+    private readonly onMessage: (node: Dialogue) => void,
   ) {
     this.modal = element(root, "#dialogue");
     this.line = element(root, "#line");
@@ -107,7 +107,7 @@ export class DialogueView {
     this.separator.textContent = node.separator ?? "";
     this.separator.hidden = !chat || !node.separator;
     this.modal.dataset.platform = node.platform ?? "";
-    if (chat) this.onMessage();
+    if (chat) this.onMessage(node);
     this.history.hidden = !chat || !this.history.childElementCount;
     if (chat) this.history.scrollTop = this.history.scrollHeight;
     const token = ++this.token;

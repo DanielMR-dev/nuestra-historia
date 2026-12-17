@@ -1,5 +1,6 @@
 import prototype from "./prototype.json" with { type: "json" };
 import production from "./production.json" with { type: "json" };
+import type { AudioProfileId } from "./audio-profiles.ts";
 import type { Direction, Expression, Outfit } from "./catalog.ts";
 
 export type Condition = {
@@ -96,6 +97,7 @@ export type SceneDefinition = {
   environment?: {
     backgroundColor?: string;
     music?: "prototype" | "off";
+    audioProfile?: AudioProfileId;
     lights?: AmbientLight[];
   };
   hints?: { conditions: Condition[]; text: string }[];
@@ -123,6 +125,7 @@ export type Dialogue = {
     "recreation" | "authorized-original" | "placeholder" | "cinematic";
   separator?: string;
   cinematicId?: string;
+  audioProfile?: AudioProfileId;
   provisional?: boolean;
   expression?: Expression;
   outfitId?: Outfit;
@@ -165,9 +168,11 @@ export type VisitStep = {
   exitInteractionId: string;
 };
 export type CinematicStep = CinematicCard | VisitStep;
-export type Cinematic = { id: string; actions?: Action[] } & (
-  { dialogueId: string } | { steps: CinematicStep[]; allowSkip?: boolean }
-);
+export type Cinematic = {
+  id: string;
+  actions?: Action[];
+  audioProfile?: AudioProfileId;
+} & ({ dialogueId: string } | { steps: CinematicStep[]; allowSkip?: boolean });
 export type CinematicSequence = Extract<Cinematic, { steps: CinematicStep[] }>;
 export type StorySource = {
   initialChapterId: string;
