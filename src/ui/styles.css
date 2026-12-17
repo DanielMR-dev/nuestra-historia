@@ -517,3 +517,53 @@ dialog button.secondary {
     max-width: min(24vw, 20dvh);
   }
 }
+
+.cinematic {
+  width: min(42rem, calc(100% - 1.5rem));
+  max-height: calc(100dvh - 1.5rem);
+  padding: clamp(1rem, 5vw, 2.5rem);
+  background: #201b32;
+  color: #fff2ef;
+  border: 1px solid #a27d9b;
+  text-align: center;
+  overflow: auto;
+}
+
+.cinematic::backdrop {
+  background: rgb(15 12 24 / 82%);
+}
+
+.cinematic-stage {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  min-height: clamp(8rem, 30vh, 20rem);
+  position: relative;
+  isolation: isolate;
+}
+
+.cinematic-stage h2 {
+  color: #ffe0e6;
+  font-family: Georgia, serif;
+  font-size: clamp(1.6rem, 6vw, 3rem);
+}
+
+.cinematic-stage p {
+  max-width: 37ch;
+  line-height: 1.6;
+}
+
+.cinematic .dialogue-actions {
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.cinematic[data-motion="on"][open] {
+  animation: cinematic-appear 220ms ease-out;
+}
+
+@keyframes cinematic-appear {
+  from {
+    opacity: 0;
+  }
+}

@@ -28,6 +28,7 @@ import {
   PreloadScene,
   WorldScene,
 } from "./game/world.ts";
+import { CinematicView } from "./ui/cinematic.ts";
 import { PrototypeAudio } from "./ui/audio.ts";
 import { DialogueView } from "./ui/dialogue.ts";
 import { element, mount } from "./ui/interface.ts";
@@ -70,6 +71,7 @@ export class GameApp {
   private readonly input: Input;
   private readonly fullscreen: FullscreenControls;
   private readonly events = new AbortController();
+  private readonly cinematic: CinematicView;
   private readonly dialogue: DialogueView;
   private readonly shell: HTMLElement;
   private readonly menu: HTMLElement;
@@ -169,6 +171,7 @@ export class GameApp {
         this.scheduleViewport();
       },
     );
+    this.cinematic = new CinematicView(root, () => this.settings.reducedMotion);
     this.dialogue = new DialogueView(
       root,
       this.assets,
@@ -533,6 +536,7 @@ export class GameApp {
     if (this.busy || this.outfitBusy) return;
     this.running = false;
     this.input.clear();
+    this.cinematic.cancel();
     this.dialogue.cancel();
     this.pause.close();
     this.settingsPanel.modal.close();
@@ -561,6 +565,7 @@ export class GameApp {
       !this.pause.open &&
       !this.settingsPanel.modal.open &&
       !this.confirm.open &&
+      !this.cinematic.active &&
       !this.dialogue.modal.open
     );
   }
@@ -580,6 +585,11 @@ export class GameApp {
       else if (this.pause.open) this.closePause();
       else if (this.dialogue.modal.open) this.dialogue.dismissNotification();
       else if (this.canMove()) this.openPause();
+      return;
+    }
+    if (this.cinematic.modal.open) {
+      if (action === "advance" || action === "interact")
+        this.cinematic.advance();
       return;
     }
     if (this.dialogue.modal.open) {
@@ -613,6 +623,10 @@ export class GameApp {
       action.kind === "cinematic"
         ? this.catalog.cinematics.get(action.id)
         : undefined;
+    if (cinematic && "steps" in cinematic) {
+      void this.playCinematic(cinematic);
+      return;
+    }
     const id = cinematic?.dialogueId ?? action.id;
     const first = this.catalog.dialogues.get(id);
     const next =
@@ -621,6 +635,19 @@ export class GameApp {
       this.input.clear();
       if (first?.id === next && first.presentation === "notification")
         this.audio.cue();
+    }
+  }
+
+  private async playCinematic(
+    sequence: import("./game/story.ts").CinematicSequence,
+  ) {
+    this.input.clear();
+    try {
+      const actions = await this.cinematic.play(sequence);
+      if (actions) await this.apply(this.progress, actions);
+    } finally {
+      this.input.clear();
+      this.focusWorldIfClear();
     }
   }
 

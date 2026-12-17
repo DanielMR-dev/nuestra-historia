@@ -132,6 +132,18 @@ export function mount(root: HTMLElement) {
           <button id="confirm-new">Nueva partida</button>
         </div>
       </dialog>
+      <dialog id="cinematic" class="cinematic" aria-labelledby="cinematic-title">
+        <div class="cinematic-stage">
+          <div class="cinematic-art" aria-hidden="true"></div>
+          <h2 id="cinematic-title"></h2>
+          <p id="cinematic-text"></p>
+        </div>
+        <div class="dialogue-actions">
+          <button id="cinematic-advance">Continuar</button>
+          <button id="cinematic-motion" class="secondary">Omitir animaciones</button>
+          <button id="cinematic-skip" class="secondary" hidden>Omitir introducción</button>
+        </div>
+      </dialog>
       <dialog id="dialogue" aria-labelledby="speaker" class="dialogue">
         <p id="provisional" hidden>Texto provisional</p>
         <ol id="chat-history" aria-label="Mensajes anteriores" hidden></ol>

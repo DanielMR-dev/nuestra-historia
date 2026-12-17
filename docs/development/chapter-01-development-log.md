@@ -13,3 +13,7 @@ El build de referencia informa del tamaño del bundle de Phaser. Playwright requ
 ## Compatibilidad de guardados
 
 2026-12-17 · Tested · `save.ts` y catálogo. Un checkpoint histórico puede recuperarse en el punto seguro del primer mensaje sin modificar el respaldo. Fixtures sintéticos de ambas versiones en `npm run check`. Siguiente incremento, controlador cinematográfico.
+
+## Cinemáticas
+
+2026-12-17 · Tested · Controlador de secuencias, diálogo del Game Shell y catálogo. Pruebas de avance, omisión y cancelación con `npm run check`. Siguiente incremento, introducción.

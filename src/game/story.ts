@@ -109,7 +109,17 @@ export type Fragment = {
   chapterId: string;
   actions: Action[];
 };
-export type Cinematic = { id: string; dialogueId: string; actions?: Action[] };
+export type CinematicStep = {
+  kind: "text";
+  title: string;
+  text?: string;
+  label?: string;
+  theme?: "night" | "memory" | "ending";
+};
+export type Cinematic = { id: string; actions?: Action[] } & (
+  { dialogueId: string } | { steps: CinematicStep[]; allowSkip?: boolean }
+);
+export type CinematicSequence = Extract<Cinematic, { steps: CinematicStep[] }>;
 export type StorySource = {
   initialChapterId: string;
   plannedChapters?: Pick<Chapter, "id" | "title">[];
@@ -314,7 +324,11 @@ function validateStory(story: StoryCatalog) {
       .map((action) => action.id),
   );
   for (const cinematic of story.cinematics.values()) {
-    if (!story.dialogues.has(cinematic.dialogueId))
+    if (
+      "steps" in cinematic
+        ? !cinematic.steps.length
+        : !story.dialogues.has(cinematic.dialogueId)
+    )
       throw new Error(`Cinemática inválida: ${cinematic.id}`);
   }
 }
