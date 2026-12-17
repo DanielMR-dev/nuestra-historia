@@ -69,3 +69,7 @@ El build de referencia informa del tamaño del bundle de Phaser. Playwright requ
 ## Controles y foco de las cinemáticas
 
 2026-12-17 · Tested · Pausa sobre la cinemática, retorno de foco y Fullscreen API accesible desde los modales. La configuración de movimiento reducido se aplica al retomar. Se verificaron los controles con `npm run check` y Playwright. Siguiente incremento, recorrido completo.
+
+## Regresión transversal
+
+2026-12-17 · Tested · El recorrido automatizado prueba los ocho actos, la ausencia de permisos multimedia, la recarga en una llamada, la restauración final, la Fullscreen API con una cinemática y el respaldo narrativo de v0.2.1. Las capturas se escriben en los artefactos de Playwright. Siguiente incremento, documentación final y versión.

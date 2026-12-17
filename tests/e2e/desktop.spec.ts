@@ -915,3 +915,246 @@ test("visita el gimnasio con Sport y guarda después de restaurar Brasil", async
   await expect(page.locator("#inspect")).toContainText("Vestuario home-denim");
   await expect.poll(checkpoint).toBe("chapter-01-boxing-memory");
 });
+
+test("recorre los ocho actos y restaura la videollamada, el fragmento y el cierre", async ({
+  page,
+}, testInfo) => {
+  test.setTimeout(100_000);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator.mediaDevices, "getUserMedia", {
+      value: () => {
+        throw new Error("La historia solicitó acceso multimedia");
+      },
+    });
+  });
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  const capture = (name: string) =>
+    page.screenshot({
+      path: testInfo.outputPath("capturas", `${name}.png`),
+      style: "#debug { display: none !important; }",
+      animations: "disabled",
+    });
+  const save = async () =>
+    await page.evaluate((key) => {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw).progress : null;
+    }, storySaveKeys.primary);
+  const checkpoint = async (id: string) => {
+    await expect.poll(async () => (await save())?.checkpointId).toBe(id);
+  };
+  const interact = async (label: string) => {
+    await expect(page.locator("#interaction-prompt")).toContainText(label);
+    await page.locator(".viewport").focus();
+    await page.keyboard.press("e");
+  };
+  const continueChat = () => page.locator("#advance").click();
+  const restore = async (id: string) => {
+    await page.reload();
+    await continueGame(page).click();
+    await expect(page.locator("#checkpoint-status")).toHaveText("Restaurado");
+    await checkpoint(id);
+  };
+
+  await page.goto("/");
+  await page
+    .getByRole("button", { name: "Nueva partida", exact: true })
+    .click();
+  const cinematic = page.locator("#cinematic");
+  await expect(cinematic.getByRole("heading")).toHaveText("NUESTRA HISTORIA");
+  expect(await save()).toBeNull();
+  await capture("01-introduccion");
+  await cinematic.getByRole("button", { name: "Omitir introducción" }).click();
+  await checkpoint("chapter-01-bedroom-start");
+  await capture("02-brasil");
+  await expect(page.locator("#phone-status")).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await capture("03-notificacion");
+  await enableDebug(page);
+  await walkTo(page, "ArrowRight", "x", 522);
+  await walkTo(page, "ArrowUp", "y", 233, true);
+  await interact("Celular");
+  await page.getByRole("button", { name: "Abrir mensaje" }).click();
+  await expect(page.locator("#line")).toHaveText("Hola, Pau. ¿Cómo estás?");
+  await continueChat();
+  await expect(page.locator("#portrait img")).toBeVisible();
+  await capture("04-primer-intercambio");
+  for (let i = 0; i < 5; i++) await continueChat();
+  await checkpoint("chapter-01-first-message");
+  expect((await save()).collectedFragments).toEqual([]);
+
+  await walkTo(page, "ArrowDown", "y", 328);
+  await walkTo(page, "ArrowLeft", "x", 167, true);
+  await interact("Recuerdo de boxeo");
+  await page.getByRole("button", { name: "Entrar al recuerdo" }).click();
+  await expect(page.locator("#inspect")).toContainText("Vestuario sport");
+  await capture("05-gimnasio");
+  await checkpoint("chapter-01-first-message");
+  await walkTo(page, "ArrowDown", "y", 327);
+  await walkTo(page, "ArrowRight", "x", 514);
+  await interact("Volver a la habitación");
+  await checkpoint("chapter-01-boxing-memory");
+  await expect(page.locator("#inspect")).toContainText("Vestuario home-denim");
+  await restore("chapter-01-boxing-memory");
+  await enableDebug(page);
+  await walkTo(page, "ArrowRight", "x", 522);
+  await walkTo(page, "ArrowUp", "y", 233, true);
+  await interact("Escribir a Daniel");
+  await expect(page.locator("#line")).toHaveText(
+    "Holaaa, ¿qué estás haciendo?",
+  );
+  await expect(page.locator("#dialogue")).toHaveAttribute(
+    "data-platform",
+    "whatsapp",
+  );
+  await capture("06-interes-mutuo");
+  for (let i = 0; i < 5; i++) await continueChat();
+  await checkpoint("chapter-01-mutual-interest");
+
+  await interact("Al otro lado de la pantalla");
+  await cinematic.getByRole("button", { name: "Ver Colombia" }).click();
+  await expect(
+    cinematic.getByRole("img", { name: "Habitación de Daniel · Colombia" }),
+  ).toBeVisible();
+  await capture("07-colombia");
+  const fullscreen = cinematic.getByRole("button", {
+    name: "Pantalla completa",
+    exact: true,
+  });
+  if (await fullscreen.isVisible()) {
+    await fullscreen.click();
+    await expect
+      .poll(() => page.evaluate(() => document.fullscreenElement?.className))
+      .toBe("shell");
+    await page.evaluate(() => document.exitFullscreen());
+  }
+  await cinematic.getByRole("button", { name: "Pausa" }).click();
+  await expect(
+    page.getByRole("dialog", { name: "Partida en pausa" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Volver al juego" }).click();
+  await expect(
+    cinematic.getByRole("button", { name: "Volver a Brasil" }),
+  ).toBeFocused();
+  await cinematic.getByRole("button", { name: "Volver a Brasil" }).click();
+  await checkpoint("chapter-01-colombia");
+
+  const openCall = async () => {
+    await interact("Proponer videollamada");
+    await expect(page.locator("#line")).toHaveText(
+      "Deberíamos hacer una videollamada.",
+    );
+    await continueChat();
+    await expect(page.locator("#line")).toHaveText("Me encantaría verte.");
+    await page.getByRole("button", { name: "Ver videollamada" }).click();
+    await expect(
+      cinematic.getByRole("region", { name: "Videollamada simulada" }),
+    ).toBeVisible();
+  };
+  await openCall();
+  await expect(cinematic.getByRole("img", { name: "Paulina" })).toBeVisible();
+  await capture("08-videollamada");
+  await page.setViewportSize({ width: 844, height: 390 });
+  await expect(cinematic).toBeInViewport();
+  await capture("11-cinematica-viewport-horizontal");
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await restore("chapter-01-colombia");
+  await openCall();
+  await page.getByRole("button", { name: "Terminar videollamada" }).click();
+  await checkpoint("chapter-01-video-call");
+  expect((await save()).collectedFragments).toEqual([]);
+
+  await interact("Recordar la conexión");
+  await expect(
+    cinematic.getByRole("img", { name: "Cristal · Conexión" }),
+  ).toBeVisible();
+  await capture("09-conexion");
+  await page.getByRole("button", { name: "Guardar recuerdo" }).click();
+  await checkpoint("chapter-01-connection");
+  expect((await save()).collectedFragments).toEqual(["connection"]);
+  await restore("chapter-01-connection");
+  await enableDebug(page);
+  await walkTo(page, "ArrowDown", "y", 333);
+  await interact("Las ganas de encontrarnos");
+  await page.getByRole("button", { name: "Completar capítulo" }).click();
+  await checkpoint("chapter-01-completed");
+  await expect(cinematic.getByRole("heading")).toHaveText(
+    "CAPÍTULO I COMPLETADO",
+  );
+  await capture("10-cierre");
+  expect(await save()).toMatchObject({
+    completedChapters: ["chapter-01"],
+    unlockedChapters: ["chapter-01"],
+    gameCompleted: false,
+    collectedFragments: ["connection"],
+  });
+  await restore("chapter-01-completed");
+  await expect(cinematic.getByRole("heading")).toHaveText(
+    "CAPÍTULO I COMPLETADO",
+  );
+  await cinematic
+    .getByRole("button", { name: "Continuar", exact: true })
+    .click();
+  await expect(cinematic.getByRole("heading")).toHaveText("CAPÍTULO II");
+  await cinematic.getByRole("button", { name: "Menú principal" }).click();
+  await expect(continueGame(page)).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("restaura el respaldo narrativo de v0.2.1 y conserva la partida técnica", async ({
+  page,
+}) => {
+  const source = JSON.stringify({
+    gameVersion: "0.2.1",
+    schemaVersion: 1,
+    savedAt: "2026-12-14T12:00:00.000Z",
+    progress: {
+      chapterId: "chapter-01",
+      sceneId: "brazil-bedroom",
+      checkpointId: "chapter-01-connection",
+      player: { characterId: "paulina", outfitId: "garden", direction: "up" },
+      collectedFragments: ["connection"],
+      completedEvents: ["first-conversation-read"],
+      completedObjectives: ["read-first-conversation"],
+      completedChapters: [],
+      unlockedChapters: ["chapter-01"],
+      collectedItems: [],
+      narrativeFlags: {},
+      choices: {},
+      gameCompleted: false,
+    },
+  });
+  await page.addInitScript(
+    ({ source, storySaveKeys, saveKeys }) => {
+      localStorage.setItem(storySaveKeys.primary, "{");
+      localStorage.setItem(storySaveKeys.backup, source);
+      localStorage.setItem(saveKeys.primary, "synthetic-prototype");
+      localStorage.setItem(saveKeys.settings, '{"reducedMotion":true}');
+    },
+    { source, storySaveKeys, saveKeys },
+  );
+  await page.goto("/");
+  await continueGame(page).click();
+  await expect(page.locator("#checkpoint-status")).toHaveText("Recuperado");
+  await expect(page.locator("#fragments")).toHaveText("Fragmentos: 1");
+  await expect(page.locator("#interaction-prompt")).toContainText("Celular");
+  await enableDebug(page);
+  await expect(page.locator("#inspect")).toContainText("x 526.0 · y 224.0");
+  await expect(page.locator("#inspect")).toContainText("Vestuario garden");
+  await walkTo(page, "ArrowDown", "y", 280);
+  await expect(page.locator("#interaction-prompt")).toContainText(
+    "Revisa la biblioteca",
+  );
+  expect(
+    await page.evaluate(
+      ({ storySaveKeys, saveKeys }) => [
+        localStorage.getItem(storySaveKeys.primary),
+        localStorage.getItem(storySaveKeys.backup),
+        localStorage.getItem(saveKeys.primary),
+        localStorage.getItem(saveKeys.settings),
+      ],
+      { storySaveKeys, saveKeys },
+    ),
+  ).toEqual(["{", source, "synthetic-prototype", '{"reducedMotion":true}']);
+});
