@@ -114,6 +114,10 @@ export class AssetManager {
     }
   }
 
+  picture(asset: SceneImage) {
+    return image(this.base + asset.path, asset.width, asset.height);
+  }
+
   async loadScenery(scene: SceneDefinition) {
     const layers = scene.layers ?? [];
     const images = scene.background ? [scene.background, ...layers] : layers;

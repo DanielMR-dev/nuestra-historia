@@ -142,6 +142,7 @@ export type CinematicCard = {
   text?: string;
   label?: string;
   theme?: "night" | "memory" | "ending";
+  sceneId?: string;
 };
 export type VisitStep = {
   kind: "visit";
@@ -387,6 +388,12 @@ function validateStory(story: StoryCatalog) {
       throw new Error(`Cinemática inválida: ${cinematic.id}`);
     if ("steps" in cinematic)
       for (const step of cinematic.steps) {
+        if (
+          step.kind === "text" &&
+          step.sceneId &&
+          !story.scenes.get(step.sceneId)?.background
+        )
+          throw new Error(`Imagen cinematográfica inválida: ${cinematic.id}`);
         if (step.kind !== "visit") continue;
         const scene = story.scenes.get(step.sceneId);
         const exit = scene?.interactions.find(

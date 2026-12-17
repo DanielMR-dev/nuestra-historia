@@ -36,7 +36,8 @@
         "first-conversation-read",
         "connection-ceremony-completed",
         "boxing-memory-completed",
-        "mutual-interest-established"
+        "mutual-interest-established",
+        "colombia-sequence-completed"
       ],
       "nextChapterId": "chapter-02",
       "introId": "chapter-01-intro"
@@ -271,6 +272,32 @@
                 "id": "chapter-01-chat-mutual-1"
               },
               "label": "Celular · Escribir a Daniel"
+            },
+            {
+              "conditions": [
+                {
+                  "kind": "event",
+                  "id": "first-conversation-read"
+                },
+                {
+                  "kind": "event",
+                  "id": "boxing-memory-completed"
+                },
+                {
+                  "kind": "event",
+                  "id": "mutual-interest-established"
+                },
+                {
+                  "kind": "event",
+                  "id": "colombia-sequence-completed",
+                  "absent": true
+                }
+              ],
+              "action": {
+                "kind": "cinematic",
+                "id": "chapter-01-colombia-sequence"
+              },
+              "label": "Celular · Al otro lado de la pantalla"
             }
           ]
         },
@@ -395,6 +422,28 @@
             }
           ],
           "text": "Escríbele a Daniel desde el celular."
+        },
+        {
+          "conditions": [
+            {
+              "kind": "event",
+              "id": "first-conversation-read"
+            },
+            {
+              "kind": "event",
+              "id": "boxing-memory-completed"
+            },
+            {
+              "kind": "event",
+              "id": "mutual-interest-established"
+            },
+            {
+              "kind": "event",
+              "id": "colombia-sequence-completed",
+              "absent": true
+            }
+          ],
+          "text": "Abre el celular para ver el otro lado de la conversación."
         }
       ]
     },
@@ -482,6 +531,19 @@
           "text": "Explora el gimnasio. El tapete del lado derecho marca el regreso."
         }
       ]
+    },
+    {
+      "id": "colombia-bedroom",
+      "title": "Habitación de Daniel · Colombia",
+      "width": 640,
+      "height": 384,
+      "background": {
+        "path": "assets/environments/chapter-01/colombia-bedroom/background.webp",
+        "width": 640,
+        "height": 384
+      },
+      "solids": [],
+      "interactions": []
     }
   ],
   "checkpoints": [
@@ -588,6 +650,34 @@
         {
           "kind": "objective",
           "id": "write-to-daniel"
+        }
+      ]
+    },
+    {
+      "id": "chapter-01-colombia",
+      "sceneId": "brazil-bedroom",
+      "chapterId": "chapter-01",
+      "spawn": {
+        "x": 526,
+        "y": 224,
+        "direction": "up"
+      },
+      "conditions": [
+        {
+          "kind": "event",
+          "id": "first-conversation-read"
+        },
+        {
+          "kind": "event",
+          "id": "boxing-memory-completed"
+        },
+        {
+          "kind": "event",
+          "id": "mutual-interest-established"
+        },
+        {
+          "kind": "event",
+          "id": "colombia-sequence-completed"
         }
       ]
     }
@@ -954,6 +1044,35 @@
         {
           "kind": "checkpoint",
           "id": "chapter-01-boxing-memory"
+        }
+      ]
+    },
+    {
+      "id": "chapter-01-colombia-sequence",
+      "steps": [
+        {
+          "kind": "text",
+          "title": "Al otro lado de la pantalla",
+          "text": "En Brasil, Paulina seguía la conversación desde su habitación.",
+          "sceneId": "brazil-bedroom",
+          "label": "Ver Colombia"
+        },
+        {
+          "kind": "text",
+          "title": "Habitación de Daniel · Colombia",
+          "text": "Daniel leía los mensajes desde Colombia. Habitación y silueta provisionales.",
+          "sceneId": "colombia-bedroom",
+          "label": "Volver a Brasil"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "event",
+          "id": "colombia-sequence-completed"
+        },
+        {
+          "kind": "checkpoint",
+          "id": "chapter-01-colombia"
         }
       ]
     }

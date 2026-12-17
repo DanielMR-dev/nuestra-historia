@@ -139,6 +139,7 @@ export function mount(root: HTMLElement) {
           <div class="cinematic-art" aria-hidden="true"></div>
           <h2 id="cinematic-title"></h2>
           <p id="cinematic-text"></p>
+          <figure id="cinematic-picture" hidden></figure>
         </div>
         <div class="dialogue-actions">
           <button id="cinematic-advance">Continuar</button>

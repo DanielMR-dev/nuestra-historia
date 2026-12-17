@@ -45,3 +45,7 @@ El build de referencia informa del tamaño del bundle de Phaser. Playwright requ
 ## Interés mutuo
 
 2026-12-17 · Tested · El celular desbloquea un segundo chat, iniciado por Paulina, después del recuerdo. El estilo WhatsApp es editorial y el separador marca el paso del tiempo. Condiciones y checkpoint probados con `npm run check`. Siguiente incremento, Colombia.
+
+## Colombia
+
+2026-12-17 · Tested · Planos sucesivos de Brasil y Colombia para conservar el encuadre en móvil. La habitación y la silueta son provisionales, con maestro PNG y fondo WebP sin pérdida de 640 × 384 px. La composición usa el Game Shell y deja a Paulina como personaje jugable. Se verificaron recursos y destino mediante `npm run check`. Siguiente incremento, videollamada.

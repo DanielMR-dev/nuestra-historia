@@ -645,3 +645,18 @@ dialog button.secondary {
   .dialogue-layout {
   background: var(--chat-outgoing, #dce8d9);
 }
+
+#cinematic-picture {
+  margin: 0 0 0.75rem;
+  display: grid;
+  place-items: center;
+}
+
+#cinematic-picture img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: 43dvh;
+  object-fit: contain;
+  image-rendering: pixelated;
+}

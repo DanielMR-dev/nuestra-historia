@@ -192,7 +192,16 @@ export class GameApp {
       this.queuedPhoneCue = announce;
       this.playPhoneCue();
     });
-    this.cinematic = new CinematicView(root, () => this.settings.reducedMotion);
+    this.cinematic = new CinematicView(
+      root,
+      () => this.settings.reducedMotion,
+      (sceneId) => {
+        const picture = this.catalog.scenes.get(sceneId)?.background;
+        if (!picture)
+          return Promise.reject(new Error("Falta la imagen de la escena."));
+        return this.assets.picture(picture);
+      },
+    );
     this.dialogue = new DialogueView(
       root,
       this.assets,
@@ -726,7 +735,7 @@ export class GameApp {
       );
       if (actions) await this.apply(this.progress, actions);
     } catch {
-      this.notify("No se pudo abrir el recuerdo. Puedes volver a intentarlo.");
+      this.notify("No se pudo abrir la secuencia. Puedes volver a intentarlo.");
     } finally {
       this.input.clear();
       this.focusWorldIfClear();
