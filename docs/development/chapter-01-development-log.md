@@ -41,3 +41,7 @@ El build de referencia informa del tamaño del bundle de Phaser. Playwright requ
 ## Recuerdo del gimnasio
 
 2026-12-17 · Tested · Biblioteca, escenario temporal, Sport y regreso seguro. El maestro PNG y el WebP sin pérdida son una representación provisional original de 640 × 384 px. El escenario comparte la instancia Phaser. Catálogo, carga y restauración comprobados con `npm run check` y Playwright. Siguiente incremento, interés mutuo.
+
+## Interés mutuo
+
+2026-12-17 · Tested · El celular desbloquea un segundo chat, iniciado por Paulina, después del recuerdo. El estilo WhatsApp es editorial y el separador marca el paso del tiempo. Condiciones y checkpoint probados con `npm run check`. Siguiente incremento, Colombia.

@@ -8,7 +8,7 @@
       "sceneId": "brazil-bedroom",
       "outfitId": "home-denim",
       "initialCheckpointId": "chapter-01-bedroom-start",
-      "objectives": ["read-first-conversation"],
+      "objectives": ["read-first-conversation", "write-to-daniel"],
       "dialogues": [
         "chapter-01-look-window",
         "chapter-01-look-desk",
@@ -24,13 +24,19 @@
         "chapter-01-chat-boxing",
         "chapter-01-chat-surprise",
         "chapter-01-chat-recall",
-        "chapter-01-chat-first-end"
+        "chapter-01-chat-first-end",
+        "chapter-01-chat-mutual-1",
+        "chapter-01-chat-mutual-2",
+        "chapter-01-chat-mutual-3",
+        "chapter-01-chat-mutual-4",
+        "chapter-01-chat-mutual-5"
       ],
       "fragments": ["connection"],
       "events": [
         "first-conversation-read",
         "connection-ceremony-completed",
-        "boxing-memory-completed"
+        "boxing-memory-completed",
+        "mutual-interest-established"
       ],
       "nextChapterId": "chapter-02",
       "introId": "chapter-01-intro"
@@ -242,7 +248,31 @@
             "kind": "dialogue",
             "id": "chapter-01-phone-notification",
             "repeatId": "chapter-01-phone-read"
-          }
+          },
+          "routes": [
+            {
+              "conditions": [
+                {
+                  "kind": "event",
+                  "id": "first-conversation-read"
+                },
+                {
+                  "kind": "event",
+                  "id": "boxing-memory-completed"
+                },
+                {
+                  "kind": "event",
+                  "id": "mutual-interest-established",
+                  "absent": true
+                }
+              ],
+              "action": {
+                "kind": "dialogue",
+                "id": "chapter-01-chat-mutual-1"
+              },
+              "label": "Celular · Escribir a Daniel"
+            }
+          ]
         },
         {
           "id": "chapter-01-bookcase",
@@ -347,6 +377,24 @@
             }
           ],
           "text": "Revisa la biblioteca para recordar dónde se cruzaron sus caminos."
+        },
+        {
+          "conditions": [
+            {
+              "kind": "event",
+              "id": "first-conversation-read"
+            },
+            {
+              "kind": "event",
+              "id": "boxing-memory-completed"
+            },
+            {
+              "kind": "event",
+              "id": "mutual-interest-established",
+              "absent": true
+            }
+          ],
+          "text": "Escríbele a Daniel desde el celular."
         }
       ]
     },
@@ -514,6 +562,34 @@
           "id": "boxing-memory-completed"
         }
       ]
+    },
+    {
+      "id": "chapter-01-mutual-interest",
+      "sceneId": "brazil-bedroom",
+      "chapterId": "chapter-01",
+      "spawn": {
+        "x": 526,
+        "y": 224,
+        "direction": "up"
+      },
+      "conditions": [
+        {
+          "kind": "event",
+          "id": "first-conversation-read"
+        },
+        {
+          "kind": "event",
+          "id": "boxing-memory-completed"
+        },
+        {
+          "kind": "event",
+          "id": "mutual-interest-established"
+        },
+        {
+          "kind": "objective",
+          "id": "write-to-daniel"
+        }
+      ]
     }
   ],
   "dialogues": [
@@ -582,6 +658,18 @@
           "label": "Primer intercambio",
           "nextId": "chapter-01-chat-incoming",
           "readOnly": true
+        },
+        {
+          "id": "review-mutual",
+          "label": "Tiempo después",
+          "nextId": "chapter-01-chat-mutual-1",
+          "readOnly": true,
+          "conditions": [
+            {
+              "kind": "event",
+              "id": "mutual-interest-established"
+            }
+          ]
         },
         {
           "id": "close-history",
@@ -709,6 +797,98 @@
         {
           "kind": "checkpoint",
           "id": "chapter-01-first-message"
+        }
+      ]
+    },
+    {
+      "id": "chapter-01-chat-mutual-1",
+      "speaker": "paulina",
+      "name": "Paulina",
+      "text": "Holaaa, ¿qué estás haciendo?",
+      "speed": 23,
+      "presentation": "chat",
+      "platform": "whatsapp",
+      "editorialSource": "recreation",
+      "provisional": true,
+      "messageSide": "outgoing",
+      "expression": "happy",
+      "separator": "Tiempo después…",
+      "conditions": [
+        {
+          "kind": "event",
+          "id": "first-conversation-read"
+        },
+        {
+          "kind": "event",
+          "id": "boxing-memory-completed"
+        }
+      ],
+      "nextId": "chapter-01-chat-mutual-2"
+    },
+    {
+      "id": "chapter-01-chat-mutual-2",
+      "speaker": "daniel",
+      "name": "Daniel",
+      "text": "Hola, Pau. ¿Cómo va todo por allá?",
+      "speed": 23,
+      "presentation": "chat",
+      "platform": "whatsapp",
+      "editorialSource": "recreation",
+      "provisional": true,
+      "messageSide": "incoming",
+      "nextId": "chapter-01-chat-mutual-3"
+    },
+    {
+      "id": "chapter-01-chat-mutual-3",
+      "speaker": "paulina",
+      "name": "Paulina",
+      "text": "Bien, quería hablar contigo.",
+      "speed": 23,
+      "presentation": "chat",
+      "platform": "whatsapp",
+      "editorialSource": "recreation",
+      "provisional": true,
+      "messageSide": "outgoing",
+      "expression": "curious",
+      "nextId": "chapter-01-chat-mutual-4"
+    },
+    {
+      "id": "chapter-01-chat-mutual-4",
+      "speaker": "paulina",
+      "name": "Paulina",
+      "text": "Me gusta mucho hablar contigo, ¿sabías?",
+      "speed": 23,
+      "presentation": "chat",
+      "platform": "whatsapp",
+      "editorialSource": "recreation",
+      "provisional": true,
+      "messageSide": "outgoing",
+      "expression": "thoughtful",
+      "nextId": "chapter-01-chat-mutual-5"
+    },
+    {
+      "id": "chapter-01-chat-mutual-5",
+      "speaker": "daniel",
+      "name": "Daniel",
+      "text": "A mí también me gusta hablar contigo.",
+      "speed": 23,
+      "presentation": "chat",
+      "platform": "whatsapp",
+      "editorialSource": "recreation",
+      "provisional": true,
+      "messageSide": "incoming",
+      "actions": [
+        {
+          "kind": "event",
+          "id": "mutual-interest-established"
+        },
+        {
+          "kind": "objective",
+          "id": "write-to-daniel"
+        },
+        {
+          "kind": "checkpoint",
+          "id": "chapter-01-mutual-interest"
         }
       ]
     }

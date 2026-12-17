@@ -107,3 +107,28 @@ describe("catálogo de producción", () => {
     expect(storage.getItem(saveKeys.settings)).toBe('{"touch":"on"}');
   });
 });
+
+it("unlocks Paulina's WhatsApp-style conversation after the boxing memory", () => {
+  const story = productionStory;
+  const progress = initialProgress(story);
+  const first = story.dialogues.get("chapter-01-chat-mutual-1");
+  const last = story.dialogues.get("chapter-01-chat-mutual-5");
+  if (!first || !last?.actions) throw new Error("Missing mutual conversation");
+  expect(first).toMatchObject({
+    speaker: "paulina",
+    platform: "whatsapp",
+    separator: "Tiempo después…",
+  });
+  expect(meets(progress, first.conditions)).toBe(false);
+  progress.completedEvents = [
+    "first-conversation-read",
+    "boxing-memory-completed",
+  ];
+  expect(meets(progress, first.conditions)).toBe(true);
+  const result = applyActions(progress, last.actions, story);
+  expect(result.checkpointId).toBe("chapter-01-mutual-interest");
+  expect(result.progress.collectedFragments).toEqual([]);
+  expect(
+    resolveCheckpoint(result.progress, "chapter-01-mutual-interest", story),
+  ).toBeDefined();
+});
