@@ -77,3 +77,9 @@ El build de referencia informa del tamaño del bundle de Phaser. Playwright requ
 ## Documentación de entrega
 
 2026-12-17 · Tested · Se actualizaron la guía, los contratos de capítulos y diálogos, los pendientes y el inventario de arte. La aprobación editorial, el arte definitivo, la duración de lectura y las comprobaciones en dispositivos físicos siguen pendientes del propietario. Siguiente incremento, versión y verificación final.
+
+## Verificación de v0.3.0
+
+2026-12-17 · Completed · Versión local actualizada en el manifiesto y su lockfile. `npm run check` pasó con 53 pruebas Vitest, `npm run build` generó `dist` y `npm run test:e2e` pasó con 21 pruebas, incluido el build en `/prototipo/`. La comparación con la base confirmó que el arte aprobado permanece intacto. Los 50 archivos de recursos comparados coinciden byte a byte con el build.
+
+Las capturas del recorrido se generan en `test-results/`. La Fullscreen API pasó en Chromium con diálogo, pausa y cinemática abiertos. La prueba separada de F11 quedó pendiente por el foco y el socket X11 en este entorno. Continúan pendientes las comprobaciones físicas, la aprobación editorial y artística y la medición de duración. El build mantiene el aviso de tamaño del bundle de Phaser.

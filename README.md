@@ -1,6 +1,6 @@
 # Nuestra Historia
 
-Videojuego narrativo 2D. **Chapter I: Narrative & Atmosphere** recorre el comienzo de la relación entre Daniel y Paulina en **CAPÍTULO I — Dos países, una conexión.**
+Videojuego narrativo 2D. **v0.3.0 — Chapter I: Narrative & Atmosphere** recorre el comienzo de la relación entre Daniel y Paulina en **CAPÍTULO I — Dos países, una conexión.**
 
 ## Ejecutar en WSL
 
