@@ -29,7 +29,9 @@
         "chapter-01-chat-mutual-2",
         "chapter-01-chat-mutual-3",
         "chapter-01-chat-mutual-4",
-        "chapter-01-chat-mutual-5"
+        "chapter-01-chat-mutual-5",
+        "chapter-01-call-proposal",
+        "chapter-01-call-reply"
       ],
       "fragments": ["connection"],
       "events": [
@@ -37,7 +39,9 @@
         "connection-ceremony-completed",
         "boxing-memory-completed",
         "mutual-interest-established",
-        "colombia-sequence-completed"
+        "colombia-sequence-completed",
+        "video-call-proposed",
+        "video-call-sequence-completed"
       ],
       "nextChapterId": "chapter-02",
       "introId": "chapter-01-intro"
@@ -298,6 +302,36 @@
                 "id": "chapter-01-colombia-sequence"
               },
               "label": "Celular · Al otro lado de la pantalla"
+            },
+            {
+              "conditions": [
+                {
+                  "kind": "event",
+                  "id": "first-conversation-read"
+                },
+                {
+                  "kind": "event",
+                  "id": "boxing-memory-completed"
+                },
+                {
+                  "kind": "event",
+                  "id": "mutual-interest-established"
+                },
+                {
+                  "kind": "event",
+                  "id": "colombia-sequence-completed"
+                },
+                {
+                  "kind": "event",
+                  "id": "video-call-sequence-completed",
+                  "absent": true
+                }
+              ],
+              "action": {
+                "kind": "dialogue",
+                "id": "chapter-01-call-proposal"
+              },
+              "label": "Celular · Proponer videollamada"
             }
           ]
         },
@@ -444,6 +478,32 @@
             }
           ],
           "text": "Abre el celular para ver el otro lado de la conversación."
+        },
+        {
+          "conditions": [
+            {
+              "kind": "event",
+              "id": "first-conversation-read"
+            },
+            {
+              "kind": "event",
+              "id": "boxing-memory-completed"
+            },
+            {
+              "kind": "event",
+              "id": "mutual-interest-established"
+            },
+            {
+              "kind": "event",
+              "id": "colombia-sequence-completed"
+            },
+            {
+              "kind": "event",
+              "id": "video-call-sequence-completed",
+              "absent": true
+            }
+          ],
+          "text": "Abre el celular para proponer una videollamada."
         }
       ]
     },
@@ -680,6 +740,42 @@
           "id": "colombia-sequence-completed"
         }
       ]
+    },
+    {
+      "id": "chapter-01-video-call",
+      "sceneId": "brazil-bedroom",
+      "chapterId": "chapter-01",
+      "spawn": {
+        "x": 526,
+        "y": 224,
+        "direction": "up"
+      },
+      "conditions": [
+        {
+          "kind": "event",
+          "id": "first-conversation-read"
+        },
+        {
+          "kind": "event",
+          "id": "boxing-memory-completed"
+        },
+        {
+          "kind": "event",
+          "id": "mutual-interest-established"
+        },
+        {
+          "kind": "event",
+          "id": "colombia-sequence-completed"
+        },
+        {
+          "kind": "event",
+          "id": "video-call-proposed"
+        },
+        {
+          "kind": "event",
+          "id": "video-call-sequence-completed"
+        }
+      ]
     }
   ],
   "dialogues": [
@@ -758,6 +854,18 @@
             {
               "kind": "event",
               "id": "mutual-interest-established"
+            }
+          ]
+        },
+        {
+          "id": "review-call",
+          "label": "La propuesta de videollamada",
+          "nextId": "chapter-01-call-proposal",
+          "readOnly": true,
+          "conditions": [
+            {
+              "kind": "event",
+              "id": "video-call-sequence-completed"
             }
           ]
         },
@@ -981,6 +1089,51 @@
           "id": "chapter-01-mutual-interest"
         }
       ]
+    },
+    {
+      "id": "chapter-01-call-proposal",
+      "speaker": "paulina",
+      "name": "Paulina",
+      "text": "Deberíamos hacer una videollamada.",
+      "speed": 23,
+      "presentation": "chat",
+      "platform": "whatsapp",
+      "editorialSource": "recreation",
+      "provisional": true,
+      "messageSide": "outgoing",
+      "expression": "thoughtful",
+      "nextId": "chapter-01-call-reply",
+      "conditions": [
+        {
+          "kind": "event",
+          "id": "first-conversation-read"
+        },
+        {
+          "kind": "event",
+          "id": "boxing-memory-completed"
+        },
+        {
+          "kind": "event",
+          "id": "mutual-interest-established"
+        },
+        {
+          "kind": "event",
+          "id": "colombia-sequence-completed"
+        }
+      ]
+    },
+    {
+      "id": "chapter-01-call-reply",
+      "speaker": "daniel",
+      "name": "Daniel",
+      "text": "Me encantaría verte.",
+      "speed": 23,
+      "presentation": "chat",
+      "platform": "whatsapp",
+      "editorialSource": "recreation",
+      "provisional": true,
+      "messageSide": "incoming",
+      "cinematicId": "chapter-01-call"
     }
   ],
   "fragments": [
@@ -1073,6 +1226,32 @@
         {
           "kind": "checkpoint",
           "id": "chapter-01-colombia"
+        }
+      ]
+    },
+    {
+      "id": "chapter-01-call",
+      "steps": [
+        {
+          "kind": "call",
+          "title": "Videollamada",
+          "text": "Representación simbólica de la conexión.",
+          "expression": "happy",
+          "label": "Terminar videollamada"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "event",
+          "id": "video-call-proposed"
+        },
+        {
+          "kind": "event",
+          "id": "video-call-sequence-completed"
+        },
+        {
+          "kind": "checkpoint",
+          "id": "chapter-01-video-call"
         }
       ]
     }

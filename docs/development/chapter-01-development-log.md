@@ -49,3 +49,7 @@ El build de referencia informa del tamaño del bundle de Phaser. Playwright requ
 ## Colombia
 
 2026-12-17 · Tested · Planos sucesivos de Brasil y Colombia para conservar el encuadre en móvil. La habitación y la silueta son provisionales, con maestro PNG y fondo WebP sin pérdida de 640 × 384 px. La composición usa el Game Shell y deja a Paulina como personaje jugable. Se verificaron recursos y destino mediante `npm run check`. Siguiente incremento, videollamada.
+
+## Videollamada
+
+2026-12-17 · Tested · La propuesta recreada de Paulina abre la llamada simulada con nombre, retrato y silueta provisional. La interfaz usa únicamente recursos locales y confirma los acontecimientos juntos tras terminar. Se verificaron las condiciones del guardado con `npm run check`. Siguiente incremento, ceremonia.

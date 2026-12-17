@@ -132,3 +132,29 @@ it("unlocks Paulina's WhatsApp-style conversation after the boxing memory", () =
     resolveCheckpoint(result.progress, "chapter-01-mutual-interest", story),
   ).toBeDefined();
 });
+
+it("confirms the proposal and simulated call at the same safe checkpoint", () => {
+  const story = productionStory;
+  const progress = initialProgress(story);
+  progress.completedEvents = [
+    "first-conversation-read",
+    "boxing-memory-completed",
+    "mutual-interest-established",
+    "colombia-sequence-completed",
+  ];
+  const proposal = story.dialogues.get("chapter-01-call-proposal");
+  const call = story.cinematics.get("chapter-01-call");
+  expect(proposal?.speaker).toBe("paulina");
+  expect(
+    resolveCheckpoint(progress, "chapter-01-video-call", story),
+  ).toBeUndefined();
+  const result = applyActions(progress, call?.actions ?? [], story);
+  expect(result.progress.completedEvents.slice(-2)).toEqual([
+    "video-call-proposed",
+    "video-call-sequence-completed",
+  ]);
+  expect(
+    resolveCheckpoint(result.progress, "chapter-01-video-call", story),
+  ).toBeDefined();
+  expect(result.progress.collectedFragments).toEqual([]);
+});

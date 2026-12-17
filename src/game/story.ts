@@ -114,6 +114,7 @@ export type Dialogue = {
   editorialSource?:
     "recreation" | "authorized-original" | "placeholder" | "cinematic";
   separator?: string;
+  cinematicId?: string;
   provisional?: boolean;
   expression?: Expression;
   outfitId?: Outfit;
@@ -137,13 +138,13 @@ export type Fragment = {
   actions: Action[];
 };
 export type CinematicCard = {
-  kind: "text";
   title: string;
   text?: string;
   label?: string;
   theme?: "night" | "memory" | "ending";
-  sceneId?: string;
-};
+} & (
+  { kind: "text"; sceneId?: string } | { kind: "call"; expression: Expression }
+);
 export type VisitStep = {
   kind: "visit";
   sceneId: string;
@@ -368,6 +369,13 @@ function validateStory(story: StoryCatalog) {
   ];
   for (const dialogue of story.dialogues.values()) {
     index(dialogue.choices ?? []);
+    if (
+      dialogue.cinematicId &&
+      (!story.cinematics.has(dialogue.cinematicId) ||
+        dialogue.nextId ||
+        dialogue.choices?.length)
+    )
+      throw new Error(`Cierre de diálogo inválido: ${dialogue.id}`);
     const nextIds = dialogueNext(dialogue);
     if (nextIds.some((id) => id && !story.dialogues.has(id)))
       throw new Error(`Destino de diálogo inválido: ${dialogue.id}`);

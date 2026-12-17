@@ -660,3 +660,91 @@ dialog button.secondary {
   object-fit: contain;
   image-rendering: pixelated;
 }
+
+.video-call {
+  position: relative;
+  width: clamp(14rem, 65vw, 28rem);
+  max-width: 100%;
+  padding: 0.7rem;
+  background: #151626;
+  color: #f7e6ee;
+  border: 1px solid #8b7093;
+  border-radius: 0.5rem;
+  text-align: left;
+}
+
+.video-call p {
+  margin: 0 0 0.45rem;
+  font-size: 0.78rem;
+}
+
+.call-status span {
+  display: inline-block;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: #c9deb8;
+}
+
+.cinematic[data-motion="on"] .call-status span {
+  animation: cinematic-stars 900ms ease-in-out infinite alternate;
+}
+
+.call-daniel {
+  min-height: clamp(5.25rem, 26dvh, 12rem);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  background: #33344f;
+  padding-block: 0.3rem;
+}
+
+.call-daniel span {
+  color: #e4cce8;
+  font-size: 0.74rem;
+}
+
+.call-silhouette {
+  width: clamp(2rem, 8dvh, 4rem);
+  aspect-ratio: 1;
+  background: #a68fae;
+  clip-path: polygon(
+    32% 6%,
+    68% 6%,
+    68% 16%,
+    76% 16%,
+    76% 47%,
+    66% 47%,
+    66% 60%,
+    85% 60%,
+    85% 74%,
+    96% 74%,
+    96% 100%,
+    4% 100%,
+    4% 74%,
+    15% 74%,
+    15% 60%,
+    34% 60%,
+    34% 47%,
+    24% 47%,
+    24% 16%,
+    32% 16%
+  );
+}
+
+.call-paulina {
+  position: absolute;
+  right: 1rem;
+  bottom: 1rem;
+  width: clamp(2.8rem, 9vw, 6rem);
+  background: #463850;
+  border: 1px solid #ab88ab;
+  text-align: center;
+  font-size: 0.65rem;
+}
+
+#cinematic-picture .call-portrait img {
+  width: 100%;
+  height: auto;
+}

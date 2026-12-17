@@ -34,7 +34,11 @@ export class DialogueView {
     private readonly settings: () => Settings,
     private readonly outfit: () => Outfit,
     private readonly catalog: () => StoryCatalog,
-    private readonly finished: (progress: Progress, actions: Action[]) => void,
+    private readonly finished: (
+      progress: Progress,
+      actions: Action[],
+      cinematicId?: string,
+    ) => void,
     private readonly onError: () => void,
     private readonly onMessage: () => void,
   ) {
@@ -170,7 +174,9 @@ export class DialogueView {
       node.presentation === "notification"
         ? "Abrir mensaje"
         : node.presentation === "chat" && !node.nextId
-          ? "Cerrar conversación"
+          ? node.cinematicId && !this.readOnly
+            ? "Ver videollamada"
+            : "Cerrar conversación"
           : "Continuar ▾";
     for (const choice of options) {
       const button = document.createElement("button");
@@ -219,8 +225,9 @@ export class DialogueView {
     const actionsToCommit = this.readOnly
       ? []
       : [...this.actions, ...this.trailing];
+    const cinematicId = this.readOnly ? undefined : node.cinematicId;
     this.cancel();
-    this.finished(progress, actionsToCommit);
+    this.finished(progress, actionsToCommit, cinematicId);
   }
 
   dismissNotification() {

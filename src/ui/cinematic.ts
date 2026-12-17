@@ -4,6 +4,9 @@ import type {
   CinematicSequence,
   VisitStep,
 } from "../game/story.ts";
+import type { Portrait } from "../game/assets.ts";
+import type { Expression } from "../game/catalog.ts";
+import { renderVideoCall } from "./video-call.ts";
 import { element } from "./interface.ts";
 
 export class CinematicView {
@@ -24,6 +27,10 @@ export class CinematicView {
     private readonly loadPicture: (
       sceneId: string,
     ) => Promise<HTMLImageElement>,
+    private readonly loadPortrait: (
+      expression: Expression,
+    ) => Promise<Portrait>,
+    private readonly callCue: () => void,
   ) {
     this.modal = element(root, "#cinematic");
     this.title = element(root, "#cinematic-title");
@@ -61,7 +68,7 @@ export class CinematicView {
       return await runSequence(
         sequence,
         async (step) => {
-          if (step.kind === "text")
+          if (step.kind !== "visit")
             return this.present(step, controller.signal);
           if (this.modal.open) this.modal.close();
           if (!visit) throw new Error("Falta el escenario temporal.");
@@ -89,7 +96,7 @@ export class CinematicView {
     this.next.textContent = step.label ?? "Continuar";
     this.picture.replaceChildren();
     this.picture.hidden = true;
-    if (step.sceneId) {
+    if (step.kind === "text" && step.sceneId) {
       this.next.disabled = true;
       try {
         const image = await this.loadPicture(step.sceneId);
@@ -100,6 +107,11 @@ export class CinematicView {
       } finally {
         this.next.disabled = false;
       }
+    }
+    if (step.kind === "call") {
+      renderVideoCall(this.picture, this.loadPortrait(step.expression), signal);
+      this.picture.hidden = false;
+      this.callCue();
     }
     if (!this.modal.open) this.modal.showModal();
     this.transition?.cancel();

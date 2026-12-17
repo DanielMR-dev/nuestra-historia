@@ -201,6 +201,8 @@ export class GameApp {
           return Promise.reject(new Error("Falta la imagen de la escena."));
         return this.assets.picture(picture);
       },
+      (expression) => this.assets.portrait(this.outfit, expression),
+      () => this.audio.cue(),
     );
     this.dialogue = new DialogueView(
       root,
@@ -208,10 +210,12 @@ export class GameApp {
       () => this.settings,
       () => this.outfit,
       () => this.catalog,
-      (progress, actions) => {
+      (progress, actions, cinematicId) => {
         this.input.clear();
         this.focusWorld();
-        void this.apply(progress, actions);
+        if (cinematicId)
+          this.openDialogue({ kind: "cinematic", id: cinematicId });
+        else void this.apply(progress, actions);
       },
       () => this.notify("No se pudo mostrar el retrato."),
       () => this.audio.cue(),
