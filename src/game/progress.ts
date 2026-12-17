@@ -64,6 +64,7 @@ export function meets(
       objective: progress.completedObjectives,
       item: progress.collectedItems,
       chapter: progress.unlockedChapters,
+      "completed-chapter": progress.completedChapters,
     };
     let matched: boolean;
     if (kind === "flag")

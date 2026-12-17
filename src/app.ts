@@ -510,8 +510,10 @@ export class GameApp {
     } finally {
       this.busy = false;
       this.setLoading(false);
-      if (this.running) this.focusWorld();
-      else this.refreshMenu();
+      if (this.running) {
+        if (this.completedCheckpoint()) void this.showCompletion();
+        else this.focusWorld();
+      } else this.refreshMenu();
     }
   }
 
@@ -649,6 +651,7 @@ export class GameApp {
   private canMove() {
     return (
       this.running &&
+      !this.completedCheckpoint() &&
       !this.busy &&
       !this.pause.open &&
       !this.settingsPanel.modal.open &&
@@ -741,7 +744,10 @@ export class GameApp {
       const actions = await this.cinematic.play(sequence, (step, signal) =>
         this.visitScene(step, signal),
       );
-      if (actions) await this.apply(this.progress, actions);
+      if (actions) {
+        await this.apply(this.progress, actions);
+        if (this.completedCheckpoint()) await this.showCompletion();
+      }
     } catch {
       this.notify("No se pudo abrir la secuencia. Puedes volver a intentarlo.");
     } finally {
@@ -798,6 +804,23 @@ export class GameApp {
       if (this.running && this.displayedScene === visit)
         await mount(original, spawn, outfit);
     }
+  }
+
+  private completedCheckpoint() {
+    return (
+      this.catalog.chapters.get(this.progress.chapterId)
+        ?.completionCheckpointId === this.progress.checkpointId
+    );
+  }
+
+  private async showCompletion() {
+    const summaryId = this.catalog.chapters.get(
+      this.progress.chapterId,
+    )?.completionSummaryId;
+    const summary = summaryId && this.catalog.cinematics.get(summaryId);
+    if (!summary || !("steps" in summary)) return;
+    const completed = await this.cinematic.play(summary);
+    if (completed) await this.returnToMenu();
   }
 
   private interactionRoute(entry: Interaction) {

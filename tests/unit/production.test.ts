@@ -186,3 +186,24 @@ it.each([false, true])(
     ).toEqual(first.progress);
   },
 );
+
+it("completes chapter I without opening the planned chapter or completing the game", () => {
+  const story = productionStory;
+  const progress = initialProgress(story);
+  const end = story.cinematics.get("chapter-01-ending");
+  const allEvents = story.chapters.get("chapter-01")?.events ?? [];
+  progress.completedEvents = allEvents.filter(
+    (id) => id !== "chapter-01-completed",
+  );
+  progress.collectedFragments = ["connection"];
+  expect(
+    resolveCheckpoint(progress, "chapter-01-completed", story),
+  ).toBeUndefined();
+  const result = applyActions(progress, end?.actions ?? [], story);
+  expect(result.progress.completedChapters).toEqual(["chapter-01"]);
+  expect(result.progress.unlockedChapters).toEqual(["chapter-01"]);
+  expect(result.progress.gameCompleted).toBe(false);
+  expect(
+    resolveCheckpoint(result.progress, "chapter-01-completed", story),
+  ).toBeDefined();
+});

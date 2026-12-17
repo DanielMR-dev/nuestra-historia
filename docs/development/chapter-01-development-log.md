@@ -57,3 +57,7 @@ El build de referencia informa del tamaño del bundle de Phaser. Playwright requ
 ## Ceremonia de Conexión
 
 2026-12-17 · Tested · Cristal rosa y violeta, sonido y destellos independientes. Catálogo y pruebas protegen la entrega de Conexión hasta después de la llamada. Las partidas antiguas ven la ceremonia sin recibir una copia. Se verificaron el WebP con alfa, la idempotencia y el checkpoint con `npm run check`. Siguiente incremento, cierre.
+
+## Cierre
+
+2026-12-17 · Tested · La salida presenta la reflexión, registra `chapter-01-completed` y abre el resumen con el título del capítulo II. La restauración abre el resumen desde Brasil. Se verificó con `npm run check`. Siguiente incremento, audio.

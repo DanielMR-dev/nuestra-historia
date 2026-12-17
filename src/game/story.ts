@@ -4,7 +4,14 @@ import type { Direction, Expression, Outfit } from "./catalog.ts";
 
 export type Condition = {
   kind:
-    "fragment" | "event" | "objective" | "item" | "flag" | "chapter" | "choice";
+    | "fragment"
+    | "event"
+    | "objective"
+    | "item"
+    | "flag"
+    | "chapter"
+    | "completed-chapter"
+    | "choice";
   id: string;
   value?: string;
   absent?: boolean;
@@ -55,6 +62,7 @@ export type Chapter = {
   outfitId: Outfit;
   initialCheckpointId: string;
   completionCheckpointId?: string;
+  completionSummaryId?: string;
   introId?: string;
   objectives: string[];
   dialogues: string[];
@@ -261,6 +269,10 @@ function validateStory(story: StoryCatalog) {
         chapter.id ||
       story.checkpoints.get(chapter.initialCheckpointId)?.sceneId !==
         chapter.sceneId ||
+      (chapter.completionSummaryId &&
+        !(
+          "steps" in (story.cinematics.get(chapter.completionSummaryId) ?? {})
+        )) ||
       (chapter.completionCheckpointId &&
         story.checkpoints.get(chapter.completionCheckpointId)?.chapterId !==
           chapter.id) ||
@@ -355,6 +367,7 @@ function validateStory(story: StoryCatalog) {
     objective: story.objectives,
     fragment: story.fragments,
     chapter: story.chapters,
+    "completed-chapter": story.chapters,
   };
   for (const condition of conditions) {
     if (condition.kind === "flag") continue;

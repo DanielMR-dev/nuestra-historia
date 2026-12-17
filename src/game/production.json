@@ -41,10 +41,13 @@
         "mutual-interest-established",
         "colombia-sequence-completed",
         "video-call-proposed",
-        "video-call-sequence-completed"
+        "video-call-sequence-completed",
+        "chapter-01-completed"
       ],
       "nextChapterId": "chapter-02",
-      "introId": "chapter-01-intro"
+      "introId": "chapter-01-intro",
+      "completionCheckpointId": "chapter-01-completed",
+      "completionSummaryId": "chapter-01-summary"
     }
   ],
   "scenes": [
@@ -415,7 +418,55 @@
           "action": {
             "kind": "dialogue",
             "id": "chapter-01-look-exit"
-          }
+          },
+          "routes": [
+            {
+              "conditions": [
+                {
+                  "kind": "event",
+                  "id": "first-conversation-read"
+                },
+                {
+                  "kind": "event",
+                  "id": "boxing-memory-completed"
+                },
+                {
+                  "kind": "event",
+                  "id": "mutual-interest-established"
+                },
+                {
+                  "kind": "event",
+                  "id": "colombia-sequence-completed"
+                },
+                {
+                  "kind": "event",
+                  "id": "video-call-proposed"
+                },
+                {
+                  "kind": "event",
+                  "id": "video-call-sequence-completed"
+                },
+                {
+                  "kind": "event",
+                  "id": "connection-ceremony-completed"
+                },
+                {
+                  "kind": "fragment",
+                  "id": "connection"
+                },
+                {
+                  "kind": "event",
+                  "id": "chapter-01-completed",
+                  "absent": true
+                }
+              ],
+              "action": {
+                "kind": "cinematic",
+                "id": "chapter-01-ending"
+              },
+              "label": "Salida · Las ganas de encontrarnos"
+            }
+          ]
         },
         {
           "id": "chapter-01-bed",
@@ -576,6 +627,48 @@
             }
           ],
           "text": "Vuelve al celular para recordar la conexión."
+        },
+        {
+          "conditions": [
+            {
+              "kind": "event",
+              "id": "first-conversation-read"
+            },
+            {
+              "kind": "event",
+              "id": "boxing-memory-completed"
+            },
+            {
+              "kind": "event",
+              "id": "mutual-interest-established"
+            },
+            {
+              "kind": "event",
+              "id": "colombia-sequence-completed"
+            },
+            {
+              "kind": "event",
+              "id": "video-call-proposed"
+            },
+            {
+              "kind": "event",
+              "id": "video-call-sequence-completed"
+            },
+            {
+              "kind": "event",
+              "id": "connection-ceremony-completed"
+            },
+            {
+              "kind": "fragment",
+              "id": "connection"
+            },
+            {
+              "kind": "event",
+              "id": "chapter-01-completed",
+              "absent": true
+            }
+          ],
+          "text": "Acércate a la salida para cerrar este capítulo."
         }
       ]
     },
@@ -866,6 +959,58 @@
         {
           "kind": "event",
           "id": "video-call-sequence-completed"
+        }
+      ]
+    },
+    {
+      "id": "chapter-01-completed",
+      "sceneId": "brazil-bedroom",
+      "chapterId": "chapter-01",
+      "spawn": {
+        "x": 524,
+        "y": 346,
+        "direction": "down"
+      },
+      "conditions": [
+        {
+          "kind": "event",
+          "id": "first-conversation-read"
+        },
+        {
+          "kind": "event",
+          "id": "boxing-memory-completed"
+        },
+        {
+          "kind": "event",
+          "id": "mutual-interest-established"
+        },
+        {
+          "kind": "event",
+          "id": "colombia-sequence-completed"
+        },
+        {
+          "kind": "event",
+          "id": "video-call-proposed"
+        },
+        {
+          "kind": "event",
+          "id": "video-call-sequence-completed"
+        },
+        {
+          "kind": "event",
+          "id": "connection-ceremony-completed"
+        },
+        {
+          "kind": "fragment",
+          "id": "connection"
+        },
+        {
+          "kind": "event",
+          "id": "chapter-01-completed"
+        },
+        {
+          "kind": "completed-chapter",
+          "id": "chapter-01"
         }
       ]
     }
@@ -1401,6 +1546,51 @@
         {
           "kind": "checkpoint",
           "id": "chapter-01-connection"
+        }
+      ]
+    },
+    {
+      "id": "chapter-01-ending",
+      "steps": [
+        {
+          "kind": "text",
+          "theme": "ending",
+          "title": "Las ganas de encontrarnos",
+          "text": "Todo comenzó con un mensaje. Y después de tantas conversaciones, llegaría el momento de encontrarnos.",
+          "label": "Completar capítulo"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "event",
+          "id": "chapter-01-completed"
+        },
+        {
+          "kind": "complete-chapter",
+          "id": "chapter-01"
+        },
+        {
+          "kind": "checkpoint",
+          "id": "chapter-01-completed"
+        }
+      ]
+    },
+    {
+      "id": "chapter-01-summary",
+      "steps": [
+        {
+          "kind": "text",
+          "theme": "ending",
+          "title": "CAPÍTULO I COMPLETADO",
+          "text": "Fragmento obtenido: Conexión",
+          "label": "Continuar"
+        },
+        {
+          "kind": "text",
+          "theme": "ending",
+          "title": "CAPÍTULO II",
+          "text": "Ahora sí, frente a frente",
+          "label": "Menú principal"
         }
       ]
     }

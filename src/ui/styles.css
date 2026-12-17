@@ -799,3 +799,12 @@ dialog button.secondary {
 .cinematic[data-motion="on"] .fragment-crystal::after {
   animation: cinematic-stars 1100ms ease-in-out infinite alternate;
 }
+
+.cinematic[data-theme="memory"] {
+  background: #302c3c;
+  border-color: #95848c;
+}
+
+.cinematic[data-theme="ending"] .cinematic-stage {
+  background: radial-gradient(ellipse at center, #594155, transparent 72%);
+}
