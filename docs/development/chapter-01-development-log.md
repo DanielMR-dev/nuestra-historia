@@ -37,3 +37,7 @@ El build de referencia informa del tamaño del bundle de Phaser. Playwright requ
 ## Primer intercambio
 
 2026-12-17 · Tested · Los seis mensajes recreados se guardan en `chapter-01-first-message` cuando termina el chat. El historial permite releerlos. Se verificaron la restauración y la reserva del fragmento mediante `npm run check` y los recorridos de chat. Siguiente incremento, recuerdo del gimnasio.
+
+## Recuerdo del gimnasio
+
+2026-12-17 · Tested · Biblioteca, escenario temporal, Sport y regreso seguro. El maestro PNG y el WebP sin pérdida son una representación provisional original de 640 × 384 px. El escenario comparte la instancia Phaser. Catálogo, carga y restauración comprobados con `npm run check` y Playwright. Siguiente incremento, interés mutuo.

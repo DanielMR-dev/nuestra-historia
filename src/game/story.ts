@@ -23,7 +23,8 @@ export type Action = {
     | "checkpoint"
     | "transition"
     | "dialogue"
-    | "cinematic";
+    | "cinematic"
+    | "end-visit";
   id: string;
   repeatId?: string;
 };
@@ -44,6 +45,7 @@ export type Interaction = Point & {
   facing?: boolean;
   conditions?: Condition[];
   action: Action;
+  routes?: { conditions: Condition[]; action: Action; label?: string }[];
 };
 export type Chapter = {
   id: string;
@@ -88,6 +90,7 @@ export type SceneDefinition = {
     music?: "prototype" | "off";
     lights?: AmbientLight[];
   };
+  hints?: { conditions: Condition[]; text: string }[];
   solids: Solid[];
   interactions: Interaction[];
 };
@@ -133,13 +136,21 @@ export type Fragment = {
   chapterId: string;
   actions: Action[];
 };
-export type CinematicStep = {
+export type CinematicCard = {
   kind: "text";
   title: string;
   text?: string;
   label?: string;
   theme?: "night" | "memory" | "ending";
 };
+export type VisitStep = {
+  kind: "visit";
+  sceneId: string;
+  spawn: Checkpoint["spawn"];
+  outfitId: Outfit;
+  exitInteractionId: string;
+};
+export type CinematicStep = CinematicCard | VisitStep;
 export type Cinematic = { id: string; actions?: Action[] } & (
   { dialogueId: string } | { steps: CinematicStep[]; allowSkip?: boolean }
 );
@@ -279,10 +290,14 @@ function validateStory(story: StoryCatalog) {
     transition: story.checkpoints,
     dialogue: story.dialogues,
     cinematic: story.cinematics,
+    "end-visit": story.cinematics,
   };
   const actions = [
     ...scenes.flatMap((scene) =>
-      scene.interactions.map((entry) => entry.action),
+      scene.interactions.flatMap((entry) => [
+        entry.action,
+        ...(entry.routes ?? []).map((route) => route.action),
+      ]),
     ),
     ...Array.from(story.fragments.values()).flatMap((entry) => entry.actions),
     ...Array.from(story.dialogues.values()).flatMap(
@@ -313,9 +328,13 @@ function validateStory(story: StoryCatalog) {
     ...Array.from(story.checkpoints.values()).flatMap(
       (entry) => entry.conditions ?? [],
     ),
-    ...scenes.flatMap((scene) =>
-      scene.interactions.flatMap((entry) => entry.conditions ?? []),
-    ),
+    ...scenes.flatMap((scene) => [
+      ...(scene.hints ?? []).flatMap((hint) => hint.conditions),
+      ...scene.interactions.flatMap((entry) => [
+        ...(entry.conditions ?? []),
+        ...(entry.routes ?? []).flatMap((route) => route.conditions),
+      ]),
+    ]),
     ...Array.from(story.dialogues.values()).flatMap((entry) => [
       ...(entry.conditions ?? []),
       ...(entry.choices ?? []).flatMap((choice) => choice.conditions ?? []),
@@ -366,6 +385,23 @@ function validateStory(story: StoryCatalog) {
         : !story.dialogues.has(cinematic.dialogueId)
     )
       throw new Error(`Cinemática inválida: ${cinematic.id}`);
+    if ("steps" in cinematic)
+      for (const step of cinematic.steps) {
+        if (step.kind !== "visit") continue;
+        const scene = story.scenes.get(step.sceneId);
+        const exit = scene?.interactions.find(
+          (entry) => entry.id === step.exitInteractionId,
+        );
+        if (
+          !scene ||
+          !safeSpawn(scene, step.spawn) ||
+          !exit ||
+          !safeSpawn(scene, exit) ||
+          exit.action.kind !== "end-visit" ||
+          exit.action.id !== cinematic.id
+        )
+          throw new Error(`Visita inválida: ${cinematic.id}`);
+      }
   }
 }
 

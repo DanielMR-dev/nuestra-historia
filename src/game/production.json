@@ -27,7 +27,11 @@
         "chapter-01-chat-first-end"
       ],
       "fragments": ["connection"],
-      "events": ["first-conversation-read", "connection-ceremony-completed"],
+      "events": [
+        "first-conversation-read",
+        "connection-ceremony-completed",
+        "boxing-memory-completed"
+      ],
       "nextChapterId": "chapter-02",
       "introId": "chapter-01-intro"
     }
@@ -250,7 +254,27 @@
           "action": {
             "kind": "dialogue",
             "id": "chapter-01-look-bookcase"
-          }
+          },
+          "routes": [
+            {
+              "conditions": [
+                {
+                  "kind": "event",
+                  "id": "first-conversation-read"
+                },
+                {
+                  "kind": "event",
+                  "id": "boxing-memory-completed",
+                  "absent": true
+                }
+              ],
+              "action": {
+                "kind": "cinematic",
+                "id": "chapter-01-boxing"
+              },
+              "label": "Biblioteca · Recuerdo de boxeo"
+            }
+          ]
         },
         {
           "id": "chapter-01-exit",
@@ -308,7 +332,108 @@
         "x": 511,
         "y": 140,
         "historyId": "chapter-01-phone-read"
-      }
+      },
+      "hints": [
+        {
+          "conditions": [
+            {
+              "kind": "event",
+              "id": "first-conversation-read"
+            },
+            {
+              "kind": "event",
+              "id": "boxing-memory-completed",
+              "absent": true
+            }
+          ],
+          "text": "Revisa la biblioteca para recordar dónde se cruzaron sus caminos."
+        }
+      ]
+    },
+    {
+      "id": "boxing-gym",
+      "title": "Gimnasio de boxeo · Recuerdo provisional",
+      "width": 640,
+      "height": 384,
+      "background": {
+        "path": "assets/environments/chapter-01/boxing-gym/background.webp",
+        "width": 640,
+        "height": 384
+      },
+      "environment": {
+        "backgroundColor": "#282632",
+        "music": "off"
+      },
+      "solids": [
+        {
+          "x": 0,
+          "y": 0,
+          "width": 640,
+          "height": 126
+        },
+        {
+          "x": 0,
+          "y": 125,
+          "width": 24,
+          "height": 259
+        },
+        {
+          "x": 616,
+          "y": 125,
+          "width": 24,
+          "height": 259
+        },
+        {
+          "x": 24,
+          "y": 363,
+          "width": 592,
+          "height": 21
+        },
+        {
+          "x": 64,
+          "y": 126,
+          "width": 323,
+          "height": 169
+        },
+        {
+          "x": 446,
+          "y": 143,
+          "width": 29,
+          "height": 57
+        },
+        {
+          "x": 524,
+          "y": 143,
+          "width": 29,
+          "height": 57
+        },
+        {
+          "x": 481,
+          "y": 241,
+          "width": 111,
+          "height": 27
+        }
+      ],
+      "interactions": [
+        {
+          "id": "boxing-exit",
+          "kind": "door",
+          "label": "Volver a la habitación",
+          "x": 522,
+          "y": 327,
+          "radius": 33,
+          "action": {
+            "kind": "end-visit",
+            "id": "chapter-01-boxing"
+          }
+        }
+      ],
+      "hints": [
+        {
+          "conditions": [],
+          "text": "Explora el gimnasio. El tapete del lado derecho marca el regreso."
+        }
+      ]
     }
   ],
   "checkpoints": [
@@ -367,6 +492,26 @@
         {
           "kind": "event",
           "id": "connection-ceremony-completed"
+        }
+      ]
+    },
+    {
+      "id": "chapter-01-boxing-memory",
+      "sceneId": "brazil-bedroom",
+      "chapterId": "chapter-01",
+      "spawn": {
+        "x": 156,
+        "y": 330,
+        "direction": "left"
+      },
+      "conditions": [
+        {
+          "kind": "event",
+          "id": "first-conversation-read"
+        },
+        {
+          "kind": "event",
+          "id": "boxing-memory-completed"
         }
       ]
     }
@@ -596,6 +741,39 @@
           "title": "Dos países, una conexión",
           "text": "Dos personas. Dos países. Una historia que todavía no sabía que estaba comenzando.",
           "label": "Entrar a la habitación"
+        }
+      ]
+    },
+    {
+      "id": "chapter-01-boxing",
+      "steps": [
+        {
+          "kind": "text",
+          "theme": "memory",
+          "title": "Antes de conocernos",
+          "text": "Nuestros caminos ya se habían cruzado, mucho antes de que decidiéramos conocernos.",
+          "label": "Entrar al recuerdo"
+        },
+        {
+          "kind": "visit",
+          "sceneId": "boxing-gym",
+          "spawn": {
+            "x": 413,
+            "y": 274,
+            "direction": "up"
+          },
+          "outfitId": "sport",
+          "exitInteractionId": "boxing-exit"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "event",
+          "id": "boxing-memory-completed"
+        },
+        {
+          "kind": "checkpoint",
+          "id": "chapter-01-boxing-memory"
         }
       ]
     }

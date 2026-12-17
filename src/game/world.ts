@@ -10,7 +10,8 @@ import type { Checkpoint, Interaction, SceneDefinition } from "./story.ts";
 
 export type WorldOptions = {
   scene: SceneDefinition;
-  checkpoint: Checkpoint;
+  spawn: Checkpoint["spawn"];
+  direction: Checkpoint["spawn"]["direction"];
   progress: () => Progress;
   walk: WalkAssets;
   input: Input;
@@ -50,7 +51,7 @@ export class WorldScene extends Phaser.Scene {
     this.options = options;
     this.currentTrigger = undefined;
     this.reportAt = 0;
-    const { scene, checkpoint, walk } = options;
+    const { scene, spawn, walk } = options;
     if (scene.background) {
       this.add
         .image(0, 0, sceneImageKey(scene.background))
@@ -64,12 +65,7 @@ export class WorldScene extends Phaser.Scene {
         .setDepth(layer.depth);
     }
     this.physics.world.setBounds(0, 0, scene.width, scene.height);
-    this.player = new Player(
-      this,
-      checkpoint.spawn,
-      options.progress().player.direction,
-      walk,
-    );
+    this.player = new Player(this, spawn, options.direction, walk);
     for (const solid of scene.solids) {
       const npc = solid.style === "npc";
       const shape = this.add

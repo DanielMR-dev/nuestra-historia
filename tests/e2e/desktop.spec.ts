@@ -849,3 +849,69 @@ test("conserva las claves de v0.1.0 al iniciar producción y reanuda el prototip
   await expect(page.locator("#fragments")).toHaveText("Fragmentos: 1");
   expect(await readLegacy()).toEqual(legacy);
 });
+
+test("visita el gimnasio con Sport y guarda después de restaurar Brasil", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript((key) => {
+    if (localStorage.getItem(key)) return;
+    localStorage.setItem(
+      key,
+      JSON.stringify({
+        schemaVersion: 1,
+        gameVersion: "0.3.0",
+        savedAt: "2026-12-17T12:00:00.000Z",
+        progress: {
+          chapterId: "chapter-01",
+          sceneId: "brazil-bedroom",
+          checkpointId: "chapter-01-first-message",
+          player: {
+            characterId: "paulina",
+            outfitId: "home-denim",
+            direction: "up",
+          },
+          completedEvents: ["first-conversation-read"],
+          completedObjectives: ["read-first-conversation"],
+          collectedFragments: [],
+          unlockedChapters: ["chapter-01"],
+          completedChapters: [],
+          collectedItems: [],
+          narrativeFlags: {},
+          choices: {},
+          gameCompleted: false,
+        },
+      }),
+    );
+  }, storySaveKeys.primary);
+  await page.goto("/");
+  await continueGame(page).click();
+  await enableDebug(page);
+  await walkTo(page, "ArrowDown", "y", 327);
+  await walkTo(page, "ArrowLeft", "x", 166, true);
+  await expect(page.locator("#interaction-prompt")).toContainText(
+    "Recuerdo de boxeo",
+  );
+  await page.keyboard.press("e");
+  await page.getByRole("button", { name: "Entrar al recuerdo" }).click();
+  await expect(page.locator("#area")).toContainText("Gimnasio de boxeo");
+  await expect(page.locator("#inspect")).toContainText("Vestuario sport");
+  const checkpoint = () =>
+    page.evaluate(
+      (key) =>
+        JSON.parse(localStorage.getItem(key) ?? "{}").progress?.checkpointId,
+      storySaveKeys.primary,
+    );
+  expect(await checkpoint()).toBe("chapter-01-first-message");
+  await walkTo(page, "ArrowDown", "y", 327);
+  await walkTo(page, "ArrowRight", "x", 514);
+  await expect(page.locator("#interaction-prompt")).toContainText(
+    "Volver a la habitación",
+  );
+  await page.keyboard.press("e");
+  await expect(page.locator("#area")).toHaveText(
+    "Habitación de Paulina · Brasil",
+  );
+  await expect(page.locator("#inspect")).toContainText("Vestuario home-denim");
+  await expect.poll(checkpoint).toBe("chapter-01-boxing-memory");
+});

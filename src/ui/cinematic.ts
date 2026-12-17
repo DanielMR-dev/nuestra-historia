@@ -1,5 +1,9 @@
 import { runSequence } from "../game/cinematic.ts";
-import type { CinematicSequence, CinematicStep } from "../game/story.ts";
+import type {
+  CinematicCard,
+  CinematicSequence,
+  VisitStep,
+} from "../game/story.ts";
 import { element } from "./interface.ts";
 
 export class CinematicView {
@@ -38,7 +42,10 @@ export class CinematicView {
     return this.controller !== undefined;
   }
 
-  async play(sequence: CinematicSequence) {
+  async play(
+    sequence: CinematicSequence,
+    visit?: (step: VisitStep, signal: AbortSignal) => Promise<void>,
+  ) {
     if (this.active) return;
     const controller = new AbortController();
     this.controller = controller;
@@ -48,7 +55,13 @@ export class CinematicView {
     try {
       return await runSequence(
         sequence,
-        (step) => this.present(step),
+        async (step) => {
+          if (step.kind === "text") return this.present(step);
+          if (this.modal.open) this.modal.close();
+          if (!visit) throw new Error("Falta el escenario temporal.");
+          await visit(step, controller.signal);
+          return "advance";
+        },
         controller.signal,
       );
     } finally {
@@ -60,7 +73,7 @@ export class CinematicView {
     }
   }
 
-  private present(step: CinematicStep) {
+  private present(step: CinematicCard) {
     this.modal.dataset.theme = step.theme ?? "night";
     this.title.textContent = step.title;
     this.text.textContent = step.text ?? "";

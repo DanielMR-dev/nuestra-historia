@@ -1,7 +1,7 @@
 import Phaser from "phaser";
 import { AssetManager } from "./game/assets.ts";
 import type { WalkAssets } from "./game/assets.ts";
-import type { Outfit } from "./game/catalog.ts";
+import type { Direction, Outfit } from "./game/catalog.ts";
 import { Input } from "./game/input.ts";
 import type { InputAction } from "./game/input.ts";
 import {
@@ -20,8 +20,18 @@ import {
   storySaveKeys,
 } from "./game/save.ts";
 import type { SaveStatus, Settings, WriteResult } from "./game/save.ts";
-import { productionStory, story as prototypeStory } from "./game/story.ts";
-import type { Action, Interaction } from "./game/story.ts";
+import {
+  productionStory,
+  safeSpawn,
+  story as prototypeStory,
+} from "./game/story.ts";
+import type {
+  Action,
+  Checkpoint,
+  Interaction,
+  SceneDefinition,
+  VisitStep,
+} from "./game/story.ts";
 import {
   BootScene,
   MainMenuScene,
@@ -89,6 +99,8 @@ export class GameApp {
   private readonly continueButton: HTMLButtonElement;
   private progress = initialProgress(productionStory);
   private walk?: WalkAssets;
+  private displayedScene?: SceneDefinition;
+  private visitExit?: { id: string; finish: () => void };
   private outfit: Outfit = this.progress.player.outfitId;
   private status: SaveStatus = { kind: "unavailable" };
   private saveStatus = "Sin sesión";
@@ -224,7 +236,7 @@ export class GameApp {
           } else this.notify("La cinemática de prueba está en el anexo.");
         },
         checkpoint: () => {
-          if (this.canMove())
+          if (this.canMove() && !this.cinematic.active)
             void this.apply(this.progress, [
               { kind: "checkpoint", id: this.progress.checkpointId },
             ]);
@@ -503,14 +515,29 @@ export class GameApp {
     const scene = checkpoint && this.catalog.scenes.get(checkpoint.sceneId);
     if (!checkpoint || !scene || progress.sceneId !== scene.id)
       throw new Error("Escenario desconocido");
-    const previousScene = this.running
-      ? this.catalog.scenes.get(this.progress.sceneId)
-      : undefined;
+    await this.mountWorld(
+      scene,
+      checkpoint.spawn,
+      progress.player.outfitId,
+      progress.player.direction,
+    );
+    this.progress = progress;
+  }
+
+  private async mountWorld(
+    scene: SceneDefinition,
+    spawn: Checkpoint["spawn"],
+    outfit: Outfit,
+    direction: Direction = spawn.direction,
+    retainPrevious = false,
+  ) {
+    const previousScene = this.displayedScene;
+    const previousWalk = this.walk;
     const walk = await new Promise<WalkAssets>((complete, fail) => {
       this.game.scene.start("preload", {
         load: async () => {
           const [assets] = await Promise.all([
-            this.assets.walk(progress.player.outfitId),
+            this.assets.walk(outfit),
             this.assets.loadScenery(scene),
           ]);
           return assets;
@@ -534,15 +561,16 @@ export class GameApp {
       scale.getParentBounds();
       scale.setGameSize(width, height);
     }
-    this.progress = progress;
+    this.displayedScene = scene;
     this.walk = walk;
-    this.outfit = progress.player.outfitId;
+    this.outfit = outfit;
     this.game.scene.stop("main-menu");
     this.game.scene.stop("world");
     await new Promise<void>((resolve) => {
       this.game.scene.start("world", {
         scene,
-        checkpoint,
+        spawn,
+        direction,
         progress: () => this.progress,
         walk,
         input: this.input,
@@ -560,8 +588,14 @@ export class GameApp {
       } satisfies import("./game/world.ts").WorldOptions);
     });
     await Promise.all([
-      this.assets.retainWalks(walk),
-      this.assets.retainScenery(scene),
+      this.assets.retainWalks(
+        walk,
+        ...(retainPrevious && previousWalk ? [previousWalk] : []),
+      ),
+      this.assets.retainScenery(
+        scene,
+        retainPrevious ? previousScene : undefined,
+      ),
     ]);
     this.scheduleViewport();
     this.debug?.refresh();
@@ -580,6 +614,7 @@ export class GameApp {
     this.game.scene.stop("world");
     this.game.scene.start("main-menu");
     this.walk = undefined;
+    this.displayedScene = undefined;
     this.debug?.toggle(false);
     this.play.hidden = true;
     this.menu.hidden = false;
@@ -601,7 +636,7 @@ export class GameApp {
       !this.pause.open &&
       !this.settingsPanel.modal.open &&
       !this.confirm.open &&
-      !this.cinematic.active &&
+      (!this.cinematic.active || this.visitExit !== undefined) &&
       !this.dialogue.modal.open
     );
   }
@@ -654,7 +689,11 @@ export class GameApp {
     if (!this.canMove() || this.outfitBusy) return;
     this.input.clear();
     this.phoneAlert.arrive();
-    const action = entry.action;
+    if (this.visitExit) {
+      if (entry.id === this.visitExit.id) this.visitExit.finish();
+      return;
+    }
+    const action = this.interactionRoute(entry)?.action ?? entry.action;
     if (action.kind === "dialogue" || action.kind === "cinematic") {
       this.openDialogue(action);
     } else void this.apply(this.progress, [action]);
@@ -682,12 +721,72 @@ export class GameApp {
   ) {
     this.input.clear();
     try {
-      const actions = await this.cinematic.play(sequence);
+      const actions = await this.cinematic.play(sequence, (step, signal) =>
+        this.visitScene(step, signal),
+      );
       if (actions) await this.apply(this.progress, actions);
+    } catch {
+      this.notify("No se pudo abrir el recuerdo. Puedes volver a intentarlo.");
     } finally {
       this.input.clear();
       this.focusWorldIfClear();
     }
+  }
+
+  private async visitScene(step: VisitStep, signal: AbortSignal) {
+    const original = this.displayedScene;
+    const visit = this.catalog.scenes.get(step.sceneId);
+    const player = this.world.player;
+    const checkpoint = this.catalog.checkpoints.get(this.progress.checkpointId);
+    if (!original || !visit || !player || !checkpoint)
+      throw new Error("Escenario desconocido.");
+    const origin = { x: player.x, y: player.y, direction: player.direction };
+    const spawn = safeSpawn(original, origin) ? origin : checkpoint.spawn;
+    const outfit = this.outfit;
+    const mount = async (
+      scene: SceneDefinition,
+      position: Checkpoint["spawn"],
+      garment: Outfit,
+    ) => {
+      this.busy = true;
+      this.setLoading(true);
+      try {
+        await this.mountWorld(
+          scene,
+          position,
+          garment,
+          position.direction,
+          scene === visit,
+        );
+        this.get("#area").textContent = scene.title;
+      } finally {
+        this.busy = false;
+        this.setLoading(false);
+      }
+    };
+    try {
+      await mount(visit, step.spawn, step.outfitId);
+      if (signal.aborted) return;
+      await new Promise<void>((resolve) => {
+        const finish = () => {
+          signal.removeEventListener("abort", finish);
+          this.visitExit = undefined;
+          resolve();
+        };
+        signal.addEventListener("abort", finish, { once: true });
+        this.visitExit = { id: step.exitInteractionId, finish };
+        this.focusWorld();
+      });
+    } finally {
+      if (this.running && this.displayedScene === visit)
+        await mount(original, spawn, outfit);
+    }
+  }
+
+  private interactionRoute(entry: Interaction) {
+    return entry.routes?.find((route) =>
+      meets(this.progress, route.conditions),
+    );
   }
 
   private async apply(progress: Progress, actions: Action[]) {
@@ -781,9 +880,12 @@ export class GameApp {
   }
 
   private describe(entry?: Interaction) {
+    const hint = this.displayedScene?.hints?.find((entry) =>
+      meets(this.progress, entry.conditions),
+    );
     const label = entry
-      ? `Interactuar · ${entry.label}${this.touchMedia.matches ? "" : " (E)"}`
-      : "Explora el escenario";
+      ? `Interactuar · ${this.interactionRoute(entry)?.label ?? entry.label}${this.touchMedia.matches ? "" : " (E)"}`
+      : (hint?.text ?? "Explora el escenario");
     if (this.targetLabel !== label) {
       this.targetLabel = label;
       this.get("#interaction-prompt").textContent = label;
@@ -911,7 +1013,13 @@ export class GameApp {
   }
 
   private async changeOutfit(outfit: Outfit) {
-    if (!this.canMove() || this.outfitBusy || outfit === this.outfit) return;
+    if (
+      !this.canMove() ||
+      this.cinematic.active ||
+      this.outfitBusy ||
+      outfit === this.outfit
+    )
+      return;
     this.outfitBusy = true;
     try {
       const walk = await this.assets.walk(outfit);
