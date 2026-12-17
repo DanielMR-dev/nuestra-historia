@@ -29,3 +29,7 @@ El build de referencia informa del tamaño del bundle de Phaser. Playwright requ
 ## Aviso del celular
 
 2026-12-17 · Tested · Aviso en el HUD y junto al celular, disparado por exploración o primera interacción. El aviso se reconstruye al continuar y se limpia al leer el mensaje. Temporizador verificado con `npm run check`. Siguiente incremento, interfaz de chat.
+
+## Presentación de chat
+
+2026-12-17 · Tested · Encabezado, separadores, estilos configurables, procedencia y lectura del historial. `npm run check` verificó el contrato y la presentación existía en los recorridos de chat. Siguiente incremento, conversación iniciada por Daniel.

@@ -147,7 +147,11 @@ export function mount(root: HTMLElement) {
         </div>
       </dialog>
       <dialog id="dialogue" aria-labelledby="speaker" class="dialogue">
+        <header id="chat-header" hidden>
+          <strong>Daniel</strong><span id="chat-platform"></span>
+        </header>
         <p id="provisional" hidden>Texto provisional</p>
+        <p id="chat-separator" hidden></p>
         <ol id="chat-history" aria-label="Mensajes anteriores" hidden></ol>
         <div class="dialogue-layout">
           <div id="portrait"></div>

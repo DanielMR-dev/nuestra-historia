@@ -106,6 +106,10 @@ export type Dialogue = {
   text: string;
   presentation?: "notification" | "chat";
   messageSide?: "incoming" | "outgoing";
+  platform?: "instagram" | "whatsapp";
+  editorialSource?:
+    "recreation" | "authorized-original" | "placeholder" | "cinematic";
+  separator?: string;
   provisional?: boolean;
   expression?: Expression;
   outfitId?: Outfit;

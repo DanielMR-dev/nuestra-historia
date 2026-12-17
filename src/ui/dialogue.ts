@@ -15,6 +15,10 @@ export class DialogueView {
   private portrait: HTMLElement;
   private provisional: HTMLElement;
   private history: HTMLElement;
+  private header: HTMLElement;
+  private platform: HTMLElement;
+  private separator: HTMLElement;
+  private readOnly = false;
   private dismissButton: HTMLButtonElement;
   private node?: Dialogue;
   private draft?: Progress;
@@ -32,6 +36,7 @@ export class DialogueView {
     private readonly catalog: () => StoryCatalog,
     private readonly finished: (progress: Progress, actions: Action[]) => void,
     private readonly onError: () => void,
+    private readonly onMessage: () => void,
   ) {
     this.modal = element(root, "#dialogue");
     this.line = element(root, "#line");
@@ -41,6 +46,9 @@ export class DialogueView {
     this.portrait = element(root, "#portrait");
     this.provisional = element(root, "#provisional");
     this.history = element(root, "#chat-history");
+    this.header = element(root, "#chat-header");
+    this.platform = element(root, "#chat-platform");
+    this.separator = element(root, "#chat-separator");
     this.dismissButton = element(root, "#dismiss-notification");
     this.advanceButton.onclick = () => this.advance();
     this.dismissButton.onclick = () => this.dismissNotification();
@@ -50,13 +58,19 @@ export class DialogueView {
     });
   }
 
-  start(id: string, progress: Progress, trailing: Action[] = []) {
+  start(
+    id: string,
+    progress: Progress,
+    trailing: Action[] = [],
+    readOnly = false,
+  ) {
     const node = this.catalog().dialogues.get(id);
     if (!node || !meets(progress, node.conditions) || this.modal.open)
       return false;
     this.draft = structuredClone(progress);
     this.actions = [];
     this.trailing = trailing;
+    this.readOnly = readOnly;
     this.modal.showModal();
     this.show(node);
     return true;
@@ -68,7 +82,28 @@ export class DialogueView {
     this.modal.dataset.presentation = node.presentation ?? "dialogue";
     this.modal.dataset.messageSide = node.messageSide ?? "";
     this.dismissButton.hidden = node.presentation !== "notification";
-    this.provisional.hidden = !node.provisional;
+    this.provisional.hidden = !node.provisional && !node.editorialSource;
+    this.provisional.textContent =
+      node.editorialSource === "recreation"
+        ? "Recreación narrativa"
+        : node.editorialSource === "authorized-original"
+          ? "Mensaje original autorizado"
+          : node.editorialSource === "placeholder"
+            ? "Texto provisional"
+            : node.editorialSource === "cinematic"
+              ? "Texto cinematográfico"
+              : "Texto provisional";
+    this.header.hidden = !chat;
+    this.platform.textContent =
+      node.platform === "instagram"
+        ? "Instagram"
+        : node.platform === "whatsapp"
+          ? "WhatsApp"
+          : "";
+    this.separator.textContent = node.separator ?? "";
+    this.separator.hidden = !chat || !node.separator;
+    this.modal.dataset.platform = node.platform ?? "";
+    if (chat) this.onMessage();
     this.history.hidden = !chat || !this.history.childElementCount;
     if (chat) this.history.scrollTop = this.history.scrollHeight;
     const token = ++this.token;
@@ -141,7 +176,7 @@ export class DialogueView {
       const button = document.createElement("button");
       button.textContent = choice.label;
       button.onclick = () => {
-        progress.choices[node.id] = choice.id;
+        if (!this.readOnly) progress.choices[node.id] = choice.id;
         this.next(choice.nextId);
       };
       this.choices.append(button);
@@ -153,7 +188,7 @@ export class DialogueView {
     const node = this.node;
     const progress = this.draft;
     if (!node || !progress) return;
-    const actions = node.actions ?? [];
+    const actions = this.readOnly ? [] : (node.actions ?? []);
     this.actions.push(...actions);
     const next = nextId && this.catalog().dialogues.get(nextId);
     if (
@@ -164,6 +199,12 @@ export class DialogueView {
       )
     ) {
       if (node.presentation === "chat" && next.presentation === "chat") {
+        if (node.separator) {
+          const separator = document.createElement("li");
+          separator.className = "chat-divider";
+          separator.textContent = node.separator;
+          this.history.append(separator);
+        }
         const message = document.createElement("li");
         const speaker = document.createElement("strong");
         speaker.textContent = node.name;
@@ -174,8 +215,11 @@ export class DialogueView {
       this.show(next);
       return;
     }
+    const actionsToCommit = this.readOnly
+      ? []
+      : [...this.actions, ...this.trailing];
     this.cancel();
-    this.finished(progress, [...this.actions, ...this.trailing]);
+    this.finished(progress, actionsToCommit);
   }
 
   dismissNotification() {

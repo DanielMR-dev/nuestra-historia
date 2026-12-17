@@ -193,6 +193,7 @@ export class GameApp {
         void this.apply(progress, actions);
       },
       () => this.notify("No se pudo mostrar el retrato."),
+      () => this.audio.cue(),
     );
     this.listenControls();
     if (import.meta.env.DEV) {

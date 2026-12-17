@@ -593,3 +593,55 @@ dialog button.secondary {
     opacity: 1;
   }
 }
+
+#chat-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+  padding: 0 0.15rem 0.5rem;
+  border-bottom: 1px solid #c3a8b4;
+}
+
+#chat-platform,
+#chat-separator,
+#chat-history .chat-divider {
+  font-size: 0.8em;
+  color: #654c62;
+}
+
+#chat-separator,
+#chat-history .chat-divider {
+  text-align: center;
+}
+
+#chat-history .chat-divider {
+  width: auto;
+  background: transparent;
+  border-radius: 0;
+  padding: 0.15rem;
+}
+
+.dialogue[data-platform="instagram"] {
+  --chat-outgoing: #e7d7ed;
+  --chat-incoming: #f2e7df;
+  background: #fff7f8;
+}
+
+.dialogue[data-platform="whatsapp"] {
+  --chat-outgoing: #d6e5d2;
+  --chat-incoming: #f9efe2;
+  background: #f2f1e5;
+}
+
+.dialogue[data-platform] #chat-history li:not(.chat-divider),
+.dialogue[data-presentation="chat"][data-platform] .dialogue-layout {
+  background: var(--chat-incoming, #e8e2db);
+}
+
+.dialogue[data-platform] #chat-history li[data-message-side="outgoing"],
+.dialogue[data-presentation="chat"][data-platform][data-message-side="outgoing"]
+  .dialogue-layout {
+  background: var(--chat-outgoing, #dce8d9);
+}

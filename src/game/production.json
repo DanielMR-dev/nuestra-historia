@@ -424,7 +424,9 @@
       "provisional": true,
       "presentation": "chat",
       "messageSide": "incoming",
-      "nextId": "chapter-01-chat-outgoing"
+      "nextId": "chapter-01-chat-outgoing",
+      "platform": "instagram",
+      "editorialSource": "placeholder"
     },
     {
       "id": "chapter-01-chat-outgoing",
@@ -441,7 +443,9 @@
           "kind": "fragment",
           "id": "connection"
         }
-      ]
+      ],
+      "platform": "instagram",
+      "editorialSource": "placeholder"
     },
     {
       "id": "chapter-01-phone-read",
